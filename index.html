@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-11-30 16:30 이용권개편">
+<meta name="cc-build" content="2026-11-30 16:50 축문5회">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10255,7 +10255,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     try{ const a=await sb.rpc("cc_ticket_gift_info"); if(a.error) throw a.error; T.info=a.data;
       const g=await sb.from("cc_ticket_gifts").select("*").or("from_user.eq."+ccUid+",to_user.eq."+ccUid).order("created_at",{ascending:false}).limit(50); T.gifts=g.error?[]:(g.data||[]); T.err=null;
     }catch(e){ console.warn("[이용권 탭]",e); T.err=e; } T.at=Date.now(); try{ if(CC_REC.tab==="ticket") ccRecDraw(); }catch(e){} };
-  const html=function(){ const I=T.info;
+  const html=function(){ if(window.ccTkRecHTML) return window.ccTkRecHTML(); const I=T.info;
     if(window.ccPreview||window.ccViewUid) return '<div class="tksub" style="padding:14px 2px">관리자 미리보기에서는 이용권을 보여 드리지 않습니다 — 관리자 대시보드 「🎫 이용권 현황」에서 보세요</div>';
     if(T.err) return '<div class="tksub" style="padding:14px 2px">이용권 정보를 불러오지 못했습니다 — 잠시 후 다시 열어 주세요</div>';
     if(!I) return '<div class="tksub" style="padding:14px 2px">불러오는 중…</div>';
@@ -11306,11 +11306,11 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
     body.innerHTML='<h3>🎫 내 이용권</h3><div class="tkbig"><b>'+CC_TK.n+'</b>장 남음</div><div id="tkV2">'+info()+'</div>'+logHTML();
     loadB().then(function(){ const el=document.getElementById("tkV2"); if(el) el.innerHTML=info(); }); };
   try{ ccTkRender=window.ccTkRender; }catch(e){}
-  /* 내 공부기록 「🎫 이용권」 탭 */
-  const dr=window.ccRecDraw;
-  if(dr){ window.ccRecDraw=function(){ const r=dr.apply(this,arguments); try{ if(CC_REC.tab==="ticket"){ const box=document.querySelector("#nmRvBody .rtk"); if(box){ box.innerHTML='<div class="rtkh">🎫 이용권 현황 <small>남은 이용권 '+(TK.b?TK.b.balance:(CC_TK.n==null?"–":CC_TK.n))+'장</small></div>'+info()+logHTML();
-      if(Date.now()-TK.at>20000){ Promise.all([loadB(),(typeof ccTkLoad==="function"?ccTkLoad().catch(function(){}):null)]).then(function(){ if(CC_REC.tab==="ticket") window.ccRecDraw(); }); } } } }catch(e){} return r; };
-    try{ ccRecDraw=window.ccRecDraw; }catch(e){} }
+  /* 내 공부기록 「🎫 이용권」 탭 (2026-11-30 개편) */
+  window.ccTkRecHTML=function(){
+    if(window.ccPreview||window.ccViewUid) return '<div class="tksub" style="padding:14px 2px">관리자 미리보기에서는 이용권을 보여 드리지 않습니다 — 관리자 대시보드 「🎫 이용권 현황」에서 보세요</div>';
+    if(Date.now()-TK.at>20000){ TK.at=Date.now(); Promise.all([loadB(),(typeof ccTkLoad==="function"?ccTkLoad().catch(function(){}):null)]).then(function(){ try{ if(CC_REC.tab==="ticket") ccRecDraw(); }catch(e){} }); }
+    return '<div class="rtk"><div class="rtkh">🎫 이용권 현황 <small>남은 이용권 '+(TK.b?TK.b.balance:(CC_TK.n==null?"–":CC_TK.n))+'장</small></div>'+info()+logHTML()+'</div>'; };
   /* 간단첨삭 제출 → 서버에 셈 (7회마다 선물이용권) */
   window.ccCaseSubmit=async function(qid,pct){ if(typeof sb==="undefined"||!sb||typeof ccUid==="undefined"||!ccUid||window.ccPreview||window.ccViewUid) return;
     try{ const r=await sb.rpc("cc_case_submit",{p_qid:String(qid),p_pct:Math.round(pct||0)}); if(r.error) throw r.error; const d=r.data||{};
@@ -11326,7 +11326,7 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
       '<div id="ccTkAdmV2">불러오는 중…</div>';
     try{ const st=await sb.from("cc_settings").select("key,value").in("key",["case_per","zc_per","gift_limit_2w","zc_cost","zc_limit_2w"]); const M={}; (st.data||[]).forEach(function(x){ M[x.key]=x.value; });
       const put=function(id,k,d){ const el=document.getElementById(id); if(el) el.value=M[k]!=null&&M[k]!==""?M[k]:d; };
-      put("tsCase","case_per",7); put("tsZcPer","zc_per",2); put("tsGift","gift_limit_2w",4); put("tsZcCost","zc_cost",3); put("tsZcLim","zc_limit_2w",4); }catch(e){}
+      put("tsCase","case_per",7); put("tsZcPer","zc_per",5); put("tsGift","gift_limit_2w",4); put("tsZcCost","zc_cost",3); put("tsZcLim","zc_limit_2w",4); }catch(e){}
     const L=document.getElementById("ccTkAdmV2");
     try{ const k=await sb.rpc("cc_ticket_admin_all"); if(k.error) throw k.error; const R=(k.data||[]);
       L.innerHTML=R.length?'<div class="tkk2 h"><span>수강생</span><span>남은</span><span>시상 (받은 / 남은)</span><span>선물 (받은 / 남은)</span><span>간단첨삭 누적</span><span>축문첨삭 (이번 2주 / 누적)</span></div>'+
