@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-11-30 12:50 간단첨삭화면정리">
+<meta name="cc-build" content="2026-11-30 13:10 채움현황독립칸">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6139,7 +6139,7 @@ function closeEngine(){
   function box(){
     const pn=document.getElementById("ccQBPanel"); if(!pn) return null;
     let b=document.getElementById("ccQBX");
-    if(!b){ b=document.createElement("div"); b.id="ccQBX"; b.style.marginTop="18px"; pn.appendChild(b); }
+    if(!b){ b=document.createElement("div"); b.id="ccQBX"; b.className="panel"; b.style.marginTop="22px"; pn.parentNode.insertBefore(b,pn.nextSibling); }   /* (2026-11-30) 문제 은행 현황 밖 독립 칸 — 제목으로 접고 펼침 */
     return b;
   }
   /* 그룹: 차수|과목|단계|과정 */
@@ -6155,7 +6155,7 @@ function closeEngine(){
     const order=function(k){ const g=G[k]; const ti=g.t==="1차"?0:1, li=((CC_LAWS[g.t]||[]).indexOf(g.l)+1)||99, si=(CC_STAGES[g.t]||[]).indexOf(g.s); return ti*1e6+li*1e3+(si<0?99:si)*10+(g.src==="o"?1:0); };
     keys.sort(function(a,b){ return order(a)-order(b); });
     if(!keys.length) return '';
-    return '<h4 style="margin:0 0 6px">🗂 과목·단계별 채움 현황 <small style="color:var(--mute);font-weight:400">— 줄을 누르면 강의별로 펼쳐 봅니다</small></h4>'+
+    return '<div class="sub" style="margin:0 0 6px">줄을 누르면 강의별로 펼쳐 봅니다</div>'+
       '<div class="arow2 head" style="grid-template-columns:.6fr 1.3fr 1fr 1.2fr 1.4fr .8fr"><span>차수</span><span>과목</span><span>단계</span><span>과정</span><span>채운 강의 / 편성 강의</span><span>문항</span></div>'+
       keys.map(function(k){ const g=G[k], filled=Object.keys(g.lec).length, cat=catN(g.t,g.l,g.s,g.src)||filled, on=QX.sel.t===g.t&&QX.sel.l===g.l&&QX.sel.s===g.s&&QX.sel.src===g.src;
         const pct=cat?Math.round(filled*100/cat):0, col=pct>=100?"var(--gold)":(pct>=50?"#e8a33d":"#e74c3c");
@@ -6191,7 +6191,8 @@ function closeEngine(){
       '<div class="arow2 head" style="grid-template-columns:'+cols+'"><span>강</span>'+TY.map(function(x){ return '<span style="text-align:center">'+TNAME[x]+'</span>'; }).join("")+'<span>상태</span><span></span></div>'+
       rows.join("");
   }
-  function paint(){ const b=box(); if(!b) return; b.innerHTML=overview()+'<div id="ccQBXd">'+detail()+'</div>'; }
+  const QXH='<h3>🗂 과목·단계별 채움 현황</h3>';
+  function paint(){ const b=box(); if(!b) return; b.innerHTML=QXH+overview()+'<div id="ccQBXd">'+detail()+'</div>'; }
   window.qxPick=function(t,l,s,src){
     if(QX.sel.t===t&&QX.sel.l===l&&QX.sel.s===s&&QX.sel.src===src) QX.sel={t:"",l:"",s:"",src:""}; else QX.sel={t:t,l:l,s:s,src:src};
     paint(); const d=document.getElementById("ccQBXd"); if(d&&QX.sel.t) d.scrollIntoView({block:"start",behavior:"smooth"});
@@ -6250,9 +6251,9 @@ function closeEngine(){
   const orig=window.ccQBRefresh||ccQBRefresh;
   ccQBRefresh=window.ccQBRefresh=async function(){
     const r=await orig.apply(this,arguments);
-    try{ const b=box(); if(b) b.innerHTML='<div class="sub">콘텐츠 현황 불러오는 중…</div>';
+    try{ const b=box(); if(b) b.innerHTML=QXH+'<div class="sub">콘텐츠 현황 불러오는 중…</div>';
       QX.rows=await ccQBFetch("id,track,subject,stage,lec,qtype,src"); paint(); }
-    catch(e){ const b=box(); if(b) b.innerHTML='<div class="empty-log">콘텐츠 현황을 불러오지 못했습니다 — '+E(e.message||e)+'</div>'; }
+    catch(e){ const b=box(); if(b) b.innerHTML=QXH+'<div class="empty-log">콘텐츠 현황을 불러오지 못했습니다 — '+E(e.message||e)+'</div>'; }
     return r;
   };
 })();
@@ -11175,6 +11176,31 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
       b.onclick=function(){ try{ closeEngine(); }catch(e){} try{ nxShowMine(); }catch(e){} };
       hb.after(b); };
     new MutationObserver(put).observe(d.body,{childList:true,subtree:true}); put(); }catch(e){} }); })();
+</script>
+<style>
+/* 관리자 대시보드: 칸마다 제목 버튼으로 접고 펼치기 (2026-11-30) */
+#adminView .panel.acc:not(.open)>:not(h3){display:none!important}
+#adminView .panel.acc:not(.open){padding:14px 22px}
+#adminView .panel.acc>h3{cursor:pointer;margin:0;display:flex;align-items:center;gap:8px;user-select:none}
+#adminView .panel.acc>h3::after{content:"▾";margin-left:auto;font-size:.9rem;color:var(--gold);flex:none}
+#adminView .panel.acc.open>h3{margin-bottom:6px}
+#adminView .panel.acc.open>h3::after{content:"▴"}
+#adminView .panel.acc>h3:hover{color:var(--gold)}
+</style>
+<script>
+(function(){
+  var KEY="cc_adm_open_v1"; var O={}; try{ O=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){}
+  function k(p){ var h=p.querySelector(":scope>h3"); return p.id||(h?h.textContent.replace(/[\d\s]+/g,"").slice(0,14):""); }
+  function tag(){ var root=document.getElementById("adminView"); if(!root) return;
+    root.querySelectorAll(".panel").forEach(function(p){ if(p.closest(".smodal")) return; if(!p.querySelector(":scope>h3")) return;
+      if(!p.classList.contains("acc")){ p.classList.add("acc"); var kk=k(p); if(O[kk]||(O[kk]==null&&p.id==="ccQBX")) p.classList.add("open"); } }); }
+  document.addEventListener("click",function(e){ var h=e.target.closest&&e.target.closest("#adminView .panel.acc>h3"); if(!h) return;
+    if(e.target.closest("button,a,input,select,label,textarea")) return;
+    var p=h.parentNode; p.classList.toggle("open"); O[k(p)]=p.classList.contains("open"); try{ localStorage.setItem(KEY,JSON.stringify(O)); }catch(x){} });
+  function go(){ tag(); var root=document.getElementById("adminView"); if(root&&window.MutationObserver){ new MutationObserver(function(){ tag(); }).observe(root,{childList:true,subtree:true}); } }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
+  setInterval(tag,2000);
+})();
 </script>
 </body>
 </html>
