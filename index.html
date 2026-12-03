@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 12:00 관제실새창">
+<meta name="cc-build" content="2026-12-03 12:10 대시보드새창">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -11334,6 +11334,52 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
     if(!(v.case_per>=1&&v.zc_per>=1&&v.gift_limit_2w>=0&&v.zc_cost>=0&&v.zc_limit_2w>=0)) return alert("숫자를 확인해 주세요");
     const now=new Date().toISOString(); const r=await sb.from("cc_settings").upsert(Object.keys(v).map(function(k){ return {key:k,value:String(v[k]),updated_at:now}; }),{onConflict:"key"});
     if(r.error) return alert("저장하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(r.error):r.error.message)); toast("이용권 규칙을 저장했습니다"); };
+})();
+</script>
+
+<style id="admWinCss">
+/* 관리자 대시보드: 「처리할 일」 칸만 얇은 한 줄 · 누르면 화면 위 큰 창으로 (2026-12-03) — 콘텐츠 · 설정은 그대로 펼치기 */
+#adminView .panel.acc.atodo:not(.awin){margin-top:8px!important;padding:11px 18px!important;border-radius:10px!important;box-shadow:none!important}
+#adminView .panel.acc.atodo:not(.awin)>:not(h3){display:none!important}
+#adminView .panel.acc.atodo:not(.awin)>h3{font-size:14.5px!important;margin:0!important}
+#adminView .panel.acc.atodo:not(.awin)>h3::before{content:"▸";color:var(--gold);font-size:.8rem;margin-right:2px}
+#adminView .panel.acc.atodo:not(.awin)>h3::after{content:"새 창 ↗"!important;font-size:11.5px!important;font-weight:700;opacity:.55}
+#admGrp0{margin-bottom:0!important}
+.awin-ov{position:fixed;inset:0;z-index:92;background:rgba(5,12,26,.6);display:none;align-items:flex-start;justify-content:center;padding:3vh 2vw}
+.awin-ov.on{display:flex}
+.awin-box{background:var(--bg,#f5f6f8);color:var(--ink);width:min(1240px,100%);height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.awin-hd{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card,#fff)}
+.awin-hd b{font-family:'Noto Serif KR',serif;font-size:1.1rem}
+.awin-hd button{margin-left:auto}
+.awin-bd{flex:1;overflow:auto;padding:16px 20px 30px}
+.awin-bd .panel.awin{margin:0!important;border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+.awin-bd .panel.awin>h3{display:none!important}
+#studentModal{z-index:96!important}
+</style>
+<script>
+(function(){
+  function mark(){ var g=document.getElementById("admGrp0"); if(!g) return; var n=g.nextElementSibling;
+    while(n&&!n.classList.contains("admgrp")){ if(n.classList.contains("panel")) n.classList.add("atodo"); n=n.nextElementSibling; } }
+  var ov,bd,tt,cur=null,ph=null;
+  function mk(){ if(ov) return; ov=document.createElement("div"); ov.className="awin-ov";
+    ov.innerHTML='<div class="awin-box"><div class="awin-hd"><b></b><button type="button" class="mini">✕ 닫기</button></div><div class="awin-bd"></div></div>';
+    document.body.appendChild(ov); bd=ov.querySelector(".awin-bd"); tt=ov.querySelector(".awin-hd b");
+    ov.querySelector(".awin-hd button").onclick=close; ov.addEventListener("click",function(e){ if(e.target===ov) close(); }); }
+  function close(){ if(!cur) return; cur.classList.remove("awin","open"); if(ph&&ph.parentNode){ ph.parentNode.insertBefore(cur,ph); ph.remove(); } cur=null; ph=null; ov.classList.remove("on"); }
+  function open(p){ mk(); if(cur) close(); var h=p.querySelector(":scope>h3"); tt.textContent=h?h.textContent.replace(/\s+/g," ").trim():"";
+    ph=document.createComment("awin"); p.parentNode.insertBefore(ph,p); bd.innerHTML=""; bd.appendChild(p); bd.scrollTop=0;
+    p.classList.add("awin","open"); cur=p; ov.classList.add("on"); }
+  window.ccAdmWin=open; window.ccAdmWinClose=close;
+  document.addEventListener("click",function(e){ var h=e.target.closest&&e.target.closest("#adminView .panel.acc.atodo>h3"); if(!h) return;
+    if(e.target.closest("button,a,input,select,label,textarea")) return;
+    var p=h.parentNode; e.stopImmediatePropagation(); e.preventDefault(); p.classList.remove("open"); open(p); },true);
+  document.addEventListener("click",function(e){ var d=e.target.closest&&e.target.closest("#admTodo .td"); if(!d) return;
+    var g=d.dataset.go||"", root=document.getElementById("adminView"); if(!root) return; var p=null;
+    if(g.charAt(0)==="#") p=root.querySelector(g); else if(g.charAt(0)==="^"){ var t=g.slice(1); p=[].slice.call(root.querySelectorAll(".panel")).find(function(x){ var h=x.querySelector(":scope>h3"); return h&&h.textContent.indexOf(t)>=0; }); }
+    if(p&&p.classList.contains("panel")&&p.classList.contains("atodo")){ e.stopImmediatePropagation(); e.preventDefault(); p.classList.remove("open"); open(p); } },true);
+  document.addEventListener("keydown",function(e){ if(e.key!=="Escape"||!cur) return; var sm=document.getElementById("studentModal"); if(sm&&getComputedStyle(sm).display!=="none") return; close(); });
+  setInterval(function(){ mark(); document.querySelectorAll("#adminView .panel.acc.atodo.open:not(.awin)").forEach(function(p){ p.classList.remove("open"); }); },1500);
+  mark(); setTimeout(mark,800);
 })();
 </script>
 </body>
