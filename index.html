@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 18:00 수험종류변경">
+<meta name="cc-build" content="2026-12-03 19:30 2차3단계">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -8957,7 +8957,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
    ① 첫 화면(이제는 당신의 차례입니다) → 수험 종류 · 수험 형태 · 응시 경험 · (2차 선택과목) · 학습스타일 · 1주 공부시간 → 당신의 합격 설계
    ② 상단 메뉴: 📘 나의 학습 | 📝 과목별실전문제풀이 | 📂 내 공부기록 | 🏠 홈으로
    ③ 나의 학습 = 오늘할당된학습하기(이번 주 수강강의목록 → 2일 전 → 6일 전 → 14일 전) + 📈 내 페이스 점검(1주 단위 · 기준: 시험 2주 전)
-   · 패스제: 필수강의(1차 기본이론·문제풀이·핵지총특강·기출특강 / 2차 4단계 모두)를 모두 수강하는 것으로 봄 · 과목 순서 고정 · 한 과목씩 차례로
+   · 패스제: 필수강의(1차 기본이론·문제풀이·기출특강 / 2차 4단계 모두)를 모두 수강하는 것으로 봄 · 과목 순서 고정 · 한 과목씩 차례로
    · 기록: cc_nxdone(다 들은 강의) · cc_nxstep(강의마다 마친 단계 수) — 서버 진도와 함께 동기화 ═══ */
 (function(){
   /* 스타일: 밝은 화면 색 변환기가 건드리지 않도록 별도 시트(adoptedStyleSheets)로 붙임 — 이 화면은 원래 밝은 디자인 */
@@ -8965,9 +8965,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     try{ const sh=new CSSStyleSheet(); sh.replaceSync(css); document.adoptedStyleSheets=document.adoptedStyleSheets.concat([sh]); }
     catch(e){ const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st); } })();
   try{ ["cc_nxdone","cc_nxstep"].forEach(function(k){ if(CC.syncExact.indexOf(k)<0) CC.syncExact.push(k); }); }catch(e){}
-  const NXV=1;
+  const NXV=3;   /* (2026-12-03) 1차 정규단계 변경 → 저장된 계획 다시 짬 */
   const NXO1=["노동법Ⅰ","노동법Ⅱ","사회보험법","민법","경영학개론"];   /* 과목 순서 고정 */
-  const REQ1=["기본이론","문제풀이","핵지총특강","기출특강"];
+  const REQ1=["기본이론","문제풀이","기출특강"];   /* (2026-12-03) 1차 정규단계 = 기본이론 → 문제풀이 → 기출특강 · 핵지총특강은 해마다 유동적이라 정규단계에서 뺌 */
   const W0="일월화수목금토";
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   const J=function(s){ return E(String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'")); };
@@ -9095,7 +9095,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   /* 동차 학습스타일 (2026-11-21): "1" 1차무게형 1차 2 : 2차 1 · "2" 2차무게형 1차 1 : 2차 2 (1차 기본이론 생략) */
   window.ccDualW=function(){ return typeof ccDW==="function"?ccDW():null; };
   const nxReq=function(t){ const S=CC_STAGES[t]||[]; if(t==="1차") return REQ1.map(function(n){ return S.indexOf(n); }).filter(function(i){ return i>=0; });
-    return S.map(function(x,i){ return i; }).filter(function(i){ return !ccIsAuto(t,i); }); };
+    const r2=S.map(function(x,i){ return i; }).filter(function(i){ return !ccIsAuto(t,i); });
+    if(t==="2차"&&window.ccOrd2){ const O=ccOrd2(); r2.sort(function(a,b){ return O.indexOf(S[a])-O.indexOf(S[b]); }); }   /* (2026-12-03) 2차: 핵심이론 → 문제풀이 → 테마특강(앞부분 답안작성특강) */
+    return r2; };
   window.nxReq=nxReq;
   window.nxPassApply=function(t,force){
     const pl=ccPlanOf(t); if(pl.pass===NXV&&!force) return false;
@@ -9315,7 +9317,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<div class="ont"><div>✓ 어느 쪽이든 1차는 1차 시험 2주 전까지 끝내고, 1차 시험 다음 날부터 공부시간을 <b>2차에 전부</b> 씁니다</div><div>✓ 한쪽 강의가 먼저 끝나면 그 시간은 다른 쪽으로</div>'+(ex?ex.replace('<div>','<div>✓ '):'')+'<div>✓ 1차는 1차 학습순서대로, 2차는 2차 학습순서대로 각각 이어집니다</div></div></div>';
       const rule=function(t,a){ return '<div class="orw"><span class="olb r">'+t+'</span><div class="ofl">'+a.map(function(x){ return '<span class="opl r">'+x[0]+'<b>'+x[1]+'</b></span>'; }).join('')+'</div></div>'; };
       const row4='<div class="oi ocard"><div class="oth"><span class="otg">규칙</span>학습규칙 — 1강당 시간</div>'+
-        (has1?rule("1차",[["기본이론","1시간"],["문제풀이","1시간 30분"],["핵지총특강","1시간 30분"],["기출특강","1시간 30분"]]):'')+
+        (has1?rule("1차",[["기본이론","1시간"],["문제풀이","1시간 30분"],["기출특강","1시간 30분"]]):'')+
         (!has2?'':rule("2차",[["핵심이론","1시간 30분"],["답안작성특강","1시간 30분"],["문제풀이","2시간"],["테마특강","1시간"]]))+'</div>';
       h+='<div class="ordr">'+(ccIsDual()?row3:((has1?row(1,"1차"):'')+(has2?row(2,"2차"):'')))+row4+'<div class="mu" style="font-size:12px;margin:2px 2px 0">단계마다 과목 순서대로 한 과목씩 차례로 배정됩니다. 다만 회사사정으로 인하여 과목순서가 변경될 수 있습니다.</div></div>'; }
     if(!any){ el.innerHTML=h+'<div class="need">1주 공부시간과 학습스타일을 정하면 이번 주에 들을 강의가 여기에 나옵니다.<br><button onclick="nxWizOpen(true)">당신의 합격 설계 시작하기 →</button></div>'; return; }
@@ -9447,11 +9449,12 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const gantt=function(t,p){
     const R=nxReq(t), D=RD("cc_nxdone"), st=p.pl.start?ccParse(p.pl.start):ccToday(), ex=ccExamDate(t,ccToday()), dl=ccAddDays(ex,-14);
     const L=R.map(function(si){ const it=p.f.filter(function(o){ return o.si===si; }); return {si:si,n:it.length,done:it.filter(function(o){ return D[dk(0,t+"|"+o.key)]; }).length,first:it.map(function(o){ return p.A[o.key]; }).filter(Boolean).sort()[0]}; }).filter(function(x){ return x.n>0; });
+    if(t==="2차"&&window.ccMerge2O) ccMerge2O(L);
     const tot=L.reduce(function(a,x){ return a+x.n; },0); if(!tot) return '';
     const days=Math.max(1,Math.round((dl-st)/864e5)+1), perDay=tot/days, span=Math.max(1,Math.round((ex-st)/864e5)), pos=function(d){ return Math.max(0,Math.min(100,(d-st)/864e5/span*100)); };
     let acc=0; const rows=L.map(function(x,k){ const a=ccAddDays(st,Math.floor(acc/perDay)); acc+=x.n; const b=ccAddDays(st,Math.ceil(acc/perDay)-1); const l=pos(a), w=Math.max(1.2,pos(ccAddDays(b,1))-l);
       const lab=x.done?('<b>'+x.done+'</b> / '+x.n+'강'):(x.first&&x.first>ccISO(ccToday())?ccMD(ccParse(x.first))+' 시작':'0 / '+x.n+'강');
-      return '<div class="pg"><span>'+E(CC_STAGES[t][x.si])+'</span><div class="pk"><div class="pb c'+(k%4)+'" style="left:'+l+'%;width:'+w+'%"><i style="width:'+Math.min(100,x.done/x.n*100)+'%"></i></div></div><small>'+lab+'</small></div>'; }).join("");
+      return '<div class="pg"><span>'+E(x.lab||CC_STAGES[t][x.si])+'</span><div class="pk"><div class="pb c'+(k%4)+'" style="left:'+l+'%;width:'+w+'%"><i style="width:'+Math.min(100,x.done/x.n*100)+'%"></i></div></div><small>'+lab+'</small></div>'; }).join("");
     return '<div class="pgw"><div class="pt" style="left:calc(96px + (100% - 194px) * '+(pos(ccToday())/100)+')"><em>오늘</em></div><div class="pd" style="left:calc(96px + (100% - 194px) * '+(pos(dl)/100)+')"><em>시험 2주 전</em></div>'+rows+'</div>';
   };
   const paceAll=function(tracks,PJ){
@@ -9589,8 +9592,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(ccTracks().indexOf("2차")>=0) a.push({k:"opt",q:"2차 선택과목은?",hint:"선택과목 1과목을 고르세요.",o:(CC_OPT["2차"]||[]).map(function(l){ return [l,l,"2차 선택과목"]; })});
     if(ccIsDual()) a.push({k:"dw",q:"동차 학습스타일은?",hint:"어느 쪽이든 1차는 1차 시험 2주 전까지 끝내고, 1차 시험 다음 날부터는 2차에 공부시간을 전부 씁니다",
       o:[["1","1차중심형","처음 공부하는 수험생 · 1차 2 : 2차 1(3시간 기준) · 1차 시험 전 2차는 핵심이론까지","추천"],["2","2차중심형","1차 합격 경험이 있는 수험생 · 1차 1 : 2차 2(3시간 기준) · 1차는 강의만(복습 없음) · 1차 시험 전 2차는 핵심이론 · 테마특강까지"]]});
-    a.push({k:"rm",q:"학습스타일 정하기",hint:"1강당 시간은 단계마다 다릅니다 — 나의 학습의 [학습순서]에서 확인"});
+    a.push({k:"rm",q:"복습횟수 정하기",hint:"1강당 시간은 단계마다 다릅니다 — 나의 학습의 [학습순서]에서 확인"});
     a.push({k:"hrs",q:"1주 공부시간은?",hint:"하루에 공부할 수 있는 시간을 고르세요 · 수정시 익일부터 적용됩니다."});
+    a.splice(2,0,{k:"sd",q:"시험까지 남은 기간은?",hint:"시험일은 정해져 있습니다 — 공부 시작일(오늘 또는 시작하기로 정한 날)을 넣으면 남은 날이 나옵니다."});   /* 📅 STEP 2(수험 형태)와 복습횟수 사이 (2026-12-03) */
     return a;
   };
   /* 단계별 학습스타일 · 학습스타일 (2026-11-21) */
@@ -9603,11 +9607,14 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const own=A.rm==="own", opn=own&&A.rsOpen!==false;
     let h='<div class="opts"><button class="opt'+(A.rm==="rec"?' on':'')+'" onclick="nxWizRM(\'rec\')"><span class="dot"></span><span><b>⭐ 추천대로 하기</b></span><span class="tag">추천</span></button>'+
       '<button class="opt'+(own?' on':'')+'" onclick="nxWizRM(\'own\')"><span class="dot"></span><span><b>✏️ 내가 정하기 '+(opn?'▴':'▾')+'</b></span></button></div>';
-    if(opn){ recInit(); h+='<div class="rsbox">'+ccTracks().map(function(t){ return (ccIsDual()?'<div class="rst">'+t+'</div>':'')+nxReq(t).map(function(si){ const nm=CC_STAGES[t][si], rr=(CC_RS_REC[t]||{})[nm]||"11", rv0=(RV_REC[t]||{})[nm]||2;
-        if(t==="1차"&&A.dw==="2") return '<div class="rss"><h4>'+E(nm)+'</h4><div class="rsl">2차중심형 — 강의만 · 복습 없음</div></div>';
-        return '<div class="rss"><h4>'+E(nm)+'</h4><div class="rsl">학습스타일</div>'+["21","11","12","10"].map(function(r){ return '<button class="rsb'+(A.rs[t][nm]===r?' on':'')+'" onclick="nxWizRS(\''+t+'\',\''+J(nm)+'\',\''+r+'\')">'+CC_RS_NAME[r]+' <small>'+CC_RS_RT[r]+(r===rr?' · 추천':'')+'</small></button>'; }).join("")+'</div>'; }).join(""); }).join("")+'</div>'; }
+    if(A.rm==="rec"){ h+='<div class="rsbox recbox"><div class="rech">⭐ 단계별 추천 복습횟수</div>'+ccTracks().map(function(t){ return (ccIsDual()?'<div class="rst">'+t+'</div>':'')+nxReq(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si){ const nm=CC_STAGES[t][si], rr=(CC_RS_REC[t]||{})[nm]||"11";
+        if(t==="1차"&&A.dw==="2") return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl">2차중심형 — 강의만 · 복습 없음</div></div>';
+        return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl"><b>'+CC_RS_NAME[rr]+'</b> <small>'+CC_RS_RT[rr]+'</small></div></div>'; }).join(""); }).join("")+'<div class="recnote">이대로 하려면 「다음 →」 · 단계별로 바꾸려면 「✏️ 내가 정하기」</div></div>'; }
+    if(opn){ recInit(); h+='<div class="rsbox">'+ccTracks().map(function(t){ return (ccIsDual()?'<div class="rst">'+t+'</div>':'')+nxReq(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si){ const nm=CC_STAGES[t][si], rr=(CC_RS_REC[t]||{})[nm]||"11", rv0=(RV_REC[t]||{})[nm]||2;
+        if(t==="1차"&&A.dw==="2") return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl">2차중심형 — 강의만 · 복습 없음</div></div>';
+        return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl">학습스타일</div>'+["21","11","12","10"].map(function(r){ return '<button class="rsb'+(A.rs[t][nm]===r?' on':'')+'" onclick="nxWizRS(\''+t+'\',\''+J(nm)+'\',\''+r+'\')">'+CC_RS_NAME[r]+' <small>'+CC_RS_RT[r]+(r===rr?' · 추천':'')+'</small></button>'; }).join("")+'</div>'; }).join(""); }).join("")+'</div>'; }
     return h; };
-  window.nxWizRM=function(m){ if(m==="own"){ A.rsOpen=(A.rm==="own")?!A.rsOpen:true; recInit(); } A.rm=m; draw(); if(m==="rec") setTimeout(function(){ if(step<stepsOf().length+1) nxWizGo(step+1); },260); };
+  window.nxWizRM=function(m){ if(m==="own"){ A.rsOpen=(A.rm==="own")?!A.rsOpen:true; recInit(); } A.rm=m; draw(); };   /* (2026-12-03) 추천대로 하기: 바로 넘어가지 않고 단계별 추천 복습횟수를 보여 줌 → 「다음」 */
   window.nxCfRM=function(m){ if(m==="own") recInit(); A.rm=m; A.cfo=null; draw(); };
   window.nxCfOpen=function(k){ A.cfo=(A.cfo===k)?null:k; draw(); };
   window.nxCfRS=function(t,nm,r){ if(A.rm!=="own"){ A.rs=null; recInit(); } recInit(); A.rs[t][nm]=r; A.rm="own"; draw(); };
@@ -9617,7 +9624,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const COL=["#0D1F3C","#2d5aa0","#C9A227","#2f7d4f","#8a5cc4"];
   const HH=function(h){ return h===1?'1시간':(h===1.5?'1시간 30분':(h%1?Math.floor(h)+'시간 '+Math.round(h%1*60)+'분':h+'시간')); };
   const planHTML=function(t,c,cf){   /* 단계마다 그 단계의 학습스타일 속도로 · 1강당 시간(학습규칙) 반영 (2026-11-21) */
-    const pl=ccPlanOf(t), f=ccFlat(t,pl), v=c.v, R=nxReq(t).slice().sort(function(a,b){ const O=(t==="2차"&&ccDW(v)==="2")?CC_DW_ORDER2["2"]:null; if(!O) return a-b; return O.indexOf(CC_STAGES[t][a])-O.indexOf(CC_STAGES[t][b]); }), L=R.map(function(si){ return [si,CC_STAGES[t][si],f.filter(function(o){ return o.si===si; }).length]; }).filter(function(x){ return x[2]>0; });
+    const pl=ccPlanOf(t), f=ccFlat(t,pl), v=c.v, R=nxReq(t).slice().sort(function(a,b){ const O=(t==="2차"&&window.ccOrd2)?ccOrd2(v):null; if(!O) return a-b; return O.indexOf(CC_STAGES[t][a])-O.indexOf(CC_STAGES[t][b]); }), L=R.map(function(si){ return [si,CC_STAGES[t][si],f.filter(function(o){ return o.si===si; }).length]; }).filter(function(x){ return x[2]>0; });
+    if(t==="2차"&&window.ccMerge2A) ccMerge2A(L);
     const tot=L.reduce(function(a,x){ return a+x[2]; },0), start=ccToday(), ex=ccExamDate(t,ccToday()), dl=ccAddDays(ex,-14);
     if(!tot) return '';
     const span=Math.max(1,Math.round((ex-start)/864e5)), pos=function(d){ return Math.max(0,Math.min(100,(d-start)/864e5/span*100)); };
@@ -9662,11 +9670,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         it.classList.add("run"); });
       return; }
     if(step===S.length+1){ const c=calc(); if(!c){ step=S.length; draw(); return; } recInit(); const v=profA(), own=A.rm==="own", RN={"10":"복습 0회","21":"복습 1회","11":"복습 2회","12":"복습 3회"};
-      const stg=ccTracks().map(function(t){ const R=nxReq(t).slice().sort(function(a,b){ const O=(t==="2차"&&ccDW(v)==="2")?CC_DW_ORDER2["2"]:null; if(!O) return a-b; return O.indexOf(CC_STAGES[t][a])-O.indexOf(CC_STAGES[t][b]); });
-        return (ccIsDual()?'<div class="cft">'+t+'</div>':'')+R.map(function(si,i){ const nm=CC_STAGES[t][si], key=t+'|'+nm, r=own?A.rs[t][nm]:((CC_RS_REC[t]||{})[nm]||"11"), rr=(CC_RS_REC[t]||{})[nm]||"11";
+      const stg=ccTracks().map(function(t){ const R=nxReq(t).slice().sort(function(a,b){ const O=(t==="2차"&&window.ccOrd2)?ccOrd2(v):null; if(!O) return a-b; return O.indexOf(CC_STAGES[t][a])-O.indexOf(CC_STAGES[t][b]); });
+        return (ccIsDual()?'<div class="cft">'+t+'</div>':'')+R.filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si,i){ const nm=CC_STAGES[t][si], key=t+'|'+nm, r=own?A.rs[t][nm]:((CC_RS_REC[t]||{})[nm]||"11"), rr=(CC_RS_REC[t]||{})[nm]||"11";
           if(t==="1차"&&ccDW(v)==="2") return '<button class="cfs" disabled><i class="c'+(i%5)+'"></i>'+E(nm)+' · <b>복습 0회</b> (2차중심형)</button>';
           const on=A.cfo===key;
-          return '<button class="cfs'+(on?' on':'')+'" onclick="nxCfOpen(\''+J(key)+'\')"><i class="c'+(i%5)+'"></i>'+E(nm)+' · <b>'+RN[r]+'</b> '+(on?'▴':'▾')+'</button>'+
+          return '<button class="cfs'+(on?' on':'')+'" onclick="nxCfOpen(\''+J(key)+'\')"><i class="c'+(i%5)+'"></i>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+' · <b>'+RN[r]+'</b> '+(on?'▴':'▾')+'</button>'+
             (on?'<div class="cfsub">'+["10","21","11","12"].map(function(o){ return '<button class="cfo'+(o===r?' on':'')+'" onclick="nxCfRS(\''+t+'\',\''+J(nm)+'\',\''+o+'\')">'+RN[o]+(o==="10"?' <small>(강의만)</small>':'')+(o===rr?' <span class="tag">추천</span>':'')+'</button>'; }).join("")+'</div>':''); }).join(""); }).join("");
       app.innerHTML='<div class="card cfcard">'+prog(S.concat([0]))+'<div class="q">학습스타일을 눌러서 수강일정을 재확인하세요.</div><div class="hint">복습을 많이 할수록 1주 강의 수가 줄고 수강기간이 길어집니다 · 주중 '+A.wd+'시간 · 주말 '+A.we+'시간 기준</div>'+
         '<div class="cfseg"><button class="cfb'+(own?'':' on')+'" onclick="nxCfRM(\'rec\')">⭐ 추천스타일</button><button class="cfb'+(own?' on':'')+'" onclick="nxCfRM(\'own\')">✏️ 내가 정한스타일</button></div>'+
@@ -9684,11 +9692,12 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div></div>'+
         (ccIsDual()?'<div class="sum">🔀 동차: <b>1차 시험 전</b>에는 공부시간을 '+(A.dw==="2"?'1차 1 : 2차 2(3시간 기준)':'1차 2 : 2차 1(3시간 기준)')+'로 나누고, <b>1차 시험 다음 날부터</b>는 2차에 전부 씁니다 · 1차 시험 전 2차는 '+(A.dw==="2"?'핵심이론 · 테마특강까지 · 1차는 강의만(복습 없음)':'핵심이론까지')+'</div>':'')+'</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
-        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+(S.length+1)+')">← 학습스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button></div>'; return; }
+        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+((S.findIndex(function(x){ return x.k==="sd"; })+1)||(S.length+1))+')">← 학습스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button></div>'; return; }
     const st=S[step-1]; let body;
     if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=0.5;x<=16;x+=0.5) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const c=calc(); body='<div class="hrs"><div class="hrow"><div><b>주중</b><small>월~금 하루</small></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말</b><small>토~일 하루</small></div><div>'+hs("we")+' 시간</div></div></div>'+
         (c?'<div class="calc">한 주 총 <b>'+c.tot+'시간</b><br><small class="mu">단계마다 학습스타일에 따라 한 주 강의 수가 달라집니다 — 다음 화면 막대에서 확인</small></div>':'');
+    } else if(st.k==="sd"){ window.__nxSDStep=step; body=(typeof nxDdayBox==="function"?nxDdayBox():""); A.sd=window.__nxSD||"x";
     } else if(st.k==="rm"){ body=rmHTML();
     } else body='<div class="opts">'+st.o.map(function(o){ const dis=false; /* (2026-12-03) 수험 종류도 학습설계 다시 하기에서 바꿀 수 있음 — 2차→1차 전향 · 동차→한쪽 집중 */
         return '<button class="opt'+(A[st.k]===o[0]?' on':'')+'"'+(dis?' disabled':'')+' onclick="nxWizPick(\''+st.k+'\',\''+J(o[0])+'\')"><span class="dot"></span><span><b>'+E(o[1])+'</b><small>'+E(o[2])+'</small></span>'+(o[3]?'<span class="tag">'+o[3]+'</span>':'')+'</button>'; }).join("")+'</div>';
@@ -9957,7 +9966,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
      어느 쪽이든 한쪽 몫이 끝나 들을 강의가 없으면 그 시간은 다른 쪽으로 */
   window.CC_DW_NAME={"1":"1차중심형","2":"2차중심형","0":"1차만 듣기"};
   const GATE={"1":["핵심이론"],"2":["핵심이론","테마특강"],"0":[]};
-  window.CC_DW_ORDER2={"2":["핵심이론","테마특강","답안작성특강","문제풀이"]};
+  window.CC_DW_ORDER2={"2":["핵심이론","답안작성특강","테마특강","문제풀이"]};   /* (2026-12-03) 답안작성특강 = 테마특강 앞부분 */
   window.ccDW=function(v){ if(!(typeof ccIsDual==="function"&&ccIsDual())) return null; const w=(v&&v.dw)||window.__nxDW||((ccProfGet()||{}).dw)||"1"; return GATE[w]?w:"1"; };
   window.ccStyleR=function(t,si,v){ const nm=(CC_STAGES[t]||[])[si];
     if(t==="1차"&&ccDW(v)==="2") return "10";   /* 2차중심형: 1차는 강의만 */
@@ -10025,7 +10034,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const stageAt=function(t,pl,iso){ return stageInfo(t,pl,iso).si; };
   /* 2차중심형: 2차 단계 순서 핵심이론 → 테마특강 → 답안작성특강 → 문제풀이 */
   try{ const oF=ccFlat; ccFlat=function(t,pl){ const out=oF.apply(this,arguments);
-      if(t==="2차"&&ccDW()==="2"){ const O=CC_DW_ORDER2["2"], S=CC_STAGES["2차"], rk=function(o){ const i=O.indexOf(S[o.si]); return i<0?99:i; };
+      if(t==="2차"){ const O=(window.ccOrd2?ccOrd2():CC_DW_ORDER2["2"]), S=CC_STAGES["2차"], rk=function(o){ const i=O.indexOf(S[o.si]); return i<0?99:i; };
         return out.map(function(o,i){ return [o,i]; }).sort(function(a,b){ return (rk(a[0])-rk(b[0]))||(a[1]-b[1]); }).map(function(x){ return x[0]; }); }
       return out; }; ccFlat.__grp=oF.__grp; window.ccFlat=ccFlat; }catch(e){ console.warn(e); }
   window.ccStageInfo=stageInfo;
@@ -11517,6 +11526,53 @@ html:not(.ccadm-entry) .gadm-only{display:none!important}
         if(!confirm("수험 종류를 "+(NM[cur()]||cur())+" → "+(NM[v]||v)+"(으)로 바꿉니다.\n\n지금까지 들은 강의 · 풀이 기록은 그대로 남고,\n"+(NM[v]||v)+" 강의로 학습설계를 다시 합니다.")) return; } }catch(e){}
       return o.apply(this,arguments); };
     w.__tr=1; window.nxWizPick=w; return true; };
+  if(!go()){ const t=setInterval(function(){ if(go()) clearInterval(t); },500); }
+})();
+</script>
+
+<style id="recBoxCss">
+#nxWiz .recbox .rech{font-weight:900;font-size:14px;color:#8a6d12;margin:0 0 6px}
+#nxWiz .recbox .rss{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px dashed #e6dfcc}
+#nxWiz .recbox .rss h4{margin:0;font-size:14px}
+#nxWiz .recbox .rsl{font-size:13.5px;text-align:right}
+#nxWiz .recbox .rsl small{color:#6b7488;margin-left:4px}
+#nxWiz .recbox .recnote{font-size:12px;color:#6b7488;margin-top:8px}
+</style>
+
+<style id="ddayCss">
+#nxWiz .ddin{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 8px}#nxWiz .ddin label{font-weight:800;font-size:14px;color:#0D1F3C;display:flex;align-items:center;gap:8px}#nxWiz .ddin input{font:inherit;font-size:15px;padding:6px 10px;border:1.5px solid #C9A227;border-radius:8px;background:#fff;color:#0D1F3C}#nxWiz .ddin small{font-size:12px;color:#6b7488}
+#nxWiz .dday{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+#nxWiz .dday .dd{flex:1 1 180px;background:#fffaf0!important;border-radius:12px;padding:10px 14px;border:2px solid #C9A227}
+#nxWiz .dday .dd small{display:block;color:#8a6d12;font-size:12px;font-weight:800}
+#nxWiz .dday .dd b{display:block;font-size:24px;font-weight:900;color:#0D1F3C;line-height:1.2;margin:2px 0}
+#nxWiz .dday .dd span{display:block;font-size:12.5px;color:#5d6577}
+</style>
+<script>
+/* 📅 시험일까지 남은 기간 — STEP 1(수험 종류)을 고른 뒤 STEP 2 위에 (2026-12-03) */
+window.nxDdayBox=function(){ try{
+  const W=["일","월","화","수","목","금","토"], T=ccToday();
+  const p2=function(n){ return (n<10?"0":"")+n; }, iso=function(d){ return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); };
+  let sd=window.__nxSD||iso(T); window.__nxSD=sd;
+  const S=new Date(sd+"T00:00:00");
+  const box=ccTracks().map(function(t){ const d=ccExamDate(t,T); const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-S)/864e5);
+    return '<div class="dd"><small>📅 '+t+' 시험일 '+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+W[d.getDay()]+')</small><b>'+(n>=0?n+'일 남음':'시험일이 지났습니다')+'</b><span>'+(n>=0?'약 '+Math.floor(n/7)+'주 · D-'+n:'')+'</span></div>'; }).join("");
+  return '<div class="ddin"><label>공부 시작일 <input type="date" value="'+sd+'" min="'+iso(T)+'" onchange="window.__nxSD=this.value||\''+iso(T)+'\';nxWizGo(window.__nxSDStep||3)"></label></div><div class="dday">'+box+'</div>'; }catch(e){ return ""; } };
+</script>
+
+<script>
+/* ═══ 2차 정규단계 (2026-12-03): 핵심이론 → 문제풀이 → 테마특강 · 답안작성특강은 테마특강 앞부분으로
+   · 저장된 단계 번호는 그대로(기록 보존) · 순서와 화면 표시만 바꿈 · 답안작성특강 복습횟수 = 테마특강과 같게 ═══ */
+(function(){
+  window.ccOrd2=function(v){ try{ if(typeof ccDW==="function"&&ccDW(v)==="2") return ["핵심이론","답안작성특강","테마특강","문제풀이"]; }catch(e){} return ["핵심이론","문제풀이","답안작성특강","테마특강"]; };
+  const LAB="테마특강 (답안작성특강 포함)";
+  window.ccMerge2A=function(L){ const a=L.findIndex(function(x){ return x[1]==="답안작성특강"; }), b=L.findIndex(function(x){ return x[1]==="테마특강"; });
+    if(a>=0&&b===a+1){ L[b]=[L[a][0],LAB,L[a][2]+L[b][2]]; L.splice(a,1); } else if(a>=0&&b<0){ L[a]=[L[a][0],LAB,L[a][2]]; } };
+  window.ccMerge2O=function(L){ const S=CC_STAGES["2차"]; const a=L.findIndex(function(x){ return S[x.si]==="답안작성특강"; }), b=L.findIndex(function(x){ return S[x.si]==="테마특강"; });
+    if(a>=0&&b===a+1){ const x=L[a], y=L[b]; L[b]={si:x.si,n:x.n+y.n,done:x.done+y.done,first:[x.first,y.first].filter(Boolean).sort()[0],lab:LAB}; L.splice(a,1); } else if(a>=0&&b<0){ L[a].lab=LAB; } };
+  try{ if(window.CC_RS_REC&&CC_RS_REC["2차"]) CC_RS_REC["2차"]["답안작성특강"]=CC_RS_REC["2차"]["테마특강"]; }catch(e){}
+  const mirror=function(fn){ const o=window[fn]; if(typeof o!=="function"||o.__m2) return false;
+    const w=function(t,nm,r){ const x=o.apply(this,arguments); if(t==="2차"&&nm==="테마특강"){ try{ o.call(this,t,"답안작성특강",r); }catch(e){} } return x; }; w.__m2=1; window[fn]=w; return true; };
+  const go=function(){ const a=mirror("nxWizRS"), b=mirror("nxCfRS"); return (window.nxWizRS&&window.nxWizRS.__m2)&&(window.nxCfRS&&window.nxCfRS.__m2); };
   if(!go()){ const t=setInterval(function(){ if(go()) clearInterval(t); },500); }
 })();
 </script>
