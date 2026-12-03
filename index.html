@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 12:10 대시보드새창">
+<meta name="cc-build" content="2026-12-03 13:00 기록정리">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -14,7 +14,7 @@ window.CC={
   adminCode:"sdedu",
   ns:"nm__",                          /* 이 기기 저장 공간 구분 (같은 github.io 주소의 다른 사이트와 섞이지 않게) */
   /* 수강생별로 서버에 저장하는 학습 진도 */
-  syncExact:["cc_state","cc_learnlog","cc_sum_v1","cc_note_v1","cc_memo_prog","cc_qb_res","cc_qb_hist","cc_case_stage","cc_combo_v1","cc_case3_v1","1h2p_gp_learner_progress","1h2p_gp_history","iq_db_v1","iq_meta_v1","ilhaeng2pil_track_bexam_v1","1h2p_learner_progress"],
+  syncExact:["cc_adv_hide","cc_state","cc_learnlog","cc_sum_v1","cc_note_v1","cc_memo_prog","cc_qb_res","cc_qb_hist","cc_case_stage","cc_combo_v1","cc_case3_v1","1h2p_gp_learner_progress","1h2p_gp_history","iq_db_v1","iq_meta_v1","ilhaeng2pil_track_bexam_v1","1h2p_learner_progress"],
   syncPrefix:["1h2p_attempts_","1h2p_gp_ans_","1h2p_gp_graded_","1h2p_gp_attempts_","1h2p_ultra_answer_"]
 };
 CC.isSync=function(k){ k=String(k); return CC.syncExact.indexOf(k)>=0 || CC.syncPrefix.some(function(p){ return k.indexOf(p)===0; }); };
@@ -6375,7 +6375,7 @@ function ccRecGroup(list,kind){
       const head=(r.p.stage!==st)?'<div class="ccrst">'+ccRecE(r.p.stage||"기타")+'</div>':''; st=r.p.stage;
       const lab=String(n.lec||"").replace(new RegExp("^"+r.p.law.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*"),"").replace(/^\d차\s*·\s*/,"");
       return head+'<div class="ccrlec"><span class="nm">'+ccRecE(lab||n.lec||r.x.k)+'</span><small>'+[img?'사진 '+img+'장':'',oth?'파일 '+oth+'개':'',memo?'메모':'',md(n.at)].filter(Boolean).join(' · ')+'</small>'+
-        '<button onclick="nmRvClose();ccOpenNote({key:\''+ccRecE(r.x.k).replace(/'/g,"\\'")+'\',lec:\''+ccRecE(n.lec||r.x.k).replace(/'/g,"\\'")+'\',ttl:\''+ccRecE(n.ttl||"").replace(/'/g,"\\'")+'\',mode:\'r\''+(kind==="wrong"?',kind:\'wrong\'':'')+'})">📖 열기</button></div>'; }).join("");
+        '<button onclick="nmRvClose();ccOpenNote({key:\''+ccRecE(r.x.k).replace(/'/g,"\\'")+'\',lec:\''+ccRecE(n.lec||r.x.k).replace(/'/g,"\\'")+'\',ttl:\''+ccRecE(n.ttl||"").replace(/'/g,"\\'")+'\',mode:\'r\''+(kind==="wrong"?',kind:\'wrong\'':'')+'})">📖 열기</button>'+((window.ccViewUid||window.ccPreview)?'':'<button class="ccrdel" onclick="ccRecDel(\''+ccRecE(r.x.k).replace(/'/g,"\\'")+'\')">🗑 삭제</button>')+'</div>'; }).join("");
     return '<details class="ccrgrp"'+(gi===0?' open':'')+'><summary><b>'+ccRecE(g)+'</b> <small>· '+R.length+'강'+(ph?' · 사진 '+ph+'장':'')+'</small></summary>'+inner+'</details>'; }).join("");
 }
 (function(){ const st=document.createElement("style"); st.textContent='.ccrgrp{border:1px solid #e3ddcc;border-radius:10px;padding:8px 12px;margin:0 0 6px;background:#fff}.ccrgrp summary{cursor:pointer;font-size:14px}.ccrgrp summary small{color:#7a7f8c;font-weight:600}'+
@@ -6883,7 +6883,7 @@ window.nmAdvBadgeUpd=function(){
     dr.apply(this,arguments); CC_REC.tab=want;
     const body=document.getElementById("nmRvBody"); if(!body) return;
     const tabs=body.querySelector(".nmrvtabs"); if(!tabs) return;
-    const adv=NM_ADV.mine||[], view=!!(window.ccViewUid||window.ccPreview);
+    const view=!!(window.ccViewUid||window.ccPreview), adv=(NM_ADV.mine||[]).filter(function(a){ return view||!ccAdvHid(a.id); });
     tabs.insertAdjacentHTML("beforeend",'<button onclick="CC_REC.tab=\'advice\';ccRecDraw()">💬 선생님조언 <small>'+adv.length+'</small></button>');
     if(want!=="advice") return;
     tabs.querySelectorAll("button").forEach(function(b,i,all){ b.classList.toggle("on",i===all.length-1); });
@@ -6898,7 +6898,7 @@ window.nmAdvBadgeUpd=function(){
     h+=adv.length?adv.map(function(a){ const A=NM_ADV_ACT[a.act];
       return '<div class="nmrvitem"><div class="nmrvmeta"><b style="color:#2a3a6e">📅 '+nmAdvDate(a.created_at)+' 조언</b> · '+nmAdvE(NM_ADV_KIND[a.kind]||"조언")+(a.read_at?'':' · <b style="color:#e0685a">새 조언</b>')+'</div>'+
         '<div class="nmrvq" style="font-weight:500;font-size:14px;line-height:1.65">'+nmAdvE(a.msg).replace(/\n/g,'<br>')+'</div>'+
-        '<div>'+(A?'<button class="mini" style="margin:6px 6px 0 0" onclick="nmRvClose();'+A[1]+'">'+A[0]+' →</button>':'')+nmAdvDoneBtn(a,view,"rec")+'</div></div>'; }).join("")
+        '<div>'+(A?'<button class="mini" style="margin:6px 6px 0 0" onclick="nmRvClose();'+A[1]+'">'+A[0]+' →</button>':'')+nmAdvDoneBtn(a,view,"rec")+(view?'':'<button class="ccrdel" style="margin:6px 0 0" onclick="ccAdvDel('+JSON.stringify(String(a.id)).replace(/"/g,"&quot;")+')">🗑 지우기</button>')+'</div></div>'; }).join("")
       :'<div class="tksub" style="padding:14px 2px">아직 선생님조언이 없습니다 · 선생님이 조언을 보내면 로그인할 때 「💬 오늘의 합격조언」으로 뜨고, 여기에 모입니다.</div>';
     const nav=body.querySelector(".nmrvnav:last-child");
     if(nav) nav.insertAdjacentHTML("beforebegin",h); else body.insertAdjacentHTML("beforeend",h);
@@ -7110,13 +7110,15 @@ window.ccRenderSubs=function(){
   const k=document.getElementById("ccSubWait"); if(k) k.textContent=wait;
   if(!ccSubs.length){ el.innerHTML='<div class="sub" style="padding:10px 4px">아직 제출된 실전 답안이 없습니다.</div>'; return; }
   el.innerHTML='<div class="sub" style="margin:2px 0 8px">첨삭 순서: ① 📋 첨삭 자료 내려받기(문제 · 채점표 · 예시답안 · 수강생 답안) → ② 밖에서 첨삭해 PDF로 만들기 → ③ 📤 PDF 올리기(점수 · 한 줄 총평은 수강생에게 보임) → 수강생이 로그인하면 바로 알림</div>'+
-  ccSubs.map(function(s){
+  (window.ccAdmHidBar?ccAdmHidBar("sub",ccSubs.filter(function(s){ return s.status==="첨삭 완료"&&ccAdmHid("sub",s.id); }).length):'')+
+  ccSubs.filter(function(s){ return window.ccAdmHidShow||!(window.ccAdmHid&&ccAdmHid("sub",s.id)); }).map(function(s){
     const done=s.status==="첨삭 완료";
     return '<details class="ccsub"><summary><span>'+ccDate(s.created_at)+'</span><span class="nm2">'+ccEsc(nm[s.user_id]||"(알 수 없음)")+'</span><span>'+(s.q_id?'🔗 ':'')+ccEsc(s.problem)+'</span><span style="font-weight:700;color:'+(done?"#5ec98f":"var(--gold)")+'">'+ccEsc(s.status)+(s.pdf_path?' 📄':'')+(done?(s.read_at?' · 열람':' · 미열람'):'')+'</span></summary>'+
       '<div class="ccans">'+ccEsc(s.answer)+'</div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">'+
         '<button class="mini" onclick="ccFbPack('+s.id+')">📋 첨삭 자료 내려받기</button>'+
         (s.pdf_path?'<button class="mini" onclick="nmFbOpen('+s.id+')">📄 올린 PDF 보기</button>':'')+
+        (done&&window.ccAdmHid?'<button class="mini" onclick="ccAdmHide(\'sub\','+s.id+')">'+(ccAdmHid("sub",s.id)?'↩ 목록에 다시 보이기':'🙈 목록에서 숨기기')+'</button>':'')+
         (s.q_id?'':'<span class="sub" style="font-size:.72rem">문제를 손으로 적어 낸 답안이라 채점표가 연결되어 있지 않습니다</span>')+
       '</div>'+
       '<div style="display:grid;grid-template-columns:1fr 130px;gap:8px;margin-top:10px;max-width:760px">'+
@@ -10129,15 +10131,16 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const A={tab:"w",rows:[],names:{}};
   const admBox=function(){ let p=document.getElementById("ccQnaAdm"); if(p) return p; const s=document.getElementById("ccSubs"); const pn=s&&s.closest(".panel"); if(!pn) return null;
     p=document.createElement("div"); p.className="panel"; p.id="ccQnaAdm"; p.style.marginTop="22px"; pn.parentNode.insertBefore(p,pn); return p; };
-  const admDraw=function(){ const p=admBox(); if(!p) return; const W=A.rows.filter(function(x){ return !x.a; }), D=A.rows.filter(function(x){ return !!x.a; }), L=A.tab==="w"?W:D.slice().reverse();
+  const admDraw=function(){ const p=admBox(); if(!p) return; const W=A.rows.filter(function(x){ return !x.a; }), D0=A.rows.filter(function(x){ return !!x.a; }), D=D0.filter(function(x){ return window.ccAdmHidShow||!(window.ccAdmHid&&ccAdmHid("qna",x.id)); }), L=A.tab==="w"?W:D.slice().reverse();
     p.innerHTML='<h3>📮 질문함</h3><div class="sub">수강생이 남긴 학습 질문 · 답변을 보내면 수강생 질문함에 바로 보이고 탭에 빨간 숫자가 뜹니다 · 답변을 마친 지 2주가 지난 질문은 사진과 함께 지워집니다</div>'+
-      '<div class="qnaw"><div class="qnat"><button class="mini'+(A.tab==="w"?' on':'')+'" onclick="ccQnaTab(\'w\')">답변 대기 '+W.length+'</button><button class="mini'+(A.tab==="d"?' on':'')+'" onclick="ccQnaTab(\'d\')">답변 완료 '+D.length+'</button></div><div class="qnal">'+
+      (A.tab==="d"&&window.ccAdmHidBar?ccAdmHidBar("qna",D0.filter(function(x){ return ccAdmHid("qna",x.id); }).length):'')+'<div class="qnaw"><div class="qnat"><button class="mini'+(A.tab==="w"?' on':'')+'" onclick="ccQnaTab(\'w\')">답변 대기 '+W.length+'</button><button class="mini'+(A.tab==="d"?' on':'')+'" onclick="ccQnaTab(\'d\')">답변 완료 '+D.length+'</button></div><div class="qnal">'+
       (A.err?'<div class="sub">질문함 SQL(nomusa_qna.sql)을 아직 실행하지 않았거나 불러오지 못했습니다</div>':'')+
       (L.length?L.map(function(x){ const n=A.names[x.user_id]||{}; const tr=x.track==="1+2차"?"동차":(x.track||n.track||"");
         return '<div class="qnaa"><div class="qm"><b>'+E(n.name||"수강생")+'</b> · '+E(n.login_id||"")+(tr?' · '+E(tr):'')+' · '+T(x.created_at)+(x.lec?' · '+E(x.lec):'')+'</div><div class="qt">'+E(x.q).replace(/\n/g,'<br>')+'</div>'+filesHTML(x)+
           '<textarea id="qnaA'+x.id+'" placeholder="답변을 적어 주세요">'+E(x.a||"")+'</textarea>'+(x.a?'<div class="sub" style="margin:4px 0 0">'+T(x.a_at)+' 답변 · '+(x.seen?'수강생 읽음':'아직 안 읽음')+'</div>':'')+
-          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+(x.a?'':'<button class="mini" onclick="ccQnaCS('+x.id+')">📞 고객센터 안내 보내기</button>')+'</div></div>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
+          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+(x.a?'':'<button class="mini" onclick="ccQnaCS('+x.id+')">📞 고객센터 안내 보내기</button>')+(x.a&&window.ccAdmHid?'<button class="mini" onclick="ccAdmHide(\'qna\','+x.id+')">'+(ccAdmHid("qna",x.id)?'↩ 목록에 다시 보이기':'🙈 목록에서 숨기기')+'</button>':'')+'</div></div>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
   window.ccQnaTab=function(t){ A.tab=t; admDraw(); };
+  window.ccQnaRedraw=function(){ try{ admDraw(); }catch(e){} };
   /* 답변을 마친 지 2주가 지난 질문은 사진과 함께 지움 (2026-11-21) — 관리자 대시보드를 열 때 */
   const purge=async function(){ try{ const cut=new Date(Date.now()-14*864e5).toISOString();
       const r=await sb.from("cc_qna").select("id,files").not("a","is",null).lt("a_at",cut).limit(500); if(r.error||!(r.data||[]).length) return 0;
@@ -10385,11 +10388,17 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
         const L=Object.keys(N.map).map(function(h){ return N.map[h]; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name),"ko",{numeric:true}); });
         const pn=function(x){ return E(String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'")); };
         tabs.insertAdjacentHTML("afterend",'<div class="mnrec"><div class="mnrt">📷 나의노트 사진 <small>'+L.length+'장</small></div>'+
-          (L.length?L.map(function(f){ return '<div class="mnri"><span>'+E(f.name)+'</span><button onclick="ccMyNoteView(\''+pn(f.path)+'\',\''+pn(f.name)+'\')">보기</button></div>'; }).join("")
+          (L.length?L.map(function(f){ return '<div class="mnri"><span>'+E(f.name)+'</span><button onclick="ccMyNoteView(\''+pn(f.path)+'\',\''+pn(f.name)+'\')">보기</button>'+((window.ccViewUid||window.ccPreview)?'':'<button class="ccrdel" onclick="ccMyNoteDel(\''+pn(f.path)+'\')">🗑 삭제</button>')+'</div>'; }).join("")
             :'<div class="mnh">나의 학습에서 강의를 펼친 뒤 「📷 나의노트 올리기 (사진)」를 누르면 여기에 모입니다</div>')+'</div>'); } } }catch(e){}
       return r; };
     w.__mn=true; window.ccRecDraw=ccRecDraw=w; };
   setTimeout(hook,0); setTimeout(hook,1500);
+  /* 수강생: 내 나의노트 사진 한 장 지우기 (2026-12-03) */
+  window.ccMyNoteDel=async function(path){ if(!path||!confirm("이 나의노트 사진을 지울까요?\n지우면 되돌릴 수 없습니다.")) return;
+    try{ const r=await sb.storage.from("note").remove([path]); if(r.error) throw r.error;
+      Object.keys(N.map).forEach(function(h){ if(N.map[h]&&N.map[h].path===path) delete N.map[h]; });
+      try{ toast("나의노트 사진을 지웠습니다"); }catch(e){} try{ ccRecDraw(); }catch(e){} try{ nxRender(); }catch(e){}
+    }catch(e){ alert("지우지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):(e.message||e))); } };
   /* 관리자: 시험이 끝난 뒤 나의노트 사진 모두 지우기 */
   window.ccMyNoteWipe=async function(){
     if(!confirm("모든 수강생의 나의노트 사진을 지웁니다.\n시험이 끝난 뒤에만 누르세요. 되돌릴 수 없습니다.")) return;
@@ -11380,6 +11389,41 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
   document.addEventListener("keydown",function(e){ if(e.key!=="Escape"||!cur) return; var sm=document.getElementById("studentModal"); if(sm&&getComputedStyle(sm).display!=="none") return; close(); });
   setInterval(function(){ mark(); document.querySelectorAll("#adminView .panel.acc.atodo.open:not(.awin)").forEach(function(p){ p.classList.remove("open"); }); },1500);
   mark(); setTimeout(mark,800);
+})();
+</script>
+
+<script>
+/* ═══ 기록 정리 (2026-12-03)
+   · 관리자: 처리 끝난 실전답안첨삭 · 답변한 질문을 「목록에서 숨기기」 — 기록은 남고 「숨긴 기록도 보기」로 되돌림 · cc_settings "adm_hide" (관리자끼리 같이 봄)
+   · 수강생: 강의노트 · 오답노트(올린 사진) · 테마특강 암기노트 · 나의노트 사진은 완전 삭제 / 선생님조언은 내 화면에서만 지우기 (관리자 기록은 남음) ═══ */
+(function(){
+  window.CC_AH={sub:{},qna:{}}; window.ccAdmHidShow=false;
+  window.ccAdmHid=function(k,id){ return !!(CC_AH[k]&&CC_AH[k][String(id)]); };
+  const redraw=function(){ try{ ccRenderSubs(); }catch(e){} try{ ccQnaRedraw(); }catch(e){} };
+  window.ccAdmHidBar=function(k,n){ return '<div class="ahbar"><label><input type="checkbox" '+(ccAdmHidShow?'checked':'')+' onchange="ccAdmHidShow=this.checked;ccAdmHidRedraw()"> 숨긴 기록도 보기</label><small>'+(n?'숨긴 기록 '+n+'건':'숨긴 기록 없음')+' · 처리가 끝난 줄은 「🙈 목록에서 숨기기」로 치울 수 있습니다</small></div>'; };
+  window.ccAdmHidRedraw=redraw;
+  const load=async function(){ try{ if(typeof sb==="undefined"||!sb) return; const r=await sb.from("cc_settings").select("value").eq("key","adm_hide").maybeSingle();
+      if(r&&r.data&&r.data.value){ const v=JSON.parse(r.data.value)||{}; CC_AH.sub=v.sub||{}; CC_AH.qna=v.qna||{}; } redraw(); }catch(e){ console.warn("[숨긴 기록]",e); } };
+  window.ccAdmHide=async function(k,id){ id=String(id); CC_AH[k]=CC_AH[k]||{}; if(CC_AH[k][id]) delete CC_AH[k][id]; else CC_AH[k][id]=new Date().toISOString().slice(0,10); redraw();
+    try{ const r=await sb.from("cc_settings").upsert([{key:"adm_hide",value:JSON.stringify(CC_AH),updated_at:new Date().toISOString()}]); if(r.error) throw r.error; }
+    catch(e){ try{ toast("숨긴 목록을 서버에 저장하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); }catch(x){} } };
+  try{ const o=window.ccOpenAdmin; if(o) window.ccOpenAdmin=ccOpenAdmin=async function(){ const r=await o.apply(this,arguments); try{ load(); }catch(e){} return r; }; }catch(e){}
+  /* 수강생: 노트 완전 삭제 */
+  window.ccRecDel=async function(k){ let A={}; try{ A=JSON.parse(localStorage.getItem("cc_note_v1")||"{}")||{}; }catch(e){} const n=A[k]; if(!n) return;
+    const f=(n.f||[]).filter(function(z){ return z&&z.path; });
+    if(!confirm("「"+(n.lec||"이 노트")+"」 노트를 지울까요?\n적은 메모"+(f.length?"와 올린 파일 "+f.length+"개가":"가")+" 모두 지워지고 되돌릴 수 없습니다.")) return;
+    try{ if(f.length&&typeof sb!=="undefined"&&sb){ const r=await sb.storage.from("cc-notes").remove(f.map(function(z){ return z.path; })); if(r.error) throw r.error; } }
+    catch(e){ if(!confirm("올린 파일을 서버에서 지우지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)+"\n노트 목록에서만 지울까요?")) return; }
+    delete A[k]; localStorage.setItem("cc_note_v1",JSON.stringify(A)); try{ toast("노트를 지웠습니다"); }catch(e){} try{ ccRecDraw(); }catch(e){} try{ nxRender(); }catch(e){} };
+  /* 수강생: 선생님조언 — 내 화면에서만 지우기 */
+  const HK="cc_adv_hide"; const H=function(){ try{ return JSON.parse(localStorage.getItem(HK)||"{}")||{}; }catch(e){ return {}; } };
+  window.ccAdvHid=function(id){ return !!H()[String(id)]; };
+  window.ccAdvDel=function(id){ if(!confirm("이 조언을 내 공부기록에서 지울까요?\n(선생님 쪽 발송 기록은 그대로 남습니다)")) return;
+    const h=H(); h[String(id)]=new Date().toISOString().slice(0,10); localStorage.setItem(HK,JSON.stringify(h)); try{ toast("조언을 지웠습니다"); }catch(e){} try{ ccRecDraw(); }catch(e){} };
+  const st=document.createElement("style"); st.textContent=
+    '.ahbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 10px;font-size:12.5px}.ahbar label{display:flex;align-items:center;gap:5px;font-weight:700;cursor:pointer}.ahbar small{opacity:.7}'+
+    'button.ccrdel{font:inherit;font-size:12px!important;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid #e3b4ad!important;background:#fff!important;color:#b3402f!important;cursor:pointer;margin-left:4px}button.ccrdel:hover{background:#fdeceb!important}';
+  document.head.appendChild(st);
 })();
 </script>
 </body>
