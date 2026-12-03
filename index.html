@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 17:10 닉네임·휴대폰아이디">
+<meta name="cc-build" content="2026-12-03 17:30 회원가입창고정">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1449,7 +1449,7 @@ function openUpgrade(feat){
     <b>시대에듀 수강신청</b> → <b>회원가입</b> → <b style="color:var(--gold)">아이디와 임시 비밀번호 문자 전송</b><br><small style="color:var(--mute)">로그인화면의 아이디는 연락처(휴대폰 번호)입니다.</small></div>
     <label>성명</label><input id="upName" type="text" maxlength="20" autocomplete="name">
     <label>연락처</label><input id="upPhone" type="tel" placeholder="010-0000-0000" maxlength="13" autocomplete="tel">
-    <label>사용할 닉네임 <small style="font-weight:500;color:var(--mute)">(한글 · 영문 모두 사용 가능 · 순위에 이름 대신 보입니다)</small></label><input id="upNick" type="text" placeholder="예: 합격가자, Passer" maxlength="10" spellcheck="false">
+    <label>사용할 닉네임 <small style="font-weight:500;color:var(--mute)">(한글 · 영문 모두 사용 가능)</small></label><input id="upNick" type="text" placeholder="예: 합격가자, Passer" maxlength="10" spellcheck="false">
     <div class="uperr" id="uperr"></div>
     <button class="btn gbtn" id="upSend" onclick="submitUpgrade()">바로합격반 신청하기 →</button>`;
   document.getElementById("upmodal").classList.add("open");
@@ -1458,7 +1458,7 @@ function upgDoneView(){
   return `
     <h3>바로합격반 회원가입이 접수되었습니다</h3>
     <div class="updone">
-       1. 접수 후 <b>3일 이내</b>에 처리합니다.<br>
+       1. 접수 후 <b>영업일 기준 3일 이내</b>에 처리합니다.<br>
        2. 시대에듀 공인노무사 수강자임이 확인되면 <b>임시 비밀번호</b>를 발급합니다.<br>
        3. 임시 비밀번호로 로그인 후 <b>자신만의 비밀번호로 재설정</b>한 뒤 로그인하시면 됩니다.
      </div>
@@ -6043,7 +6043,7 @@ window.qupFillSel=qupFillSel; window.qupSave=qupSave; window.qupUndo=qupUndo; wi
 
 </script>
 <!-- 바로합격반 신청 -->
-<div class="upmodal" id="upmodal" onclick="if(event.target===this)closeUpgrade()">
+<div class="upmodal" id="upmodal">
   <div class="upcard">
     <button class="upclose" onclick="closeUpgrade()">✕</button>
     <div id="upBody"></div>
@@ -11490,6 +11490,18 @@ html:not(.ccadm-entry) .gadm-only{display:none!important}
   id.addEventListener("input",sync); sync();
   const o=window.ccForgotOpen; if(typeof o==="function") window.ccForgotOpen=function(){ const r=o.apply(this,arguments); setTimeout(sync,0); return r; };
   const nm=document.getElementById("fgName"); if(nm) nm.addEventListener("keydown",function(e){ if(e.key==="Enter"&&ph.style.display==="none") ccForgotSend(); });
+})();
+</script>
+
+<script>
+/* 회원가입 창: 바깥 여백을 눌러도 닫히지 않음 · 적던 내용은 창을 닫았다 다시 열어도 그대로 (2026-12-03) */
+(function(){
+  const D={}; const F=["upName","upPhone","upNick"];
+  document.addEventListener("input",function(e){ const t=e.target; if(t&&F.indexOf(t.id)>=0) D[t.id]=t.value; },true);
+  const o=window.openUpgrade; if(typeof o==="function") window.openUpgrade=openUpgrade=function(){ const r=o.apply(this,arguments);
+    F.forEach(function(id){ const i=document.getElementById(id); if(i&&D[id]) i.value=D[id]; }); return r; };
+  const sub=window.submitUpgrade; if(typeof sub==="function") window.submitUpgrade=submitUpgrade=async function(){ const r=await sub.apply(this,arguments);
+    if(window.upgApplied||(document.getElementById("upBody")||{}).innerHTML.indexOf("접수되었습니다")>=0){ F.forEach(function(id){ delete D[id]; }); } return r; };
 })();
 </script>
 </body>
