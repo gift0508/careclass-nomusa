@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 13:00 기록정리">
+<meta name="cc-build" content="2026-12-03 13:20 다시발급">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1726,11 +1726,30 @@ function ccRenderApps(){
     rows.map(function(a){
       const act=a.status==="대기"
         ?'<span class="ccacts"><button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccIssue('+a.id+')">결제 확인 · 계정 발급</button><button class="mini" onclick="ccCancelApp('+a.id+')">취소</button></span>'
-        :'<span class="ccacts" style="color:var(--mute);font-size:.7rem">'+(a.status==="발급완료"?"발급 "+ccDate(a.issued_at):"")+'</span>';
+        :'<span class="ccacts" style="color:var(--mute);font-size:.7rem">'+(a.status==="발급완료"?"발급 "+ccDate(a.issued_at)+(ccAppPf(a)?' <button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccReissueApp('+a.id+')">🔑 다시 발급</button>':''):"")+'</span>';
       const stc=a.status==="대기"?"color:var(--gold)":(a.status==="발급완료"?"color:#5ec98f":"color:var(--mute)");
       return '<div class="ccrow"><span>'+ccDate(a.created_at)+'</span><span class="nm2">'+ccEsc(a.name)+'</span><span>'+ccEsc(a.phone)+'</span><span>'+ccEsc(a.sdedu_id||"—")+'</span><span>'+ccEsc(a.login_id)+'</span><span style="'+stc+';font-weight:700">'+ccEsc(a.status)+'</span>'+act+'</div>';
     }).join("");
 }
+
+/* 🔑 다시 발급 (2026-12-03) — 발급 · 재발급을 처리하고 문자를 못 보낸 경우: 임시 비밀번호를 새로 만들어 안내문을 다시 띄움 */
+function ccAppPf(a){ try{ const id=String(a.login_id||"").toLowerCase(), ph=String(a.phone||"").replace(/\D/g,"");
+  return ccProfiles.find(function(p){ return p.login_id===id&&!p.withdrawn_at; })||ccProfiles.find(function(p){ return !p.withdrawn_at&&(p.name||"").trim()===String(a.name||"").trim()&&String(p.phone||"").replace(/\D/g,"")===ph&&ph; })||null; }catch(e){ return null; } }
+async function ccReissue(pf,name,phone,target,kind){
+  if(!pf) return;
+  const used=!!pf.last_seen&&!pf.must_change_pw;
+  if(!confirm(name+"님("+pf.login_id+")의 임시 비밀번호를 새로 만들어 안내문을 다시 보여 드립니다.\n\n먼저 보낸 임시 비밀번호는 더 이상 쓸 수 없습니다."+(used?"\n\n⚠ 이 수강생은 이미 로그인해 비밀번호를 바꿨습니다. 다시 발급하면 그 비밀번호도 쓸 수 없게 됩니다.":"")+"\n\n다시 발급할까요?")) return;
+  const pw=ccNewPw();
+  const r=await sb.rpc("cc_reset_password",{p_user:pf.id,p_pw:pw});
+  if(r.error){ alert("다시 발급하지 못했습니다 — "+ccErr(r.error)); return; }
+  pf.must_change_pw=true;
+  ccShowIssued(target,name,phone||pf.phone,pf.login_id,pw,kind);
+  const box=document.getElementById(target); if(box&&box.scrollIntoView) box.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function ccReissueApp(appId){ const a=ccApps.find(function(x){ return x.id===appId; }); if(!a) return; ccReissue(ccAppPf(a),a.name,a.phone,"ccIssued","발급"); }
+function ccReissuePw(reqId){ const q=ccPwReq.find(function(x){ return x.id===reqId; }); if(!q) return;
+  const p=ccProfiles.find(function(x){ return x.login_id===String(q.login_id||"").toLowerCase(); }); if(!p){ alert("등록된 아이디를 찾지 못했습니다"); return; }
+  ccReissue(p,p.name||q.name,p.phone||q.phone,"ccPwIssued","재발급"); }
 function ccNewPw(){ const c="abcdefghjkmnpqrstuvwxyz23456789"; const a=new Uint32Array(8); crypto.getRandomValues(a); let s=""; for(let i=0;i<a.length;i++) s+=c[a[i]%c.length]; return s; }
 function ccSmsText(name,id,pw,kind,tk){
   return "[시대에듀 노무사 바로합격반]\n"+name+"님, "+(kind==="재발급"?"비밀번호를 다시 발급해 드립니다.":(kind==="복귀"?"재신청이 확인되어 바로합격반에 다시 등록해 드립니다. 이전 학습 기록을 그대로 이어서 쓰실 수 있습니다.":"결제가 확인되어 바로합격반 계정을 발급해 드립니다."))+
@@ -2154,7 +2173,7 @@ function ccRenderPwReq(){
       else if(p.withdrawn_at) chk='<span style="color:#ff9b9b">퇴원생 — 재신청이면 [복귀]로</span>';
       else { const nOk=(p.name||"").trim()===String(q.name||"").trim(), pOk=ccDigits(p.phone)===ccDigits(q.phone); ok=nOk&&pOk;
         chk=(ok?'<span style="color:#5ec98f">✅ 이름·전화 일치</span>':'<span style="color:#ffb347">⚠ '+(nOk?"":"이름 ")+(pOk?"":"전화 ")+'불일치</span>')+' <small style="color:var(--mute)">(등록 '+ccEsc(p.name||"")+' · '+ccEsc(p.phone||"")+')</small>'; }
-      const act=q.status!=="대기"?'<span style="color:var(--mute)">'+ccEsc(q.status)+' · '+ccDate(q.handled_at)+'</span>':
+      const act=q.status!=="대기"?'<span style="color:var(--mute)">'+ccEsc(q.status)+' · '+ccDate(q.handled_at)+(q.status!=="반려"&&p&&!p.withdrawn_at?' <button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccReissuePw('+q.id+')">🔑 다시 발급</button>':'')+'</span>':
         ('<span class="ccacts">'+(p&&!p.withdrawn_at?'<button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccPwReqIssue('+q.id+')">🔑 재발급</button>':'')+
          '<button class="mini" onclick="ccPwReqClose('+q.id+',\'반려\')">반려</button></span>');
       return '<div class="arow2"><span>'+ccDate(q.created_at)+'</span><span class="nm2">'+ccEsc(q.login_id)+'</span><span>'+ccEsc(q.name)+'</span><span>'+ccEsc(q.phone)+'</span><span>'+chk+'</span>'+act+'</div>';
