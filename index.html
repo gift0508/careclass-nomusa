@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 15:00 비번보기">
+<meta name="cc-build" content="2026-12-03 17:10 닉네임·휴대폰아이디">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -752,10 +752,9 @@ window.ccStu=function(){ try{ return !(window.adminAuthed||window.ccViewUid||win
   <div class="gatecard">
     <div class="gbrand">시대에듀 노무사 · 바로합격반</div>
     <div class="gsub">바른관리 | 단기합격 · 수강생 로그인</div>
-    <div style="font-size:10.5px;color:#8a8578;margin-top:4px;letter-spacing:.5px">BUILD v2026-10-19 · 노무사 빌드 1 · 서버 careclass-nomusa</div>
     <div id="gLogin">
-      <label class="gl2">아이디</label>
-      <input id="fId" type="text" placeholder="발급받은 아이디" maxlength="60" autocomplete="username" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')document.getElementById('fPw').focus()">
+      <label class="gl2">아이디 <small style="font-weight:500;opacity:.75">(휴대폰 번호)</small></label>
+      <input id="fId" type="text" placeholder="휴대폰 번호 (예: 01012345678)" maxlength="60" autocomplete="username" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')document.getElementById('fPw').focus()">
       <label class="gl2">비밀번호</label>
       <input id="fPw" type="password" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter')ccLogin()">
       <div class="gerr" id="gerr"></div>
@@ -767,7 +766,7 @@ window.ccStu=function(){ try{ return !(window.adminAuthed||window.ccViewUid||win
     <div id="gForgot" style="display:none">
       <div id="fgForm">
         <div class="gsample" style="font-size:.78rem;color:var(--ink);margin-top:16px;text-align:left">비밀번호를 잊으셨나요? 아래를 보내 주시면 <b>등록된 정보를 확인한 뒤</b> 새 임시 비밀번호를 <b>등록된 전화번호로 문자</b> 보내 드립니다.</div>
-        <label class="gl2">아이디</label>
+        <label class="gl2">아이디 <small style="font-weight:500;opacity:.75">(휴대폰 번호)</small></label>
         <input id="fgId" type="text" maxlength="40" autocapitalize="off" spellcheck="false" autocomplete="username">
         <label class="gl2">이름</label>
         <input id="fgName" type="text" maxlength="20" autocomplete="name">
@@ -792,8 +791,8 @@ window.ccStu=function(){ try{ return !(window.adminAuthed||window.ccViewUid||win
       <button class="quickbtn" onclick="logout()">다른 아이디로 로그인</button>
     </div>
     
-    <div class="gdivider"></div>
-    <div class="gadmin">
+    <div class="gdivider gadm-only"></div>
+    <div class="gadmin gadm-only">
       <button class="quickbtn" style="border-style:solid;border-color:#5a6a8a;color:#cfd8ea" onclick="toggleAdminForm()">🖥 관리자 · 관제실 입장</button>
       <div id="adminForm" style="display:none">
         <input id="fAdmin" type="password" placeholder="관리자 코드" onkeydown="if(event.key==='Enter')document.getElementById('fAdminEmail').focus()">
@@ -1268,7 +1267,7 @@ function rebalance(){
 let user=null;
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(CC.url,CC.key):null;
 window.ccSb=sb;  /* 학습엔진(iframe)에서 쓰는 Supabase 연결 — 강의노트 파일 올리기 등 */
-function ccEmail(id){ id=String(id||"").trim().toLowerCase(); return id.indexOf("@")>=0?id:id+"@"+CC.domain; }
+function ccEmail(id){ id=String(id||"").trim().toLowerCase(); if(/^[0-9\-\s.]+$/.test(id)) id=id.replace(/\D/g,""); return id.indexOf("@")>=0?id:id+"@"+CC.domain; }
 function ccErr(e){
   const m=(e&&(e.message||e.error_description||e.msg))||String(e||"");
   if(/Invalid login credentials/i.test(m)) return "아이디 또는 비밀번호가 맞지 않습니다";
@@ -1411,6 +1410,7 @@ async function ccAfterAuth(au){
   await ccEnter(pf);
 }
 async function ccEnter(pf){
+  try{ window.__ccNick=(pf&&pf.nickname)?String(pf.nickname):""; }catch(e){}
   try{ await ccPull(pf.id); ccUid=pf.id; }
   catch(e){ ccUid=null; console.warn(e); toast("저장된 학습 기록을 불러오지 못했습니다 — 새로고침하면 다시 불러옵니다 (이번 접속 기록은 저장되지 않습니다)"); }
   try{ sb.rpc("cc_touch").then(function(){},function(){}); }catch(e){}
@@ -1443,36 +1443,37 @@ let upgApplied=false;
 function openUpgrade(feat){
   const fmsg=feat?('🔒 <b class="upfeat">'+feat+'</b>은(는) 바로합격반 전용 기능입니다.<br>'):'';
   document.getElementById("upBody").innerHTML=`
-    <h3>바로합격반 신청</h3>
-    <div style="margin:4px 0 12px;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,185,60,.10);line-height:1.6;font-size:.92rem">📌 바로합격반은 <b style="color:var(--gold)">시대에듀에서 노무사 수강신청을 하신 분</b>만 이용이 가능합니다</div>
+    <h3>바로합격반 회원가입</h3>
+    <div style="margin:4px 0 12px;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,185,60,.10);line-height:1.6;font-size:.92rem">📌 바로합격반은 <b style="color:var(--gold)">시대에듀 공인노무사 수강신청자</b>만 이용이 가능합니다.</div>
     <div class="upsub">${fmsg}
-    신청서 제출 → <b>시대에듀에서 결제</b> → 결제가 확인되면 <b style="color:var(--gold)">아이디와 임시 비밀번호를 문자로</b> 보내 드립니다.</div>
-    <label>성명</label><input id="upName" type="text" maxlength="20">
-    <label>시대에듀 가입 아이디</label><input id="upSd" type="text" placeholder="시대에듀에서 쓰는 아이디" maxlength="40" autocapitalize="off" spellcheck="false">
-    <label>연락처</label><input id="upPhone" type="tel" placeholder="010-0000-0000" maxlength="13">
-    <label>사용할 아이디</label><input id="upId" type="text" placeholder="영문 소문자·숫자 4~12자" maxlength="12" autocapitalize="off" spellcheck="false">
+    <b>시대에듀 수강신청</b> → <b>회원가입</b> → <b style="color:var(--gold)">아이디와 임시 비밀번호 문자 전송</b><br><small style="color:var(--mute)">로그인화면의 아이디는 연락처(휴대폰 번호)입니다.</small></div>
+    <label>성명</label><input id="upName" type="text" maxlength="20" autocomplete="name">
+    <label>연락처</label><input id="upPhone" type="tel" placeholder="010-0000-0000" maxlength="13" autocomplete="tel">
+    <label>사용할 닉네임 <small style="font-weight:500;color:var(--mute)">(한글 · 영문 모두 사용 가능 · 순위에 이름 대신 보입니다)</small></label><input id="upNick" type="text" placeholder="예: 합격가자, Passer" maxlength="10" spellcheck="false">
     <div class="uperr" id="uperr"></div>
     <button class="btn gbtn" id="upSend" onclick="submitUpgrade()">바로합격반 신청하기 →</button>`;
   document.getElementById("upmodal").classList.add("open");
 }
 function upgDoneView(){
   return `
-    <h3>신청이 접수되었습니다</h3>
+    <h3>바로합격반 회원가입이 접수되었습니다</h3>
     <div class="updone">
-       시대에듀 결제자임이 확인되는 즉시 <b>임시 비밀번호</b>를 보내 드립니다.<br>임시 비밀번호로 로그인 후 <b>자신만의 비밀번호로 재설정</b>한 뒤 로그인하시면 됩니다.
+       1. 접수 후 <b>3일 이내</b>에 처리합니다.<br>
+       2. 시대에듀 공인노무사 수강자임이 확인되면 <b>임시 비밀번호</b>를 발급합니다.<br>
+       3. 임시 비밀번호로 로그인 후 <b>자신만의 비밀번호로 재설정</b>한 뒤 로그인하시면 됩니다.
      </div>
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="openUpgrade()">👥 다른 분 신청하기</button><button class="btn gbtn" style="flex:1" onclick="closeUpgrade()">확인</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn gbtn" style="flex:1" onclick="closeUpgrade()">확인</button></div>`;
 }
 async function submitUpgrade(){
   const nm=document.getElementById("upName").value.trim();
   const phRaw=document.getElementById("upPhone").value.trim();
-  const id=document.getElementById("upId").value.trim().toLowerCase();
-  const sd=(document.getElementById("upSd")||{value:""}).value.trim();
+  const nick=(document.getElementById("upNick")||{value:""}).value.trim();
   const err=document.getElementById("uperr");
   const digits=phRaw.replace(/\D/g,"");
-  if(!nm||!sd||!phRaw||!id){ err.textContent="성명·시대에듀 가입 아이디·연락처·사용할 아이디를 모두 입력해 주세요."; return; }
+  const id=digits;
+  if(!nm||!phRaw||!nick){ err.textContent="성명·연락처·사용할 닉네임을 모두 입력해 주세요."; return; }
   if(!/^01\d{8,9}$/.test(digits)){ err.textContent="휴대전화 번호를 확인해 주세요 (예: 010-1234-5678)"; return; }
-  if(!/^[a-z0-9]{4,12}$/.test(id)){ err.textContent="아이디는 영문 소문자·숫자 4~12자로 정해 주세요."; return; }
+  if(!/^[가-힣a-zA-Z0-9]{2,10}$/.test(nick)){ err.textContent="닉네임은 한글·영문·숫자 2~10자로 정해 주세요 (띄어쓰기·기호 없이)."; return; }
   if(!sb){ err.textContent="서버 연결 모듈을 불러오지 못했습니다 — 새로고침해 주세요"; return; }
   const phone=digits.length===11?digits.replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"):digits.replace(/(\d{3})(\d{3})(\d{4})/,"$1-$2-$3");
   const btn=document.getElementById("upSend"); if(btn) btn.disabled=true;
@@ -1480,7 +1481,7 @@ async function submitUpgrade(){
   try{
     /* (2026-11-20) 신청서는 성명 · 시대에듀 가입 아이디 · 연락처 · 사용할 아이디만 — 수험 종류·형태·응시 경험은 첫 화면에서 수강생이 고름
        과정(1차·2차·동차)은 관리자가 시대에듀 결제 내역을 확인해 계정 발급 때 정함 */
-    const r=await sb.from("cc_applications").insert({name:nm,phone:phone,sdedu_id:sd,login_id:id});
+    const r=await sb.from("cc_applications").insert({name:nm,phone:phone,login_id:id,nickname:nick});
     if(r.error) throw r.error;
     upgApplied=true;
     document.getElementById("upBody").innerHTML=upgDoneView();
@@ -1518,11 +1519,12 @@ function ccForgotOpen(){
 }
 function ccForgotBack(){ ccGateMode("gLogin"); document.getElementById("gerr").textContent=""; }
 async function ccForgotSend(){
-  const id=(document.getElementById("fgId").value||"").trim().toLowerCase();
+  let id=(document.getElementById("fgId").value||"").trim().toLowerCase(); if(/^[0-9\-\s.]+$/.test(id)) id=id.replace(/\D/g,"");
   const nm=(document.getElementById("fgName").value||"").trim();
-  const ph=(document.getElementById("fgPhone").value||"").replace(/[^0-9]/g,"");
+  const isPh=/^01\d{8,9}$/.test(id);
+  const ph=isPh?id:(document.getElementById("fgPhone").value||"").replace(/[^0-9]/g,"");
   const err=document.getElementById("gerr3");
-  if(!id||!nm||!ph){ err.textContent="아이디·이름·전화번호를 모두 넣어 주세요."; return; }
+  if(!id||!nm||!ph){ err.textContent=isPh||!id?"아이디(휴대폰 번호)와 이름을 넣어 주세요.":"아이디·이름·전화번호를 모두 넣어 주세요."; return; }
   if(id.length>40||nm.length>20){ err.textContent="입력값을 확인해 주세요."; return; }
   if(ph.length<9||ph.length>11){ err.textContent="전화번호를 숫자로 정확히 넣어 주세요."; return; }
   if(!sb){ err.textContent="서버 연결 모듈을 불러오지 못했습니다 — 새로고침해 주세요"; return; }
@@ -1722,13 +1724,13 @@ function ccRenderApps(){
   const wait=ccApps.filter(function(a){ return a.status==="대기"; }).length;
   const k=document.getElementById("akApps"); if(k) k.textContent=wait;
   if(!rows.length){ el.innerHTML='<div class="sub" style="padding:10px 4px">'+(all?"신청 내역이 없습니다.":"처리를 기다리는 신청이 없습니다.")+'</div>'; return; }
-  el.innerHTML='<div class="ccrow head"><span>신청일</span><span>성명</span><span>전화번호</span><span>시대에듀 아이디</span><span>희망 아이디</span><span>상태</span><span></span></div>'+
+  el.innerHTML='<div class="ccrow head"><span>신청일</span><span>성명</span><span>전화번호</span><span>닉네임</span><span>아이디</span><span>상태</span><span></span></div>'+
     rows.map(function(a){
       const act=a.status==="대기"
         ?'<span class="ccacts"><button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccIssue('+a.id+')">결제 확인 · 계정 발급</button><button class="mini" onclick="ccCancelApp('+a.id+')">취소</button></span>'
         :'<span class="ccacts" style="color:var(--mute);font-size:.7rem">'+(a.status==="발급완료"?"발급 "+ccDate(a.issued_at)+(ccAppPf(a)?' <button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccReissueApp('+a.id+')">🔑 다시 발급</button>':''):"")+'</span>';
       const stc=a.status==="대기"?"color:var(--gold)":(a.status==="발급완료"?"color:#5ec98f":"color:var(--mute)");
-      return '<div class="ccrow"><span>'+ccDate(a.created_at)+'</span><span class="nm2">'+ccEsc(a.name)+'</span><span>'+ccEsc(a.phone)+'</span><span>'+ccEsc(a.sdedu_id||"—")+'</span><span>'+ccEsc(a.login_id)+'</span><span style="'+stc+';font-weight:700">'+ccEsc(a.status)+'</span>'+act+'</div>';
+      return '<div class="ccrow"><span>'+ccDate(a.created_at)+'</span><span class="nm2">'+ccEsc(a.name)+'</span><span>'+ccEsc(a.phone)+'</span><span>'+ccEsc(a.nickname||a.sdedu_id||"—")+'</span><span>'+ccEsc(a.login_id)+'</span><span style="'+stc+';font-weight:700">'+ccEsc(a.status)+'</span>'+act+'</div>';
     }).join("");
 }
 
@@ -1753,7 +1755,7 @@ function ccReissuePw(reqId){ const q=ccPwReq.find(function(x){ return x.id===req
 function ccNewPw(){ const c="abcdefghjkmnpqrstuvwxyz23456789"; const a=new Uint32Array(8); crypto.getRandomValues(a); let s=""; for(let i=0;i<a.length;i++) s+=c[a[i]%c.length]; return s; }
 function ccSmsText(name,id,pw,kind,tk){
   return "[시대에듀 노무사 바로합격반]\n"+name+"님, "+(kind==="재발급"?"비밀번호를 다시 발급해 드립니다.":(kind==="복귀"?"재신청이 확인되어 바로합격반에 다시 등록해 드립니다. 이전 학습 기록을 그대로 이어서 쓰실 수 있습니다.":"결제가 확인되어 바로합격반 계정을 발급해 드립니다."))+
-    "\n\n아이디: "+id+"\n임시 비밀번호: "+pw+(tk>0?"\n실전답안첨삭 이용권: "+tk+"회":"")+
+    "\n\n아이디: "+id+(/^\d+$/.test(String(id))?" (휴대폰 번호)":"")+"\n임시 비밀번호: "+pw+(tk>0?"\n실전답안첨삭 이용권: "+tk+"회":"")+
     "\n\n시대에듀 홈페이지 바로합격반 화면에서 로그인한 뒤 비밀번호를 직접 바꿔 주세요.";
 }
 function ccShowIssued(target,name,phone,id,pw,kind,tk){
@@ -1772,7 +1774,7 @@ async function ccCopy(id){
 }
 async function ccIssue(appId){
   const a=ccApps.find(function(x){ return x.id===appId; }); if(!a) return;
-  let lid=prompt(a.name+"님 계정을 발급합니다.\n\n아이디 (영문 소문자·숫자 4~12자) — 희망 아이디가 이미 쓰이면 바꿔 주세요", a.login_id||"");
+  let lid=prompt(a.name+(a.nickname?"("+a.nickname+")":"")+"님 계정을 발급합니다.\n\n아이디 — 휴대폰 번호(숫자만)가 기본입니다. 이미 쓰이는 번호면 영문 소문자·숫자 4~12자로 바꿔 주세요", a.login_id||String(a.phone||"").replace(/\D/g,""));
   if(lid==null) return; lid=lid.trim().toLowerCase();
   if(!/^[a-z0-9]{4,12}$/.test(lid)){ alert("아이디는 영문 소문자·숫자 4~12자입니다."); return; }
   let nt=prompt("실전답안첨삭 기본 이용권을 몇 회 넣을까요?\n(실전 문제 1개 답안 제출 = 1회 소진)", localStorage.getItem("cc_ticket_default")||"0");
@@ -1828,7 +1830,7 @@ function renderAdmin(){
     const pth=(t&&t.pset&&t.path)?t.path:null;
     const yy=(pf.exp1||pf.exp2)?("1차 "+(pf.exp1||"—")+" · 2차 "+(pf.exp2||"—")):(pf.round||"—");
     const nx=nxAdmCalc(pf.id,TRACK), sec=(window.ccWkSec||{})[pf.id]||0;
-    return {nx:nx, sec:sec, done:nx?nx.done:0, n:pf.name||pf.login_id, s:pf.exam_type||"—", y:yy, path:pth, cells:passed+"/"+totCells, passed:passed,
+    return {nx:nx, sec:sec, done:nx?nx.done:0, n:(pf.name||pf.login_id)+(pf.nickname?"("+pf.nickname+")":""), s:pf.exam_type||"—", y:yy, path:pth, cells:passed+"/"+totCells, passed:passed,
             pos:pos, diag:!!t, last:ccLastStr(pf.last_seen), idle:idle, st:stt, stl:stl, pf:pf};
   });
   adminList=list;
@@ -2073,7 +2075,7 @@ window.ccCockpitRows=function(two,L){
     /* 암기 단계 (과목별객관식문제풀이): 암기도전 · 암기성공1 · 암기성공2 · 장기기억 */
     const cb=(ccCombo[p.id]||{}).s||{}, mem={a:0,b:0,c:0,d:0}; Object.keys(cb).forEach(function(sj){ const o=cb[sj]||{}, lv=o.lv||{}; mem.a+=(lv[1]||[]).length; mem.b+=(lv[2]||[]).length; mem.c+=(lv[3]||[]).length+(lv[4]||[]).length+(lv[5]||[]).length+(lv[6]||[]).length; mem.d+=(o.clear||[]).length; });
     const miss=nx?nx.miss:0;
-    return {n:p.name+"("+p.login_id+")", s:p.exam_type||"유형 미입력", y:p.round||"회차 미입력",
+    return {n:p.name+(p.nickname?" · "+p.nickname:"")+"("+p.login_id+")", s:p.exam_type||"유형 미입력", y:p.round||"회차 미입력",
       cells:nx?nx.done:0, tot:nx?nx.total:0, pct:nx&&nx.total?Math.round(nx.done/nx.total*100):0, miss:miss, mem:mem,
       acc:acc, st:(da==null||da>=3||miss>=6)?"warn":"ok", lk:0, pos:pos, weak:weak, rates:rates,
       last:p.last_seen?ccLastStr(p.last_seen):"접속 기록 없음 (첫 로그인 전)", feed:feed, step:sN?Math.round(sW/sN):1, uid:p.id};
@@ -10732,7 +10734,7 @@ window.nxRvEnd=function(k,day,end){ if(window.ccPreview){ try{ toast("관리자 
     const kind=dual?("동차 "+ex(user.exp1)):(tr==="2차"?"2차 "+ex(user.exp2):"1차 "+ex(user.exp1));
     const dl=dual?("1차 D-"+dd("1차")+" · 2차 D-"+dd("2차")):("D-"+dd(t));
     b.innerHTML='<div class="mt">[합격을 향해 가는 나]</div>'+
-      '<div>- 이름: <b>'+E(user.name||user.login_id||"")+'</b></div>'+
+      '<div>- '+(window.__ccNick?'닉네임':'이름')+': <b>'+E(window.__ccNick||user.name||user.login_id||"")+'</b></div>'+
       '<div>- 유형: '+E(kind)+'</div>'+
       '<div>- 수강: '+E(lec(t))+'</div>'+
       '<div>- 시험일: '+E(dl)+'</div>';
@@ -11464,6 +11466,30 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
   /* 로그인하거나 다른 화면으로 넘어가면 다시 가림 */
   const hideAll=function(){ document.querySelectorAll(".pweye").forEach(function(w){ const i=w.querySelector("input"), b=w.querySelector("button"); if(i) i.type="password"; if(b) b.textContent="👁 보기"; }); };
   ["ccLogin","ccChangePw"].forEach(function(f){ const o=window[f]; if(typeof o==="function") window[f]=function(){ hideAll(); return o.apply(this,arguments); }; });
+})();
+</script>
+
+<style id="gateAdmHide">
+/* 관리자 · 관제실 입장은 주소 끝에 #admin 을 붙여 들어올 때만 보임 (2026-12-03) — 수강생 로그인 화면에서는 숨김 */
+html:not(.ccadm-entry) .gadm-only{display:none!important}
+</style>
+<script>
+(function(){
+  const on=function(){ const h=(location.hash||"").toLowerCase(), q=(location.search||"").toLowerCase();
+    if(h==="#admin"||/[?&]admin\b/.test(q)) document.documentElement.classList.add("ccadm-entry"); };
+  on(); window.addEventListener("hashchange",on);
+})();
+</script>
+
+<script>
+/* 비밀번호 찾기: 아이디가 휴대폰 번호면 「등록한 전화번호」 칸은 숨김 (2026-12-03) — 영문 아이디(기존 수강생)일 때만 보임 */
+(function(){
+  const id=document.getElementById("fgId"), ph=document.getElementById("fgPhone"); if(!id||!ph) return;
+  const lb=ph.previousElementSibling&&ph.previousElementSibling.tagName==="LABEL"?ph.previousElementSibling:null;
+  const sync=function(){ const v=(id.value||"").trim(); const show=v!==""&&!/^[0-9\-\s.]+$/.test(v); ph.style.display=show?"":"none"; if(lb) lb.style.display=show?"":"none"; };
+  id.addEventListener("input",sync); sync();
+  const o=window.ccForgotOpen; if(typeof o==="function") window.ccForgotOpen=function(){ const r=o.apply(this,arguments); setTimeout(sync,0); return r; };
+  const nm=document.getElementById("fgName"); if(nm) nm.addEventListener("keydown",function(e){ if(e.key==="Enter"&&ph.style.display==="none") ccForgotSend(); });
 })();
 </script>
 </body>
