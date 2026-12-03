@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 09:00 질문함상담">
+<meta name="cc-build" content="2026-12-03 09:15 바로가기중복정리">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6647,7 +6647,7 @@ window.nmAdvCompose=async function(uid,kind,ex,draft,name){
     '<div class="tksub" style="margin:6px 0">수강생이 다음 로그인 때 「💬 오늘의 합격조언」으로 바로 봅니다 · 문구를 고친 뒤 발송하세요 (점수 산정 방식·순위는 넣지 않습니다)</div>'+
     '<textarea id="nmAdvTx" rows="5" maxlength="1000" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.9rem;line-height:1.6">'+nmAdvE(txt)+'</textarea>'+
     '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><small>함께 띄울 바로가기</small><select id="nmAdvAct" style="padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.82rem"><option value="">없음</option>'+
-      Object.keys(NM_ADV_ACT).map(function(k){ return '<option value="'+k+'"'+(k===act?' selected':'')+'>'+NM_ADV_ACT[k][0]+'</option>'; }).join("")+'</select>'+
+      Object.keys(NM_ADV_ACT).filter(function(k){ return k!=="mine"; }).map(function(k){ const sel=(k===act)||(k==="mission"&&act==="mine"); return '<option value="'+k+'"'+(sel?' selected':'')+'>'+NM_ADV_ACT[k][0]+'</option>'; }).join("")+'</select>'+
       '<button class="mini" style="margin-left:auto" onclick="document.getElementById(\'nmAdvCm\').classList.remove(\'on\')">취소</button>'+
       '<button class="mini" style="background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700" onclick="nmAdvSend(\''+uid+'\',\''+kind+'\')">발송</button></div>'+
     (hist.length?'<div class="tksub" style="margin-top:14px"><b>이 수강생에게 보낸 조언</b></div>'+hist.map(function(a){ return '<div style="padding:6px 0;border-top:1px dashed var(--line);font-size:.82rem"><small style="color:var(--mute)">'+nmAdvDate(a.created_at)+' · '+nmAdvE(NM_ADV_KIND[a.kind]||a.kind)+' · '+(a.read_at?'읽음 '+ccMD(new Date(a.read_at)):'안 읽음')+'</small><br>'+nmAdvE(a.msg)+'</div>'; }).join(""):'')+
