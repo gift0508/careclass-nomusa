@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 21:30 공부시간1~14">
+<meta name="cc-build" content="2026-12-03 21:45 2027시험일">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -3902,10 +3902,13 @@ window.nmPlanTxt=function(rates,L){ const P=nmPlan300(rates); if(!P) return "";
 function nmOpt2(){ try{ const st=JSON.parse(localStorage.getItem("cc_state")||"{}")||{}; if(CC_OPT["2차"].indexOf(st.opt2)>=0) return st.opt2; }catch(e){} return CC_OPT["2차"][0]; }
 function nmSetLaws(){ CC_LAWS={"1차":["노동법Ⅰ","노동법Ⅱ","민법","사회보험법","경영학개론"],"2차":NM_BASE2.concat(CC_OPT["2차"])}; window.CC_LAWS=CC_LAWS; }
 nmSetLaws();
-/* 시험일 (예시값): 1차 5월 마지막 토요일 · 2차 8월 마지막 토요일 */
+/* 시험일: 공고일이 있으면 그 날짜(2027 1차 5/15 · 2차 8/28), 없으면 1차 5월·2차 8월 마지막 토요일 */
 window.ccExamDate=function(t,today){
   const lastSat=function(y,m){ const d=new Date(y,m+1,0); while(d.getDay()!==6) d.setDate(d.getDate()-1); return d; };
-  const m=(t==="2차")?7:4; let y=today.getFullYear(); let d=lastSat(y,m); if(d<today) d=lastSat(y+1,m); return d;
+  /* 공고된 시험일 — 있으면 이 날짜, 없으면 마지막 토요일 (2027: 1차 5/15 · 2차 8/28~29) */
+  const FIX={"1차":{2027:[4,15]},"2차":{2027:[7,28]}};
+  const pick=function(y){ const f=(FIX[t==="2차"?"2차":"1차"]||{})[y]; return f?new Date(y,f[0],f[1]):lastSat(y,m); };
+  const m=(t==="2차")?7:4; let y=today.getFullYear(); let d=pick(y); if(d<today) d=pick(y+1); return d;
 };
 /* 전체학습계획 보드: 과목·단계를 노무사 편성으로 */
 (function(){
@@ -9593,7 +9596,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       o:[["1","1차중심형","처음 공부하는 수험생 · 1차 2 : 2차 1(3시간 기준) · 1차 시험 전 2차는 핵심이론까지","추천"],["2","2차중심형","1차 합격 경험이 있는 수험생 · 1차 1 : 2차 2(3시간 기준) · 1차는 강의만(복습 없음) · 1차 시험 전 2차는 핵심이론 · 테마특강까지"]]});
     a.push({k:"rm",q:"복습횟수 정하기",hint:"1강당 시간은 단계마다 다릅니다 — 나의 학습의 [학습순서]에서 확인"});
     a.push({k:"hrs",q:"1주 공부시간은?",hint:"하루에 공부할 수 있는 시간을 고르세요 · 수정시 익일부터 적용됩니다."});
-    a.splice(2,0,{k:"sd",q:"시험까지 남은 기간은?",hint:"시험일은 정해져 있습니다 — 공부 시작일(오늘 또는 시작하기로 정한 날)을 넣으면 남은 날이 나옵니다."});   /* 📅 STEP 2(수험 형태)와 복습횟수 사이 (2026-12-03) */
+    a.splice(2,0,{k:"sd",q:"시험까지 남은 기간은?",hint:"공부 시작일(오늘 또는 시작하기로 정한 날)을 넣으면 남은 날이 나옵니다."});   /* 📅 STEP 2(수험 형태)와 복습횟수 사이 (2026-12-03) */
     return a;
   };
   /* 단계별 학습스타일 · 학습스타일 (2026-11-21) */
