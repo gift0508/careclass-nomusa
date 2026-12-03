@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 21:20 로그인아이디안내">
+<meta name="cc-build" content="2026-12-03 21:30 공부시간1~14">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -7873,7 +7873,7 @@ window.nmPubClose=function(){ const m=document.getElementById("nmPubPop"); if(m)
                 (window.__ccApplied1&&window.__ccApplied1.indexOf('밀린')===0?'':'<button type="button" class="mini" style="margin-left:8px;padding:2px 12px;font-weight:800;border-color:#C9A227;color:#8a6a12" onclick="ccSpread(\''+t+'\',\''+ccISO(c.end)+'\')">적용</button>'):'<span style="color:#2f7d4f;font-weight:800">✅ 계획된 완료예정일을 지킬 수 있습니다</span>')+
                 (gap>0?(function(){ /* 부족분 확보 방법 — 한 줄 (2026-11-19) */
                   const v=ccProfGet(); if(!v) return ''; const ok=function(o){ return ccCap(Object.assign({},v,o)).wk>=wk1; }, f=function(x){ return (x%1?x.toFixed(1):x)+'시간'; };
-                  let a=null,b=null; for(let h=0.5;h<=16;h+=0.5){ if(a==null&&v.we+h<=16&&ok({we:v.we+h})) a=h; if(b==null&&v.wd+h<=16&&ok({wd:v.wd+h})) b=h; }
+                  let a=null,b=null; for(let h=1;h<=14;h+=1){ if(a==null&&v.we+h<=14&&ok({we:v.we+h})) a=h; if(b==null&&v.wd+h<=14&&ok({wd:v.wd+h})) b=h; }
                   const st=[["12","복습중심형"],["11","강의수강:복습균형형"],["21","강의수강중심형"]].filter(function(x){ return ok({r:x[0]}); }).map(function(x){ return x[1]; })[0];
                   const RN0={"12":"복습중심형","11":"균형형","21":"강의수강중심형"};
                   if(ok({})){ window.__ccNeedWk=wk1;
@@ -8443,7 +8443,7 @@ window.CC_IP_TOOLS={"민법":[1,2,3,4,5,6],"노동법Ⅰ":[1,2,3,4,5],"노동법
     const v=ccProfGet(), cur=v?rk(v):"12";
     const build=function(sf){
       const hs=function(id,val){ let h='<select id="'+id+sf+'" data-k="'+id+'" class="ccsel" onchange="ccStudyInline(this)">'+(val==null?'<option value="" selected>선택</option>':'');
-        for(let x=0;x<=16;x+=0.5) h+='<option value="'+x+'"'+(val!=null&&x===+val?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
+        for(const x of (function(v){var a=[];for(var i=0;i<=14;i++)a.push(i);v=+v;if(v&&a.indexOf(v)<0){a.push(v);a.sort(function(p,q){return p-q;});}return a;})(val)) h+='<option value="'+x+'"'+(val!=null&&x===+val?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const rs='<select id="ccStRi'+sf+'" data-k="ccStRi" class="ccsel" onchange="ccStudyInline(this)">'+["12","11","21"].map(function(k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+RT[k].n+' '+RT[k].r+(k==="12"?' (추천)':'')+'</option>'; }).join("")+'</select>';
       let out='<div class="ccsrow">⏱ 1주 공부가능시간 — 주중(월~금) 하루 '+hs("ccStWdi",v?v.wd:null)+'시간 · 주말(토~일) 하루 '+hs("ccStWei",v?v.we:null)+'시간'+(v?' · <span class="tot">한 주 총 '+F(tot(v))+'</span>':'')+'</div>'+
         '<div class="ccsrow">📚 학습스타일 '+rs;
@@ -8507,7 +8507,7 @@ window.CC_IP_TOOLS={"민법":[1,2,3,4,5,6],"노동법Ⅰ":[1,2,3,4,5],"노동법
     const chips=function(k,opts,val){ return opts.map(function(o){ const on=o===val;
       return val?'<span class="mch'+(on?' on':'')+'">'+o+'</span>':'<button type="button" class="mch" onclick="ccMePick(\''+k+'\',\''+o+'\')">'+o+'</button>'; }).join(""); };
     const hs=function(k,val){ let h='<select data-k="'+k+'" class="ccsel" onchange="ccStudyInline(this)">'+(val==null?'<option value="" selected>선택</option>':'');
-      for(let x=0;x<=16;x+=0.5) h+='<option value="'+x+'"'+(val!=null&&x===+val?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
+      for(const x of (function(v){var a=[];for(var i=0;i<=14;i++)a.push(i);v=+v;if(v&&a.indexOf(v)<0){a.push(v);a.sort(function(p,q){return p-q;});}return a;})(val)) h+='<option value="'+x+'"'+(val!=null&&x===+val?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
     const rs='<select data-k="ccStRi" class="ccsel" onchange="ccStudyInline(this)">'+["12","11","21"].map(function(k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+RT[k].n+' '+RT[k].r+(k==="12"?' (추천)':'')+'</option>'; }).join("")+'</select>';
     const path=String(dg.innerHTML||"").replace(/^수강신청\s*—\s*/,"");
     let h='<div class="mkv">'+
@@ -8632,7 +8632,7 @@ window.CC_IP_TOOLS={"민법":[1,2,3,4,5,6],"노동법Ⅰ":[1,2,3,4,5],"노동법
     const v=ccProfGet(); if(!v) return '';
     const d=window.__ccMy4||v, cur=rk(d);
     const hs=function(k,val){ let h='<select class="ccsel my4s" data-k="'+k+'" style="width:4.6em;min-width:0" onchange="ccMy4Pick(this)">';
-      for(let x=0;x<=16;x+=0.5) h+='<option value="'+x+'"'+(x===+val?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
+      for(const x of (function(v){var a=[];for(var i=0;i<=14;i++)a.push(i);v=+v;if(v&&a.indexOf(v)<0){a.push(v);a.sort(function(p,q){return p-q;});}return a;})(val)) h+='<option value="'+x+'"'+(x===+val?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
     const rs='<select class="ccsel my4s" data-k="r" onchange="ccMy4Pick(this)">'+["12","11","21"].map(function(k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+RT[k].n+' '+RT[k].r+'</option>'; }).join("")+'</select>';
     return '<div id="ccMy4" style="'+(top?'margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)':'')+'">'+
       '<div style="font-weight:700">④ 1주 공부가능시간 · 학습스타일 변경</div>'+
@@ -8748,7 +8748,7 @@ window.CC_IP_TOOLS={"민법":[1,2,3,4,5,6],"노동법Ⅰ":[1,2,3,4,5],"노동법
       document.body.appendChild(m);
       document.getElementById("ccStWd").onchange=document.getElementById("ccStWe").onchange=calc; }
     const v=ccProfGet()||{wd:3,we:6};
-    const op=function(id,val){ let h=''; for(let x=0;x<=16;x+=0.5) h+='<option value="'+x+'"'+(x===+val?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; document.getElementById(id).innerHTML=h; };
+    const op=function(id,val){ let h=''; for(const x of (function(v){var a=[];for(var i=0;i<=14;i++)a.push(i);v=+v;if(v&&a.indexOf(v)<0){a.push(v);a.sort(function(p,q){return p-q;});}return a;})(val)) h+='<option value="'+x+'"'+(x===+val?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; document.getElementById(id).innerHTML=h; };
     op("ccStWd",v.wd); op("ccStWe",v.we);
     const cur=rk(v);
     document.getElementById("ccStR").innerHTML=["12","11","21"].map(function(k){ const R=RT[k];
@@ -9470,7 +9470,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<div class="pl2">'+(over&&dual&&t==="1차"?'지금 공부시간으로는 1차 시험 전에 필수강의를 끝낼 수 없습니다':'필수강의 완료예정 '+ccYMD(x.end)+' · '+exB(t,x.end))+en+'</div></div>'; });
     /* 공부시간 · 학습스타일 바꾸기 (접힘) */
     const v=ccProfGet()||{wd:3,we:6,r:"12"}, d=NX2.all||v, sig=function(x){ return JSON.stringify([+x.wd,+x.we,x.dw||"1",x.rm?[x.rm,x.rm==="own"?x.rs:0,x.rm==="own"?x.rv:0]:String(x.r||"12")]); }, same=sig(d)===sig(v);
-    const hs=function(k,val){ let o='<select data-k="'+k+'" onchange="nxPick2(\'all\',this)">'; for(let z=0;z<=16;z+=0.5) o+='<option value="'+z+'"'+(z===+val?' selected':'')+'>'+(z%1?z.toFixed(1):z)+'</option>'; return o+'</select>'; };
+    const hs=function(k,val){ let o='<select data-k="'+k+'" onchange="nxPick2(\'all\',this)">'; for(const z of (function(v){var a=[];for(var i=0;i<=14;i++)a.push(i);v=+v;if(v&&a.indexOf(v)<0){a.push(v);a.sort(function(p,q){return p-q;});}return a;})(val)) o+='<option value="'+z+'"'+(z===+val?' selected':'')+'>'+(z%1?z.toFixed(1):z)+'</option>'; return o+'</select>'; };
     /* 학습스타일: 추천대로 하기 / 내가 정하기 (단계별 학습스타일 · 학습스타일) (2026-11-21) */
     const dm=d.rm||"rec", dws=dual?'<div class="rsw">🔀 동차 학습스타일 <select data-k="dw" onchange="nxPick2(\'all\',this)">'+["1","2","0"].map(function(k){ return '<option value="'+k+'"'+(k===(d.dw||"1")?' selected':'')+'>'+CC_DW_NAME[k]+'</option>'; }).join("")+'</select></div>':'';
     let rs='<select data-k="rm" onchange="nxPick2(\'all\',this)"><option value="rec"'+(dm!=="own"?' selected':'')+'>⭐ 추천대로 하기</option><option value="own"'+(dm==="own"?' selected':'')+'>✏️ 내가 정하기</option></select><button class="pcfm'+(same?'':' on')+'" onclick="'+(same?'nxOk2()':'nxApply2(\'all\')')+'">✅ 확인</button>';
@@ -9693,7 +9693,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
         '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+((S.findIndex(function(x){ return x.k==="sd"; })+1)||(S.length+1))+')">← 학습스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button></div>'; return; }
     const st=S[step-1]; let body;
-    if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=0.5;x<=16;x+=0.5) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
+    if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=1;x<=14;x+=1) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const c=calc(); body='<div class="hrs"><div class="hrow"><div><b>주중</b><small>월~금 하루</small></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말</b><small>토~일 하루</small></div><div>'+hs("we")+' 시간</div></div></div>'+
         (c?'<div class="calc">한 주 총 <b>'+c.tot+'시간</b><br><small class="mu">단계마다 학습스타일에 따라 한 주 강의 수가 달라집니다 — 다음 화면 막대에서 확인</small></div>':'');
     } else if(st.k==="sd"){ window.__nxSDStep=step; body=(typeof nxDdayBox==="function"?nxDdayBox():""); A.sd=window.__nxSD||"x";
