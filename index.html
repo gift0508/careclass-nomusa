@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){html{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 09:15 홈시험일">
+<meta name="cc-build" content="2026-12-07 09:30 깜빡임해결">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9966,7 +9966,8 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   /* 홈 왼쪽: 📘 나의 학습 실행 */
   setInterval(function(){ const top=document.getElementById("hmTop"); if(!top) return; let g=document.getElementById("nxGoMine");
     if(!g){ g=document.createElement("button"); g.id="nxGoMine"; g.type="button"; g.className="mini"; g.textContent="📘 나의 학습 실행 →"; g.onclick=function(){ nxShowMine(); }; }
-    const lo=document.getElementById("hmOut"); if(g.parentNode!==top||(lo&&g.nextSibling!==lo)||(!lo&&g.nextSibling)){ if(lo&&lo.parentNode===top) top.insertBefore(g,lo); else top.appendChild(g); }
+    const lo=document.getElementById("hmOut"); let nx=g.nextSibling; if(nx&&nx.id==="nxExamBox") nx=nx.nextSibling;   /* 시험일 상자는 바로 아래에 붙어 있어도 됨 (2026-12-07 깜빡임 해결) */
+    if(g.parentNode!==top||(lo&&nx!==lo)||(!lo&&nx)){ if(lo&&lo.parentNode===top) top.insertBefore(g,lo); else top.appendChild(g); }
     col(); },700);
   try{ const o=window.showHome; window.showHome=showHome=function(){ const r=o.apply(this,arguments); try{ load(false); }catch(e){} return r; }; }catch(e){}
   setInterval(function(){ const h=document.getElementById("homeHero"); if(h&&h.style.display!=="none"&&h.classList.contains("nxh")&&document.visibilityState==="visible") load(false); },60000);
@@ -10133,7 +10134,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   const T=function(x){ try{ const d=new Date(x); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }catch(e){ return ""; } };
   const live=function(){ return typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid&&!window.ccPreview; };
-  const INTRO='학습과 관련하여 궁금한 것을 질문하면<br><b>상담강사선생님</b>이 답변을 합니다.<small>기타 강의관련질문이나 강사관련질문은 고객센터로 하시기 바랍니다.</small>';
+  const INTRO='<b>교재의 궁금한 부분</b>이나 <b>문제가 이해가 안되는 부분</b>을 질문하는 곳입니다.<small>궁금한 부분을 사진으로 올리면 더욱 정확한 응답을 받습니다.</small>';
   let MY=[], ERR=null;
   /* 입력칸: 여러 줄 · 버튼은 아래로 */
   /* 질문함 크기 (2026-11-21): 기본을 넓게 · [⤢ 크게]를 누르면 화면 가득 */
