@@ -1,8 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>window.ccZ=function(){ try{ return parseFloat(getComputedStyle(document.documentElement).zoom)||1; }catch(e){ return 1; } };</script>
+<style>/* 화면 전체 크기 (2026-12-07): 넓은 화면에서 모든 요소를 키움 — 시대에듀 공식 사이트 크기에 맞춤 */
+:root{--z:1}
+@media(min-width:1600px){html{zoom:1.25;--z:1.25}}
+@media(min-width:1300px) and (max-width:1599.98px){html{zoom:1.12;--z:1.12}}
+</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-03 22:45 강의먼저·문풀복습">
+<meta name="cc-build" content="2026-12-07 09:15 홈시험일">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -50,7 +56,7 @@ html{scroll-behavior:smooth}
 body{
   font-family:'Noto Sans KR',sans-serif;font-weight:300;color:var(--ink);
   background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,#16264a 100%);
-  min-height:100vh;letter-spacing:-.01em;
+  min-height:calc(100vh / var(--z,1));letter-spacing:-.01em;
 }
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
 
@@ -483,7 +489,7 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
 .fab:hover{transform:translateY(-2px)}
 .fabl{font-size:.84rem;font-weight:700}
 .chat{
-  position:fixed;right:22px;bottom:88px;z-index:81;width:min(390px,calc(100vw - 32px));height:min(540px,72vh);
+  position:fixed;right:22px;bottom:88px;z-index:81;width:min(390px,calc(100vw - 32px));height:min(540px,calc(72vh / var(--z,1)));
   background:linear-gradient(165deg,#122241,#182849);border:1px solid var(--line);border-radius:16px;
   display:none;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;
 }
@@ -512,7 +518,7 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
   h2{font-size:1.35rem}
 }
 
-#homeHero{min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
+#homeHero{min-height:calc(calc(100vh / var(--z,1)) - 120px);display:flex;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
 .hero-inner{max-width:720px}
 .hero-logo{font-size:30px;font-weight:900;letter-spacing:9px;color:#C9A227;margin-bottom:18px;text-shadow:0 3px 22px rgba(201,162,39,.3)}
 @media(max-width:720px){.hero-logo{font-size:22px;letter-spacing:6px}}
@@ -635,7 +641,7 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
 .ccpop button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--ink);font-family:inherit;font-size:.8rem;padding:8px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .ccpop button:hover{background:rgba(232,185,60,.15)}
 .ccbanrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px;border-top:1px solid rgba(255,255,255,.06);font-size:.78rem}
-@media(max-width:980px){#homeHero{grid-template-columns:1fr;grid-template-areas:"tag" "room" "chat" "sub";row-gap:18px}#homeHero .hero-tag{font-size:34px;margin-bottom:6px}#homeHero .ccside{height:70vh}#homeHero .classroom{min-height:340px}.ccadmgrid{grid-template-columns:1fr}}
+@media(max-width:980px){#homeHero{grid-template-columns:1fr;grid-template-areas:"tag" "room" "chat" "sub";row-gap:18px}#homeHero .hero-tag{font-size:34px;margin-bottom:6px}#homeHero .ccside{height:calc(70vh / var(--z,1))}#homeHero .classroom{min-height:340px}.ccadmgrid{grid-template-columns:1fr}}
 .crtabs{display:flex;gap:6px;margin:0 0 10px}
 .crtab{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;color:var(--sub);font-family:inherit;font-size:12px;font-weight:800;padding:6px 4px;cursor:pointer}
 .crtab small{font-weight:500;color:var(--mute);margin-left:2px}
@@ -665,7 +671,7 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
 .pathcard.big #pathBody{zoom:1.22}
 @media (max-width:700px){.pathcard.big{width:100%}.pathcard.big #pathBody{zoom:1.08}.pathcard h3{padding-right:0;margin-top:34px}}
 .pbtns{display:flex;gap:8px;margin-top:14px;align-items:center}.pbtns .gbtn{flex:1;margin:0}
-.pscroll{max-height:56vh;overflow:auto;margin-top:6px}
+.pscroll{max-height:calc(56vh / var(--z,1));overflow:auto;margin-top:6px}
 .psec{margin-top:10px}
 .psech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:var(--gold);font-size:.86rem;padding:6px 0}
 .psech small{font-weight:500;color:var(--sub);font-size:.7rem}
@@ -677,7 +683,7 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
 .cctrackbar .ctb.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
 .cctrackbar .cth{font-size:.68rem;color:var(--mute);margin-left:auto}
 .pall{display:flex;gap:6px;margin:4px 0 10px}
-.prows{max-height:52vh;overflow:auto;border-top:1px solid var(--line)}
+.prows{max-height:calc(52vh / var(--z,1));overflow:auto;border-top:1px solid var(--line)}
 .prow{display:flex;align-items:center;gap:6px;padding:8px 2px;border-bottom:1px solid var(--line)}
 .prow .pl{flex:1;font-size:.82rem;color:var(--ink);font-weight:600}
 .pbtn{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;color:var(--sub);font-family:inherit;font-size:.74rem;font-weight:700;padding:6px 10px;cursor:pointer;white-space:nowrap}
@@ -2990,13 +2996,13 @@ window.ccPlanPeek=function(t,n){
 (function(){
   var KEY="cc_chat_top";
   function box(){ return document.getElementById("chat"); }
-  function clampTop(t){ var c=box(); if(!c) return t; var h=c.offsetHeight||540; return Math.max(8,Math.min(t,window.innerHeight-h-8)); }
+  function clampTop(t){ var c=box(); if(!c) return t; var h=c.offsetHeight||540; return Math.max(8,Math.min(t,window.innerHeight/ccZ()-h-8)); }
   function setTop(t,save){
     var c=box(); if(!c) return;
     t=clampTop(t); c.style.top=t+"px"; c.style.bottom="auto";
     if(save){ try{ localStorage.setItem(KEY,String(Math.round(t))); }catch(e){} }
   }
-  function curTop(){ var c=box(); return c?c.getBoundingClientRect().top:0; }
+  function curTop(){ var c=box(); return c?c.getBoundingClientRect().top/ccZ():0; }
   window.ccChatMove=function(where){
     var c=box(); if(!c) return;
     if(where==="up") setTop(8,true);
@@ -3013,10 +3019,10 @@ window.ccPlanPeek=function(t,n){
     var dragging=false, startY=0, startTop=0;
     head.addEventListener("pointerdown",function(e){
       if(e.target.closest("button")) return;
-      dragging=true; startY=e.clientY; startTop=curTop(); head.setPointerCapture&&head.setPointerCapture(e.pointerId);
+      dragging=true; startY=e.clientY/ccZ(); startTop=curTop(); head.setPointerCapture&&head.setPointerCapture(e.pointerId);
       head.classList.add("dragging"); e.preventDefault();
     });
-    head.addEventListener("pointermove",function(e){ if(!dragging) return; setTop(startTop+(e.clientY-startY),false); });
+    head.addEventListener("pointermove",function(e){ if(!dragging) return; setTop(startTop+(e.clientY/ccZ()-startY),false); });
     function end(){ if(!dragging) return; dragging=false; head.classList.remove("dragging"); setTop(curTop(),true); }
     head.addEventListener("pointerup",end); head.addEventListener("pointercancel",end);
     var saved=null; try{ saved=localStorage.getItem(KEY); }catch(e){}
@@ -4784,8 +4790,8 @@ window.nmRvBigClose=function(){ const ov=document.getElementById("nmRvBigOv"); i
     '.nmrvtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.nmrvtabs button{font-family:inherit;font-size:.8rem;font-weight:800;padding:6px 11px;border-radius:999px;border:1.5px solid #e4e1d8;background:#fff;color:#4a5160;cursor:pointer}.nmrvtabs button small{font-weight:600;color:#8a8f99}.nmrvtabs button.on{background:#C9A227;border-color:#C9A227;color:#0D1F3C}.nmrvtabs button.on small{color:#0D1F3C}'+
     '.nmrvitem{border-top:1px solid #ece8dd;padding:12px 0 6px}.nmrvdone{color:#2f7d4f}.nmrvagain{color:#c4453f}'+
     '.nmrvdet{font-size:.8rem;color:#3a3f4b;margin:4px 0}.nmrvdet summary{cursor:pointer;font-weight:700;color:#5a6070}.nmrvopt{padding:3px 6px;border-radius:5px;line-height:1.5}.nmrvopt.right{background:#eaf6ee;font-weight:700}.nmrvexp{background:#fffbe6;border-radius:8px;padding:8px 10px;margin-top:6px;white-space:pre-wrap}'+
-    '#nmRvModal .tkbox{max-height:calc(100vh - 90px);overflow:auto}'+
-    '.nmrvbigov{position:fixed;inset:0;z-index:99999;background:rgba(13,31,60,.55);display:none;padding:2vh 2vw}.nmrvbigov.on{display:flex}'+
+    '#nmRvModal .tkbox{max-height:calc(calc(100vh / var(--z,1)) - 90px);overflow:auto}'+
+    '.nmrvbigov{position:fixed;inset:0;z-index:99999;background:rgba(13,31,60,.55);display:none;padding:calc(2vh / var(--z,1)) 2vw}.nmrvbigov.on{display:flex}'+
     '.nmrvbigbox{flex:1;display:flex;flex-direction:column;background:#fffdf8;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}'+
     '.nmrvbighd{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0D1F3C;color:#fff;flex-wrap:wrap}.nmrvbighd b{font-size:14px;color:#E5BE44;margin-right:auto}'+
     '.nmrvbighd button{font:inherit;font-size:13px;font-weight:800;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer}.nmrvbighd button.ok{background:linear-gradient(90deg,#C9A227,#E5BE44);color:#0D1F3C;border:none}'+
@@ -8070,7 +8076,7 @@ body.qd-on #qaDock{display:flex}
 <script>
 (function(){
   var D=document.getElementById("qaDock"), C=document.getElementById("chat"), K="cc_qadock_y", KC="cc_qachat_y";
-  function clampY(y,h){ return Math.max(8,Math.min(window.innerHeight-h-8,y)); }
+  function clampY(y,h){ return Math.max(8,Math.min(window.innerHeight/ccZ()-h-8,y)); }
   function getY(k,def){ try{ var v=parseFloat(localStorage.getItem(k)); return isNaN(v)?def:v; }catch(e){ return def; } }
   function setY(k,v){ try{ localStorage.setItem(k,String(Math.round(v))); }catch(e){} }
   function place(){ D.style.top=clampY(getY(K,window.innerHeight*0.38),D.offsetHeight||200)+"px";
@@ -8079,7 +8085,7 @@ body.qd-on #qaDock{display:flex}
     if(!(r&&r.width)){ /* 전체학습계획 등: 본문(.wrap) 오른쪽 끝에 붙임 */
       var w=[].slice.call(document.querySelectorAll(".wrap")).filter(function(x){ return x.offsetParent; })[0];
       if(w){ var wr=w.getBoundingClientRect(), pr=parseFloat(getComputedStyle(w).paddingRight)||0; r={width:wr.width,right:wr.right-pr}; } }
-    if(r&&r.width&&r.right+60<window.innerWidth){ D.style.left=(r.right+10)+"px"; D.style.right="auto"; D.style.borderRadius="14px"; }
+    if(r&&r.width&&r.right+60<window.innerWidth){ D.style.left=(r.right/ccZ()+10)+"px"; D.style.right="auto"; D.style.borderRadius="14px"; }
     else { D.style.left="auto"; D.style.right="0"; D.style.borderRadius="14px 0 0 14px"; } }
   /* 로그인했을 때 · 학습엔진 화면이 아닐 때만 (학습엔진 위쪽에는 따로 단추가 있음) */
   function vis(){ var u=document.getElementById("userchip"), ev=document.getElementById("engview");
@@ -8088,16 +8094,16 @@ body.qd-on #qaDock{display:flex}
   /* 끌어서 위아래 이동 — 조금만 움직이면 클릭(열기)으로 봄 */
   function drag(el,key,onClick,skip){
     var sy=0,st=0,moved=false,act=false;
-    el.addEventListener("pointerdown",function(e){ if(skip&&skip(e)) return; act=true; moved=false; sy=e.clientY; st=el.getBoundingClientRect().top; try{ el.setPointerCapture(e.pointerId); }catch(x){} });
-    el.addEventListener("pointermove",function(e){ if(!act) return; var dy=e.clientY-sy; if(Math.abs(dy)>4) moved=true; if(moved) el.style.top=clampY(st+dy,el.offsetHeight)+"px"; });
+    el.addEventListener("pointerdown",function(e){ if(skip&&skip(e)) return; act=true; moved=false; sy=e.clientY/ccZ(); st=el.getBoundingClientRect().top/ccZ(); try{ el.setPointerCapture(e.pointerId); }catch(x){} });
+    el.addEventListener("pointermove",function(e){ if(!act) return; var dy=e.clientY/ccZ()-sy; if(Math.abs(dy)>4) moved=true; if(moved) el.style.top=clampY(st+dy,el.offsetHeight)+"px"; });
     el.addEventListener("pointerup",function(e){ if(!act) return; act=false; if(moved) setY(key,parseFloat(el.style.top)); else if(onClick) onClick(e); });
   }
   drag(D,K,function(){ toggleChat(); });
   /* 질의응답 창: 머리줄을 끌어 위아래로 옮기기 · 탭 옆에서 열림 */
   var head=C.querySelector(".chead");
   if(head){ var sy2=0,st2=0,act2=false;
-    head.addEventListener("pointerdown",function(e){ if(e.target.closest("button")) return; act2=true; sy2=e.clientY; st2=C.getBoundingClientRect().top; C.classList.add("qd"); try{ head.setPointerCapture(e.pointerId); }catch(x){} });
-    head.addEventListener("pointermove",function(e){ if(!act2) return; C.style.top=clampY(st2+e.clientY-sy2,C.offsetHeight)+"px"; });
+    head.addEventListener("pointerdown",function(e){ if(e.target.closest("button")) return; act2=true; sy2=e.clientY/ccZ(); st2=C.getBoundingClientRect().top/ccZ(); C.classList.add("qd"); try{ head.setPointerCapture(e.pointerId); }catch(x){} });
+    head.addEventListener("pointermove",function(e){ if(!act2) return; C.style.top=clampY(st2+e.clientY/ccZ()-sy2,C.offsetHeight)+"px"; });
     head.addEventListener("pointerup",function(){ if(!act2) return; act2=false; setY(KC,parseFloat(C.style.top)); }); }
   var oT=window.toggleChat;
   window.toggleChat=function(){ var r=oT.apply(this,arguments);
@@ -8838,7 +8844,7 @@ button:not(.choice-btn):not(.ch):not(.opt):not(.nmrvc):not(.eccard):not(.cellmat
 </style>
 <style id="nxCss" type="text/nx-css">
 /* ═══ 나의 학습 (2026-11-20 · 나의학습_프로토타입 그대로) ═══ */
-html #nxWiz{position:fixed;inset:0;z-index:120;background:#f6f4ee;overflow:auto;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:#0D1F3C}html #nxWiz .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}html #nxWiz .intro{cursor:pointer;text-align:center;user-select:none}html #nxWiz .intro h1{margin:0;font-family:"Noto Serif KR",serif;font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.02em;color:#0D1F3C;animation:nxrise .9s ease both}html #nxWiz .intro h1 b{color:#C9A227}html #nxWiz .intro .tap{margin-top:26px;font-size:14px;color:#6b7488;animation:nxpulse 1.8s ease-in-out infinite}
+html #nxWiz{position:fixed;inset:0;z-index:120;background:#f6f4ee;overflow:auto;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:#0D1F3C}html #nxWiz .stage{min-height:calc(100vh / var(--z,1));display:flex;align-items:center;justify-content:center;padding:24px 16px}html #nxWiz .intro{cursor:pointer;text-align:center;user-select:none}html #nxWiz .intro h1{margin:0;font-family:"Noto Serif KR",serif;font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.02em;color:#0D1F3C;animation:nxrise .9s ease both}html #nxWiz .intro h1 b{color:#C9A227}html #nxWiz .intro .tap{margin-top:26px;font-size:14px;color:#6b7488;animation:nxpulse 1.8s ease-in-out infinite}
 @keyframes nxrise{from{transform:translateY(14px)}to{transform:none}}
 @keyframes nxpulse{0%,100%{opacity:.45}50%{opacity:1}}html #nxWiz .card{width:min(560px,100%);background:#fff;border-radius:20px;padding:28px 28px 24px;box-shadow:0 10px 40px rgba(13,31,60,.08)}html #nxWiz .prog{display:flex;gap:6px;margin-bottom:22px}html #nxWiz .prog i{flex:1;height:5px;border-radius:9px;background:#ece7d8}html #nxWiz .prog i.on{background:#C9A227}html #nxWiz .no{font-size:12px;font-weight:800;letter-spacing:.18em;color:#8a6a12}html #nxWiz .q{color:#0D1F3C;margin:6px 0 4px;font-size:24px;font-weight:800;line-height:1.35}html #nxWiz .hint{font-size:13px;color:#6b7488;margin-bottom:18px;line-height:1.6}html #nxWiz .opts{display:flex;flex-direction:column;gap:10px}html #nxWiz .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1.5px solid #e3dccb;background:#fff;border-radius:14px;padding:14px 16px;font:inherit;color:#0D1F3C;cursor:pointer;transition:.15s}html #nxWiz .opt:hover{border-color:#C9A227;background:#fffcf3}html #nxWiz .opt.on{border-color:#C9A227;background:#fbf6e6}html #nxWiz .opt:disabled{opacity:.38;cursor:default;background:#fff;border-color:#e3dccb}html #nxWiz .opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid #c9c1ab;flex:none;position:relative}html #nxWiz .opt.on .dot{border-color:#C9A227}html #nxWiz .opt.on .dot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#C9A227}html #nxWiz .opt b{font-size:16px}html #nxWiz .opt small{display:block;font-size:12.5px;color:#6b7488;margin-top:2px;font-weight:500}html #nxWiz .opt .tag{margin-left:auto;margin-bottom:0;letter-spacing:normal;font-size:11px;font-weight:800;color:#fff;background:#C9A227;border-radius:999px;padding:2px 9px}html #nxWiz .hrs{display:flex;flex-direction:column;gap:12px}html #nxWiz .hrow{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #e3dccb;border-radius:14px;padding:12px 16px}html #nxWiz .hrow b{font-size:16px}html #nxWiz .hrow small{color:#6b7488;font-size:12.5px;margin-left:6px}html #nxWiz select{font:inherit;font-size:15px;font-weight:800;padding:6px 10px;border:1.5px solid #C9A227;border-radius:10px;background:#fff;color:#0D1F3C}html #nxWiz .calc{margin-top:14px;border-radius:12px;background:#fbf6e6;border:1.5px solid #ead9a3;padding:12px 16px;font-size:14px;line-height:1.7}html #nxWiz .calc b{color:#8a6a12;font-size:16px}html #nxWiz .nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px}html #nxWiz .back{border:none;background:none;font:inherit;font-size:14px;color:#6b7488;cursor:pointer}html #nxWiz .next{border:none;border-radius:12px;background:#C9A227;color:#0D1F3C;font:inherit;font-size:15px;font-weight:800;padding:11px 22px;cursor:pointer}html #nxWiz .next:disabled{opacity:.35;cursor:default}html #nxWiz .done{width:min(860px,100%)}html #nxWiz .done .t{text-align:center;font-family:"Noto Serif KR",serif;font-size:26px;font-weight:800;margin-bottom:16px}html #nxWiz .box{background:#fbf6e6;border:1.5px solid #C9A227;border-radius:16px;padding:20px 24px}html #nxWiz .box h3{margin:0 0 12px;font-family:"Noto Serif KR",serif;font-size:19px}html #nxWiz .kv{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;font-size:14px;align-items:center}html #nxWiz .kv span{color:#6b7488}html #nxWiz .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;margin-right:6px;border:1px solid #ddd5bf;background:#fff;color:#8a8f9a}html #nxWiz .pill.on{background:#efdca0;border-color:#C9A227;color:#5a4410}html #nxWiz .sum{margin-top:14px;border:1.5px solid #C9A227;border-radius:12px;background:#fff;padding:12px 16px;font-size:14px}html #nxWiz .sum b{font-size:17px}html #nxWiz .plan{margin-top:16px;background:#fff;border:1.5px solid #e3dccb;border-radius:16px;padding:18px 20px}html #nxWiz .plan h4{margin:0 0 4px;font-size:16px}html #nxWiz .plan .plh{font-size:12.5px;color:#6b7488;margin-bottom:12px}html #nxWiz .gantt{position:relative}html #nxWiz .gr{display:grid;grid-template-columns:160px 1fr;align-items:center;gap:10px;margin:7px 0}html #nxWiz .gr .lb{font-size:13px;font-weight:700;text-align:right}
 html #nxWiz .gr .lb small{display:block;font-size:10.5px;font-weight:700;color:#8a6a12;margin-top:1px;line-height:1.3}html #nxWiz .gr{margin:10px 0}
@@ -8854,7 +8860,7 @@ html #nxWiz .gr .tr{position:relative;margin:0;overflow:visible;height:30px;back
 @media(max-width:560px){#nxWiz .card{padding:22px 18px}html #nxWiz .q{font-size:21px}html #nxWiz .kv{grid-template-columns:96px 1fr}}
 
 html #homeHero.nxh .ccside,html #homeHero.nxh .classroom,html #homeHero.nxh .hero-sub,html #homeHero.nxh #hmBot,html #homeHero.nxh #hmOut{display:none!important}
-html #homeHero.nxh{display:flex!important;justify-content:center;align-items:center;min-height:52vh}
+html #homeHero.nxh{display:flex!important;justify-content:center;align-items:center;min-height:calc(52vh / var(--z,1))}
 html #homeHero.nxh .hero-inner{width:100%;display:flex;justify-content:center}
 html #homeHero.nxh .hero-tag{font-size:0!important;margin:0;display:flex;justify-content:center}
 html #homeHero.nxh #heroMe{margin:0!important;display:flex!important;justify-content:center}
@@ -9357,12 +9363,13 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     RVC.forEach(function(c,ci){ if(ci+1>rn) return;
       const lag=(window.CC_RV_LAG||{})[c[0]]!=null?CC_RV_LAG[c[0]]:c[0], dIso=ccAddDays(ccToday(),-lag);
       const arr=((MS&&MS[c[0]])||[]).filter(function(x){ return !x.rv; });
-      const its=[]; arr.forEach(function(x){ const t=x.track, p=PJ[t]; if(!p) return; const ok=x.key.slice(t.length+1), o=p.f.filter(function(z){ return z.key===ok; })[0]; if(o&&ccRvNFor(t,o.si)>=ci+1&&!NRV[x.key]&&!(RVE[x.key]&&+RVE[x.key]<c[0])) its.push(itemOf(t,o)); });
-      const SKP=RD("cc_nxrvskip"), dn=its.filter(function(o){ return D[dk(c[0],o.key)]; }).length, nsk=its.filter(function(o){ return SKP[dk(c[0],o.key)]; }).length, rvm=(its.length-nsk)*c[5]; RVSUM+=rvm;
+      const its=[], fac=[]; arr.forEach(function(x){ const t=x.track, p=PJ[t]; if(!p) return; const ok=x.key.slice(t.length+1), o=p.f.filter(function(z){ return z.key===ok; })[0]; if(o&&ccRvNFor(t,o.si)>=ci+1&&!NRV[x.key]&&!(RVE[x.key]&&+RVE[x.key]<c[0])){ its.push(itemOf(t,o)); fac.push(ccRvF(t,o.si)); } });
+      const SKP=RD("cc_nxrvskip"), dn=its.filter(function(o){ return D[dk(c[0],o.key)]; }).length, nsk=its.filter(function(o){ return SKP[dk(c[0],o.key)]; }).length, rvm=its.reduce(function(a,o,i){ return a+(SKP[dk(c[0],o.key)]?0:c[5]*fac[i]); },0); RVSUM+=rvm;
+      const c5=c[5]*(fac[0]||1);
       const rvOpen=!!(window.__nxRvInfo||{})[c[0]];   /* [복습정보] 버튼 안에 (2026-11-23) */
-      cols.push('<div class="col"><h3><i class="'+c[1]+'">'+c[2]+'</i>'+c[3]+'<button type="button" class="ordb wkib'+(rvOpen?' on':'')+'" onclick="event.stopPropagation();window.__nxRvInfo=window.__nxRvInfo||{};window.__nxRvInfo['+c[0]+']=!window.__nxRvInfo['+c[0]+'];nxRender()">복습정보 '+(rvOpen?'▲':'▼')+'</button>'+(its.length?'<span class="lhchip">1강당 복습시간: <b>'+MN(c[5])+'</b></span>':'')+' <span class="cnt">'+dn+' / '+its.length+'</span></h3>'+
-        (rvOpen?'<div class="s wkh on rvhow">'+(its.length?'@@RVHOW@@':'')+'<div class="rvr"><span class="rvl">복습정보</span><div><div>1. '+c[4]+': '+ccMD(dIso)+'에 들은 강의</div>'+(its.length?'<div>2. 강의당 복습시간: <b>'+MN(c[5])+'</b></div><div>3. 복습 생략할 강의 미리 선택</div><div>4. 복습시간: '+(rvm>0?'<b>'+MN(rvm)+'</b>':'모두 생략')+'</div>':'')+'</div></div></div>':'<div class="s wkh"></div>')+
-        (its.length?'<div class="rvtb">⏱ 강의당 복습시간: '+MN(c[5])+' - '+(rvm>0?MN(rvm)+' 안에 끝내주세요':'모두 생략')+'</div>':'')+
+      cols.push('<div class="col"><h3><i class="'+c[1]+'">'+c[2]+'</i>'+c[3]+'<button type="button" class="ordb wkib'+(rvOpen?' on':'')+'" onclick="event.stopPropagation();window.__nxRvInfo=window.__nxRvInfo||{};window.__nxRvInfo['+c[0]+']=!window.__nxRvInfo['+c[0]+'];nxRender()">복습정보 '+(rvOpen?'▲':'▼')+'</button>'+(its.length?'<span class="lhchip">1강당 복습시간: <b>'+MN(c5)+'</b></span>':'')+' <span class="cnt">'+dn+' / '+its.length+'</span></h3>'+
+        (rvOpen?'<div class="s wkh on rvhow">'+(its.length?'@@RVHOW@@':'')+'<div class="rvr"><span class="rvl">복습정보</span><div><div>1. '+c[4]+': '+ccMD(dIso)+'에 들은 강의</div>'+(its.length?'<div>2. 강의당 복습시간: <b>'+MN(c5)+'</b></div><div>3. 복습 생략할 강의 미리 선택</div><div>4. 복습시간: '+(rvm>0?'<b>'+MN(rvm)+'</b>':'모두 생략')+'</div>':'')+'</div></div></div>':'<div class="s wkh"></div>')+
+        (its.length?'<div class="rvtb">⏱ 강의당 복습시간: '+MN(c5)+' - '+(rvm>0?MN(rvm)+' 안에 끝내주세요':'모두 생략')+'</div>':'')+
         (its.length?its.map(function(o){ return itemHTML(o,c[0],0,''); }).join(""):'<div class="empty">아직 이 간격에\n올라온 강의가 없습니다</div>')+'</div>');
     });
     /* 오늘 공부시간 − 오늘 복습 총량 = 강의에 쓸 시간 → 오늘 강의당 이용가능 시간 (2026-11-22) */
@@ -9374,7 +9381,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         if(di===T){ wkR+=RVSUM; continue; }
         [[2,40,0,2],[6,20,1,4],[14,10,2,8]].forEach(function(z){ const src=ccISO(ccAddDays(d,-z[0]));
           tracks.forEach(function(t){ const p=PJ[t]; if(!p) return; p.f.forEach(function(o){ if(p.A[o.key]!==src) return; const K=t+"|"+o.key;
-            if(ccRvNFor(t,o.si)>=z[2]+1&&!NR2[K]&&!(RE2[K]&&+RE2[K]<z[3])) wkR+=z[1]; }); }); }); }
+            if(ccRvNFor(t,o.si)>=z[2]+1&&!NR2[K]&&!(RE2[K]&&+RE2[K]<z[3])) wkR+=z[1]*ccRvF(t,o.si); }); }); }); }
       /* 체크한 강의만큼 줄어듦: 남은 시간 = (한 주 시간 − 복습) × 아직 안 들은 강의 ÷ 이번 주 강의 */
       /* 남은 시간 = (한 주 시간 − 복습) − 들은 강의의 수업시간 · 여유 = 남은 시간 − 남은 강의의 수업시간 (2026-11-23) */
       const wkL=Math.max(0,wkH-wkR), lm=function(x){ return ccLecHour(x.t,x.o.si)*60; }, isD=function(x){ return !!D[dk(0,x.t+"|"+x.o.key)]; };
@@ -9390,7 +9397,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       let chip=''; if(wkH&&wk.length&&wkL<=0) chip='<div class="rvchip over">⚠ 이번 주는 복습이 공부시간을 넘습니다 — 복습부터</div>';
       cols[0]=cols[0].replace('@@LECCHIP@@',chip);
       if(window.__nxHow) HOW='<div class="ordr nxhow">'+
-        '<div class="oi"><div>· 복습시간: 2일째 1강-40분/6일째 1강-20분/14일째 1강-10분</div><div>· 복습날과 복습수강강의수에 따라 오늘 수강할 강의목록수가 증가하거나 감소합니다.</div></div></div>';
+        '<div class="oi"><div>· 복습시간: 2일째 1강-40분/6일째 1강-20분/14일째 1강-10분 (1시간 30분 강의는 60·30·15분)</div><div>· 복습날과 복습수강강의수에 따라 오늘 수강할 강의목록수가 증가하거나 감소합니다.</div></div></div>';
     }catch(e){ console.warn(e); cols[0]=cols[0].replace('@@LECCHIP@@','').replace('@@WKAV@@','').replace('@@LECH@@',''); }
     cols[0]=cols[0].replace('@@WKAV@@','').replace('@@LECH@@','');
     h+=HOW;
@@ -9402,7 +9409,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const gtc=ord.map(function(x,i){ return (i?"24px ":"")+(i===ord.length-1?"1.25fr":"1fr"); }).join(" ");
     h+='<div class="cols" style="grid-template-columns:'+gtc+'">'+ord.join('<div class="arr">→</div>')+'</div>';
     /* 기타특강 (자율수강) */
-    if(tracks.indexOf("1차")>=0){ const ai=ccAutoSI("1차"); if(ai>=0){ let n=0; (CC_LAWS["1차"]||[]).forEach(function(l){ n+=(ccCat("1차",l)[ai]||0); }); if(n) h+='<div class="xtra">📎 <b>기타특강('+n+'강)</b>은 수강생 자율수강</div>'; } }
+    if(tracks.indexOf("1차")>=0){ const ai=ccAutoSI("1차"); if(ai>=0){ let n=0; (CC_LAWS["1차"]||[]).forEach(function(l){ n+=(ccCat("1차",l)[ai]||0); }); if(n) h+='<div class="xtra">📎 <b>특강</b>은 시험일까지 남은 기간에 선택적으로 수강하시면 됩니다</div>'; } }
     /* 내 페이스 점검 */
     h+=paceAll(tracks,PJ);
     el.innerHTML=h;
@@ -9543,7 +9550,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const L=kind===1?((CC_LAWS["1차"]||[]).slice()):((typeof NM_BASE2!=="undefined"?NM_BASE2:[]).concat([typeof nmOpt2==="function"?nmOpt2():(CC_OPT["2차"]||[])[0]]));
     m=document.createElement("div"); m.id="nxQBm"; m.setAttribute("data-k",String(kind));
     m.innerHTML=L.map(function(l){ return '<button type="button" onclick="nxQBGo('+kind+',\''+String(l).replace(/'/g,"\\'")+'\')">'+E(l)+'</button>'; }).join("");
-    const r=btn.getBoundingClientRect(); m.style.top=(r.bottom+6)+"px"; m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-260))+"px";
+    const r=btn.getBoundingClientRect(), z=ccZ(); m.style.top=(r.bottom/z+6)+"px"; m.style.left=Math.max(8,Math.min(r.left/z,window.innerWidth/z-260))+"px";
     document.body.appendChild(m);
     setTimeout(function(){ document.addEventListener("click",function f(e){ if(m.contains(e.target)||e.target===btn) return; m.remove(); document.removeEventListener("click",f); }); },0);
   };
@@ -9694,7 +9701,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         :(fin&&fin<ex)?'<div class="verd mid">⚠️ <b>시험일 안에는 들어오지만 '+BL+'을 넘깁니다</b> — 완료 예정 '+ccYMD(fin)+' · 완료 후 시험까지 '+gap+'일 남음</div>'
         :'<div class="verd no">❌ <b>시험일 안에 학습을 완료하지 못합니다. 학습스타일을 재조정하세요.</b></div>';
       return '<div class="plan cf">'+(ccIsDual()?'<h4>'+t+'</h4>':'')+'<div class="gantt"><div class="dl" style="left:calc(var(--lbw,160px) + 10px + (100% - var(--lbw,160px) - 10px) * '+(pos(dl)/100)+')"><em>'+BL+'</em></div><div class="dl ex" style="left:100%"><em>시험일</em></div>'+rows+'<div class="ax"><div></div><div class="tk">'+tk.join("")+'</div></div></div>'+vd+'</div>'; }
-    let xt=''; if(t==="1차"){ const ai=ccAutoSI("1차"); let n=0; if(ai>=0) (CC_LAWS["1차"]||[]).forEach(function(l){ n+=(ccCat("1차",l)[ai]||0); }); if(n) xt='<div class="plh" style="margin:10px 0 0">📎 <b>기타특강('+n+'강)</b>은 수강생 자율수강</div>'; }
+    let xt=''; if(t==="1차"){ const ai=ccAutoSI("1차"); let n=0; if(ai>=0) (CC_LAWS["1차"]||[]).forEach(function(l){ n+=(ccCat("1차",l)[ai]||0); }); if(n) xt='<div class="plh" style="margin:10px 0 0">📎 <b>특강</b>은 시험일까지 남은 기간에 선택적으로 수강하시면 됩니다</div>'; }
     return '<div class="plan"><h4>🎯 '+t+' 합격 설계 — 필수강의를 '+BL+'('+ccMD(dl)+')까지</h4>'+
       '<div class="plh">필수강의 '+tot+'강 · '+ccMD(start)+'부터 · 시험일 '+ccYMD(ex)+''+(ccIsDual()?(t==="1차"?(c.v.dw==="2"?' · 동차: 공부시간의 ⅓ · 강의만':' · 동차: 공부시간의 ⅔'):(c.v.dw==="2"?' · 동차: 1차 시험까지 ⅔(핵심이론 · 테마특강) → 이후 전부':' · 동차: 1차 시험까지 ⅓(핵심이론) → 이후 전부')):'')+'</div>'+
       '<div class="plnote">복습스타일에 따라 수강기간과 1주수강강의목록수가 정해집니다.</div><div class="gantt"><div class="dl" style="left:calc(var(--lbw,160px) + 10px + (100% - var(--lbw,160px) - 10px) * '+(pos(dl)/100)+')"><em>'+BL+'</em></div>'+rows+'<div class="ax"><div></div><div class="tk">'+tk.join("")+'</div></div></div>'+verd+xt+'</div>';
@@ -10033,6 +10040,10 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   /* 그날 실제 복습시간 (2026-11-23): 2 · 6 · 14일 전에 들은 강의 × 40 · 20 · 10분 (그 강의 단계의 학습스타일 복습 횟수까지)
      · 오늘까지는 실제 배정(수강완료 · 다음복습불필요 반영) · 앞날은 그날 들을 강의 수를 하루씩 이어서 계산 */
   const RVD=[[2,40,1,2],[6,20,2,4],[14,10,3,8]], PDM={};
+  /* (2026-12-03) 실제 공부 비율 85% — 쉬는 날·컨디션을 감안해 고른 공부시간의 85%로 하루 강의 수를 정함
+     복습시간은 1강 길이에 비례 — 1시간 강의 40·20·10분, 1시간 30분 강의 60·30·15분 */
+  window.CC_EFF=0.85;
+  window.ccRvF=function(t,si){ try{ return ccLecHour(t,si)||1; }catch(e){ return 1; } };
   const rvnOf=function(t,si,v){ if(t==="1차"&&ccIsDual()&&ccDW(v)==="2") return 0; return (window.CC_RS_RVN||{})[ccStyleR(t,si,v)]||0; };
   const pdCtx=function(t,v){ const pl=ccPlanOf(t), T=ccISO(ccToday()); let M=PDM[t+"|"+DEP];
     const key=JSON.stringify(v)+"|"+(pl.start||"")+"|"+T+"|"+Object.keys(pl.asg||{}).length+"|"+(localStorage.getItem("cc_nxrvend")||"")+"|"+(localStorage.getItem("cc_nxnorv")||"")+"|"+(ccIsDual()?1:0);
@@ -10042,8 +10053,8 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     return M; };
   const rvOn=function(t,iso,si,v,M){ let m=0;
     RVD.forEach(function(z){ const d=ccISO(ccAddDays(ccParse(iso),-z[0])); if(d<M.st) return;
-      if(d<M.T||(d===M.T&&M.by[d])){ (M.by[d]||[]).forEach(function(x){ if(!x.no&&rvnOf(t,x.si,v)>=z[2]&&!(x.end!=null&&x.end<z[3])) m+=z[1]; }); }
-      else if(rvnOf(t,si,v)>=z[2]) m+=z[1]*ccPerDayS(t,d,si,v); });
+      if(d<M.T||(d===M.T&&M.by[d])){ (M.by[d]||[]).forEach(function(x){ if(!x.no&&rvnOf(t,x.si,v)>=z[2]&&!(x.end!=null&&x.end<z[3])) m+=z[1]*ccRvF(t,x.si); }); }
+      else if(rvnOf(t,si,v)>=z[2]) m+=z[1]*ccRvF(t,si)*ccPerDayS(t,d,si,v); });
     return m; };
   window.ccRvMinOn=function(t,iso,si,v){ v=v||window.__ccSimV||ccProfGet(); if(!v) return 0; return rvOn(t,iso,si,v,pdCtx(t,v)); };
   window.ccPerDayS=function(t,iso,si,v){ if(!v) return 0; const M=pdCtx(t,v), mk=iso+"|"+si; if(M.n[mk]!=null) return M.n[mk]; M.n[mk]=0;
@@ -10058,7 +10069,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
       const w1=w==="2"?1/3:(w==="0"?1:2/3); return t==="2차"?1-w1:w1; };
     const D=ccParse(iso), mon=ccAddDays(D,-((D.getDay()+6)%7)); let C=0, Cp=0;
     /* 하루 강의 수 = (그날 공부시간 − 그날 실제 복습시간) ÷ 1강당 시간 · 자투리는 한 주 안에서 다음 날로 (2026-11-23) */
-    for(let x=mon; x<=D; x=ccAddDays(x,1)){ Cp=C; const xi=ccISO(x); C+=Math.max(0,hrs(v,xi)*shOf(x)-(xi<M.st?0:rvOn(t,xi,si,v,M))/60)/dur; }   /* 하루 강의 수 = 공부시간 ÷ (1강당 시간 + 그 강의의 복습시간) (2026-11-21) */
+    for(let x=mon; x<=D; x=ccAddDays(x,1)){ Cp=C; const xi=ccISO(x); C+=Math.max(0,hrs(v,xi)*(window.CC_EFF||1)*shOf(x)-(xi<M.st?0:rvOn(t,xi,si,v,M))/60)/dur; }   /* 하루 강의 수 = 공부시간 ÷ (1강당 시간 + 그 강의의 복습시간) (2026-11-21) */
     return Math.max(0,Math.min(CC_PER_MAX,Math.floor(C+1e-9)-Math.floor(Cp+1e-9))); };
   /* 그날 듣는 단계: 그날 전까지 배정된 강의 다음 강의의 단계 · 배정이 없는 앞날은 하루씩 이어서 셈 */
   const SC={};
@@ -10243,7 +10254,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
    'html #chat .qnainfo{font-size:12px;color:#6b7488;line-height:1.5}html #chat .qnainfo b{color:#a5281a}'+
    'html #chat .qnafl .qnaf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;background:#f4f1e8;border-radius:8px;padding:5px 8px;margin-top:4px;color:#0D1F3C}html #chat .qnaf small{color:#6b7488}html #chat#chat .qnaf button{border:none;background:none;cursor:pointer;color:#a5281a;font-weight:800}'+
    'html .qnaatt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}html .qnaatt img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid #e3dccb;background:#f4f1e8}html .qnaatt .qnapdf{display:inline-block;font-size:13px;font-weight:700;border:1px solid #e3dccb;border-radius:8px;padding:6px 10px;text-decoration:none;color:#2d5aa0;background:#fff}'+
-   'html #chat#chat{width:min(560px,calc(100vw - 32px));height:min(760px,86vh)}html #chat#chat.qbig{width:min(980px,calc(100vw - 32px));height:calc(100vh - 32px);top:16px!important;bottom:auto}'+
+   'html #chat#chat{width:min(560px,calc(100vw - 32px));height:min(760px,calc(86vh / var(--z,1)))}html #chat#chat.qbig{width:min(980px,calc(100vw - 32px));height:calc(calc(100vh / var(--z,1)) - 32px);top:16px!important;bottom:auto}'+
    'html #chat .qnaq .qt,html #chat .qa{font-size:14px!important;line-height:1.65!important}html #chat #qnaBig{margin-left:auto;margin-right:6px}'+
    'html #chat .qnai small{display:block;margin-top:5px;padding-top:5px;border-top:1px dashed #C9A227;font-size:12px!important;font-weight:700;color:#a5281a}html #chat .qnae{font-size:12.5px;color:#6b7488;margin:6px 0}'+
    'html #chat .qnaq{border:1px solid #e3dccb;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff;color:#0D1F3C}'+
@@ -10492,8 +10503,8 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     'html #nxMine#nxMine .st.mynote button{font:inherit;font-size:12px;font-weight:800;padding:5px 9px;white-space:nowrap;letter-spacing:-.02em;border-radius:9px;cursor:pointer;border:1.5px solid #2d5aa0;background:#fff;color:#1f4a8a;opacity:1}'+
     'html #nxMine#nxMine .st.mynote button.mnu.on{border-color:#C9A227;background:#fff8e6;color:#6B5312}html #nxMine#nxMine .st.mynote button.mnv{border-color:#2f7d4f;color:#1e6b3f;background:#eef8f1}'+
     'html #nxMine#nxMine .st.mynote button.mnu.on{flex:0 1 auto;min-width:0}html #nxMine#nxMine .st.mynote .mntop{width:100%;font-size:12.5px;font-weight:800;color:#6B5312}html #nxMine#nxMine .st.mynote .mnh{width:100%;font-size:11.5px;color:#7a7f8c;word-break:keep-all;line-height:1.6}html #nxMine#nxMine .st.mynote button.mnhow{border:1px solid #c9c3b3;background:#fff;color:#5a6070;font-size:11px;padding:4px 7px}'+
-    '#ccMnOv{position:fixed;inset:0;z-index:99999;background:rgba(13,31,60,.6);display:none;align-items:center;justify-content:center;padding:3vh 3vw}#ccMnOv.on{display:flex}'+
-    '#ccMnOv .mnbox{background:#fffdf8;border-radius:14px;max-width:min(900px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}'+
+    '#ccMnOv{position:fixed;inset:0;z-index:99999;background:rgba(13,31,60,.6);display:none;align-items:center;justify-content:center;padding:calc(3vh / var(--z,1)) 3vw}#ccMnOv.on{display:flex}'+
+    '#ccMnOv .mnbox{background:#fffdf8;border-radius:14px;max-width:min(900px,96vw);max-height:calc(94vh / var(--z,1));display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}'+
     '#ccMnOv .mnhd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0D1F3C;color:#fff}#ccMnOv .mnhd b{flex:1;font-size:14px;color:#E5BE44}#ccMnOv .mnhd button{font:inherit;font-size:13px;font-weight:800;padding:5px 12px;border-radius:8px;border:none;background:#C9A227;color:#0D1F3C;cursor:pointer}'+
     '#ccMnOv .mnimg{overflow:auto;padding:10px;text-align:center;color:#5a6070;font-size:13px}#ccMnOv .mnimg img{max-width:100%;height:auto;display:block;margin:0 auto}'+
     'html #nmRvBody#nmRvBody .mnrec{border:1.5px solid #e9d9a6;background:#fffaf0;border-radius:12px;padding:10px 12px;margin:6px 0 10px}html #nmRvBody#nmRvBody .mnrt{font-size:13px;font-weight:800;color:#6B5312;margin-bottom:4px}html #nmRvBody .mnrt small{color:#8a8f99}'+
@@ -11428,9 +11439,9 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
 #adminView .panel.acc.atodo:not(.awin)>h3::before{content:"▸";color:var(--gold);font-size:.8rem;margin-right:2px}
 #adminView .panel.acc.atodo:not(.awin)>h3::after{content:"새 창 ↗"!important;font-size:11.5px!important;font-weight:700;opacity:.55}
 #admGrp0{margin-bottom:0!important}
-.awin-ov{position:fixed;inset:0;z-index:92;background:rgba(5,12,26,.6);display:none;align-items:flex-start;justify-content:center;padding:3vh 2vw}
+.awin-ov{position:fixed;inset:0;z-index:92;background:rgba(5,12,26,.6);display:none;align-items:flex-start;justify-content:center;padding:calc(3vh / var(--z,1)) 2vw}
 .awin-ov.on{display:flex}
-.awin-box{background:var(--bg,#f5f6f8);color:var(--ink);width:min(1240px,100%);height:94vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.awin-box{background:var(--bg,#f5f6f8);color:var(--ink);width:min(1240px,100%);height:calc(94vh / var(--z,1));border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .awin-hd{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card,#fff)}
 .awin-hd b{font-family:'Noto Serif KR',serif;font-size:1.1rem}
 .awin-hd button{margin-left:auto}
@@ -11671,6 +11682,29 @@ if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',start); else 
 function hookFrames(){ [].forEach.call(D.querySelectorAll('iframe'),function(f){ if(f.__ccrd) return; f.__ccrd=1; var inj=function(){ try{ var w=f.contentWindow; if(w&&w.document&&!w.__ccRead){ var s=w.document.createElement('script'); s.textContent='('+W.__ccReadSrc+')(window)'; (w.document.head||w.document.documentElement).appendChild(s);} }catch(e){} }; f.addEventListener('load',inj); inj(); }); }
 setInterval(hookFrames,1000); hookFrames();
 });window.__ccReadSrc=F.toString();F(window);})();
+</script>
+<style>
+#nxExamBox{margin:0;text-align:left;padding:12px 16px;border:2px solid #C9A227;border-radius:12px;background:light-dark(#fffdf5,#13233f);line-height:1.8}
+#nxExamBox .eh{font-size:15px;margin-bottom:2px}
+#nxExamBox .er{display:flex;gap:12px;font-size:16px;justify-content:flex-start}
+#nxExamBox .er b{min-width:34px}
+</style>
+<script>
+/* 홈: 「📘 나의 학습 실행」 아래에 확정된 시험일 (2026-12-07) — 시험일은 ccExamDate(공고일) 그대로 */
+(function(){
+  var W=["일","월","화","수","목","금","토"];
+  var f=function(d){ return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+"("+W[d.getDay()]+")"; };
+  setInterval(function(){ var g=document.getElementById("nxGoMine"); if(!g||!g.parentNode) return;
+    var b=document.getElementById("nxExamBox");
+    if(!b){ b=document.createElement("div"); b.id="nxExamBox"; }
+    try{ var T=ccToday(), e1=ccExamDate("1차",T), e2=ccExamDate("2차",T), e2b=ccAddDays(e2,1);
+      var h='<div class="eh">📅 <b>'+e1.getFullYear()+' 공인노무사 시험일</b></div>'+
+            '<div class="er"><b>1차</b><span>'+f(e1)+'</span></div>'+
+            '<div class="er"><b>2차</b><span>'+f(e2)+' ~ '+(e2b.getMonth()+1)+'.'+e2b.getDate()+'('+W[e2b.getDay()]+')</span></div>';
+      if(b.__h!==h){ b.innerHTML=h; b.__h=h; } }catch(x){ return; }
+    if(g.nextSibling!==b) g.parentNode.insertBefore(b,g.nextSibling);
+  },700);
+})();
 </script>
 </body>
 </html>
