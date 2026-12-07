@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 10:20 창높이수정">
+<meta name="cc-build" content="2026-12-07 10:35 가입안내수강확인">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1453,8 +1453,7 @@ function openUpgrade(feat){
   const fmsg=feat?('🔒 <b class="upfeat">'+feat+'</b>은(는) 바로합격반 전용 기능입니다.<br>'):'';
   document.getElementById("upBody").innerHTML=`
     <h3>바로합격반 회원가입</h3>
-    <div style="margin:4px 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,185,60,.10);line-height:1.7;font-size:.92rem">${fmsg}📌 바로합격반은 <b>시대에듀 공인노무사 수강신청자</b>만 이용이 가능합니다.
-    <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--gold)">시대에듀 수강신청 → 회원가입 → <b>아이디와 임시 비밀번호 문자 전송</b><br>로그인화면의 아이디는 <b>회원가입시 연락처(휴대폰 번호)</b>입니다.</div></div>
+    <div style="margin:4px 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,185,60,.10);line-height:1.7;font-size:.92rem">${fmsg}<div>📌 <b>시대에듀 공인노무사 수강자</b>만 이용가능</div><div>· 시대에듀 수강신청 → 회원가입</div><div>· <b>성명</b>과 <b>연락처</b>로 수강여부 확인</div><div>· 아이디와 임시비번 <b>연락처</b>로 전송</div><div>· 로그인 시 아이디는 <b>연락처 번호</b></div></div>
     <label>성명</label><input id="upName" type="text" maxlength="20" autocomplete="name" placeholder="시대에듀 가입 시 이름과 같은 이름">
     <label>회원가입시 연락처</label><input id="upPhone" type="tel" placeholder="010-0000-0000" maxlength="13" autocomplete="tel">
     <label>사용할 닉네임 <small style="font-weight:500;color:var(--mute)">(한글 · 영문 모두 사용 가능)</small></label><input id="upNick" type="text" placeholder="예: 합격가자, Passer" maxlength="10" spellcheck="false">
