@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 13:20 몰아보기2/3잠금">
+<meta name="cc-build" content="2026-12-07 13:30 HOME">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6490,7 +6490,7 @@ function ccRecDraw(){
 /* 메뉴에 「📂 내 공부기록」 */
 (function(){
   const add=function(){ const em=document.getElementById("engmenu"); if(!em||em.querySelector("[data-rec]")) return;
-    em.insertAdjacentHTML("beforeend",'<span class="fa" style="opacity:.45">|</span><button class="mini" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button><button class="mini" data-home="1" onclick="showHome()" style="margin-left:6px">← 홈으로</button>'); homeVis(); };
+    em.insertAdjacentHTML("beforeend",'<span class="fa" style="opacity:.45">|</span><button class="mini" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button><button class="mini" data-home="1" onclick="showHome()" style="margin-left:6px">HOME</button>'); homeVis(); };
   /* 「← 홈으로」 — 아래 화면에서 상단 「내 공부기록」 옆으로 옮김 (2026-11-19) · 홈 화면에서는 숨김 */
   const homeVis=function(){ const b=document.querySelector("#engmenu [data-home]"), d=document.getElementById("dashSections"); if(b&&d) b.style.display=(d.style.display==="none")?"none":""; };
   try{ new MutationObserver(homeVis).observe(document.getElementById("dashSections"),{attributes:true,attributeFilter:["style"]}); }catch(e){}  /* 로그아웃은 「🎯 1차 합격 진단」 옆으로 옮김 (2026-11-18) */
@@ -9556,7 +9556,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
 
   /* ── 상단 메뉴 ── */
   const NAVF=function(){ const tr=(typeof user!=="undefined"&&user&&user.track)||"1차";
-    return '<button class="mini nxtab" data-nx="home" onclick="nxHome()">🏠 홈으로</button>'+
+    return '<button class="mini nxtab" data-nx="home" onclick="nxHome()" style="font-family:\'Noto Sans KR\',sans-serif;letter-spacing:.02em">HOME</button>'+
     '<button class="mini nxtab" data-nx="mine" data-rec="0" onclick="nxShowMine()">📘 나의 학습</button>'+
     (tr!=="2차"?'<button class="mini nxtab" data-nx="qb1" onclick="nxQB(this,1)">📝 과목별1차문제풀이 ▾</button>':'')+
     (tr!=="1차"?'<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 과목별2차문제풀이(간단첨삭) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="nxQB(this,3)">📝 과목별2차문제풀이(축문첨삭) ▾</button>':'')+
