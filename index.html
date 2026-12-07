@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 11:20 관제실숨김">
+<meta name="cc-build" content="2026-12-07 11:30 문자로보내기">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1765,12 +1765,15 @@ function ccSmsText(name,id,pw,kind,tk){
     "\n\n아이디: "+id+(/^\d+$/.test(String(id))?" (휴대폰 번호)":"")+"\n임시 비밀번호: "+pw+(tk>0?"\n실전답안첨삭 이용권: "+tk+"회":"")+
     "\n\n시대에듀 홈페이지 바로합격반 화면에서 로그인한 뒤 비밀번호를 직접 바꿔 주세요.";
 }
+/* 📱 문자로 보내기 (2026-12-07): 휴대폰 문자앱을 번호·안내문이 채워진 채로 엶 (아이폰은 &body, 그 밖은 ?body) */
+function ccSmsHref(phone,txt){ const n=String(phone||"").replace(/[^0-9]/g,""), ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent||"");
+  return "sms:"+n+(ios?"&":"?")+"body="+encodeURIComponent(txt||""); }
 function ccShowIssued(target,name,phone,id,pw,kind,tk){
   const box=document.getElementById(target); if(!box) return;
   const txt=ccSmsText(name,id,pw,kind,tk);
   box.innerHTML='<div class="ccissued"><div class="cch">✅ '+ccEsc(name)+'님 계정 '+(kind==="재발급"?"비밀번호 재발급":(kind==="복귀"?"복귀":"발급"))+' 완료 — <b>'+ccEsc(phone||"")+'</b>로 아래 안내문을 보내 주세요</div>'+
     '<textarea id="'+target+'Txt" readonly rows="8">'+ccEsc(txt)+'</textarea>'+
-    '<div class="ccbtns"><button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccCopy(\''+target+'Txt\')">📋 안내문 복사</button><button class="mini" onclick="document.getElementById(\''+target+'\').innerHTML=\'\'">닫기</button></div>'+
+    '<div class="ccbtns"><a class="mini" style="text-decoration:none;border-color:var(--gold);background:var(--gold);color:#0D1F3C;font-weight:800" href="'+ccSmsHref(phone,txt)+'">📱 문자로 보내기</a><button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccCopy(\''+target+'Txt\')">📋 안내문 복사</button><button class="mini" onclick="document.getElementById(\''+target+'\').innerHTML=\'\'">닫기</button></div>'+
     '<div class="ccwarn">임시 비밀번호는 지금만 보입니다(서버에는 암호화되어 저장). 잊으셨으면 수강생 상세에서 [비밀번호 재발급]을 누르세요.</div></div>';
 }
 async function ccCopy(id){
