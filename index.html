@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 11:10 강의보러가기·강의시간">
+<meta name="cc-build" content="2026-12-07 11:20 관제실숨김">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -11563,7 +11563,7 @@ html:not(.ccadm-entry) .gadm-only{display:none!important}
 <script>
 (function(){
   const on=function(){ const h=(location.hash||"").toLowerCase(), q=(location.search||"").toLowerCase();
-    if(h==="#admin"||/[?&]admin\b/.test(q)) document.documentElement.classList.add("ccadm-entry"); };
+    document.documentElement.classList.toggle("ccadm-entry",h==="#admin"||/[?&]admin\b/.test(q)); };   /* 주소에서 #admin 을 지우면 다시 숨김 (2026-12-07) */
   on(); window.addEventListener("hashchange",on);
 })();
 </script>
