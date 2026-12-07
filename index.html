@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 10:40 홈닉네임">
+<meta name="cc-build" content="2026-12-07 11:10 강의보러가기·강의시간">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -8310,7 +8310,8 @@ window.nmGoalSigs=function(L,D1){
 (function(){
   const dr=window.ccRecDraw; if(!dr) return;
   const ORD=["advice","fb","case","note","wrong","theme"]   /* (2026-11-25) 선생님조언 → 첨삭답안 → 2차 제출답안 → 강의노트 → 오답노트 → 테마특강 암기노트 → 이용권 */, NM={advice:"💬 선생님조언",note:"📝 강의노트",wrong:"📒 오답노트",theme:"🔁 테마특강 암기노트",case:"✍️ 2차간단첨삭답안",fb:"📄 2차축문첨삭답안"};
-  window.ccRecDraw=function(){ const none=!CC_REC.tab; if(none) CC_REC.tab="note";
+  window.ccRecDraw=function(){ if(/^(note|wrong|theme)$/.test(CC_REC.tab||"")) CC_REC.tab="";   /* 노트 3칸은 내 공부기록에서 뺌 (2026-12-07) — 노트는 본인만 보므로 각 강의에서 */
+    const none=!CC_REC.tab; if(none) CC_REC.tab="note";
     const r=dr.apply(this,arguments); if(none) CC_REC.tab="";
     try{ const tabs=document.querySelector("#nmRvBody .nmrvtabs"); if(!tabs) return r;
       if(none){ tabs.querySelectorAll("button").forEach(function(b){ b.classList.remove("on"); });
@@ -8319,6 +8320,7 @@ window.nmGoalSigs=function(L,D1){
       const bs=[].slice.call(tabs.querySelectorAll("button")), key=function(b){ const m=/CC_REC\.tab='(\w+)'/.exec(b.getAttribute("onclick")||""); return m?m[1]:""; };
       bs.forEach(function(b){ const k=key(b); if(!NM[k]) return; const sm=b.querySelector("small"); b.textContent=NM[k]+" "; if(sm) b.appendChild(sm); });
       bs.sort(function(a,b){ const ia=ORD.indexOf(key(a)), ib=ORD.indexOf(key(b)); return (ia<0?99:ia)-(ib<0?99:ib); }).forEach(function(b){ tabs.appendChild(b); });
+      bs.forEach(function(b){ if(/^(note|wrong|theme)$/.test(key(b))) b.remove(); });
     }catch(e){}
     return r; };
 })();
@@ -11735,6 +11737,32 @@ setInterval(function(){ try{ const M=document.getElementById("nxMine"); if(!M||!
   const d=ccParse(st), W="일월화수목금토", h='📅 공부 시작일 <b>'+(d.getMonth()+1)+'/'+d.getDate()+'('+W[d.getDay()]+')</b>부터 강의가 배정됩니다';
   if(!b){ b=document.createElement("div"); b.id="nxSDNote"; b.style.cssText="margin:0 0 12px;padding:10px 14px;border:2px solid #C9A227;border-radius:12px;background:#fffbea;font-size:16px"; }
   if(b.innerHTML!==h) b.innerHTML=h; if(M.firstChild!==b) M.insertBefore(b,M.firstChild); }catch(e){} },800);
+</script>
+<style>
+html body .st.mynote button.lgo{display:inline-block!important;padding:9px 18px!important;border-radius:10px!important;border:2px solid #C9A227!important;background:linear-gradient(135deg,#E8B93C,#C9A227)!important;color:#0D1F3C!important;font-weight:900!important;font-size:15px!important;cursor:pointer}
+</style>
+<script>
+/* ▶ 강의 보러 가기 (2026-12-07) — 「📷 나의노트 올리기」 자리를 바꿈
+   · 누르면 시대에듀 내강의실을 새 창으로 열고, 누른 때를 서버에 남김 (cc_lec_go)
+   · 그 강의를 수강완료 체크하면 서버가 강의시간을 계산해 명예의 전당 공부시간에 더함 (cc_lec_done) — 계산식은 nomusa_lec_time.sql (수강생에게 보이지 않음) */
+window.CC_MYCLASS_URL="https://www.sdedu.co.kr/";   /* 시대에듀 내강의실 주소 */
+(function(){
+  const live=function(){ return typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid&&!window.ccPreview&&!window.ccViewUid; };
+  const J=function(x){ return String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); };
+  window.ccMyNoteRow=function(o){ if(!o||!o.key||window.ccViewUid) return '';
+    return '<div class="st mynote" onclick="event.stopPropagation()"><button type="button" class="lgo" onclick="ccLecGo(\''+J(o.key)+'\')">▶ 강의 보러 가기</button></div>'; };
+  window.ccLecGo=function(key){ try{ window.open(window.CC_MYCLASS_URL,"_blank","noopener"); }catch(e){}
+    if(live()){ try{ sb.rpc("cc_lec_go",{p_key:"0|"+key}).then(function(r){ if(r&&r.error) console.warn("[강의 보러 가기]",r.error); }); }catch(e){} } };
+  const lenOf=function(k){ try{ const lk=k.slice(2), t=lk.split("|")[0]; const T=(t==="1차"||t==="2차")?t:TRACK;
+      const f=ccFlat(T,ccPlanOf(T)); const o=f.filter(function(x){ return x.key===lk||(T+"|"+x.key)===lk; })[0];
+      return Math.round(((o?ccLecHour(T,o.si):1)||1)*3600); }catch(e){ return 3600; } };
+  const hook=function(){ const f=window.nxChk; if(!f||f.__lt) return;
+    const w=function(k,on){ const r=f.apply(this,arguments);
+      try{ if(on&&/^0\|/.test(String(k))&&live()) sb.rpc("cc_lec_done",{p_key:String(k),p_len:lenOf(String(k))}).then(function(x){ if(x&&x.error) console.warn("[강의시간]",x.error); }); }catch(e){}
+      return r; };
+    w.__lt=true; window.nxChk=w; };
+  hook(); setInterval(hook,2000);
+})();
 </script>
 </body>
 </html>
