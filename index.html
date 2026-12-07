@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){html{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 09:30 깜빡임해결">
+<meta name="cc-build" content="2026-12-07 10:00 시작일·답변다운로드">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -751,6 +751,7 @@ window.ccG2=function(p){ p=+p||0; return p>=70?"합격우수권":p>=60?"합격�
 window.ccStu=function(){ try{ return !(window.adminAuthed||window.ccViewUid||window.ccPreview); }catch(e){ return true; } };
 </script>
 <style>.grh{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:2px solid;line-height:1.6}.grh b{font-size:16px}.grh small{display:block;margin-top:2px}.grh.gr-g{border-color:rgb(0,140,40)}.grh.gr-y{border-color:rgb(0,70,210)}.grh.gr-o{border-color:#e0a000}.grh.gr-r{border-color:rgb(210,0,0)}</style>
+<style>.qnadl{margin-top:6px;padding:5px 12px;border:1px solid #C9A227;border-radius:8px;background:#fffbea;color:#0D1F3C;font-weight:800;cursor:pointer}</style>
 </head>
 <body>
 
@@ -2740,7 +2741,7 @@ function ccPlanCalc(t){
   let todayN=0;
   f.forEach(function(o){ const a=A[o.key]; if(a&&a<T) r.pos++; if(a===T) todayN++; });
   r.today=todayN;
-  let day=today, cap=ccPerDay(t,pl,T)-todayN, firstWait=null;   /* 요일별 하루 수강강의수로 이어서 (2026-11-20) */
+  let day=today, cap=ccPerDay(t,pl,T)-todayN, firstWait=null; if(pl.start&&pl.start>T){ day=ccParse(pl.start); cap=ccPerDay(t,pl,pl.start); }   /* 공부 시작일이 앞날이면 그날부터 (2026-12-07) */   /* 요일별 하루 수강강의수로 이어서 (2026-11-20) */
   const when={};
   f.forEach(function(o){
     if(A[o.key]){ when[o.key]=ccParse(A[o.key]); return; }
@@ -9672,10 +9673,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const calc=function(){ if(A.wd==null||A.we==null||!A.rm) return null; return {tot:A.wd*5+A.we*2,v:profA()}; };
   const COL=["#0D1F3C","#2d5aa0","#C9A227","#2f7d4f","#8a5cc4"];
   const HH=function(h){ return h===1?'1시간':(h===1.5?'1시간 30분':(h%1?Math.floor(h)+'시간 '+Math.round(h%1*60)+'분':h+'시간')); };
+  const nxSDDate=function(){ let st=ccToday(); try{ if(window.__nxSD){ const x=new Date(window.__nxSD+"T00:00:00"); if(x>st) st=x; } }catch(e){} return st; };
   const planHTML=function(t,c,cf){   /* 단계마다 그 단계의 학습스타일 속도로 · 1강당 시간(학습규칙) 반영 (2026-11-21) */
     const pl=ccPlanOf(t), f=ccFlat(t,pl), v=c.v, R=nxReq(t).slice().sort(function(a,b){ const O=(t==="2차"&&window.ccOrd2)?ccOrd2(v):null; if(!O) return a-b; return O.indexOf(CC_STAGES[t][a])-O.indexOf(CC_STAGES[t][b]); }), L=R.map(function(si){ return [si,CC_STAGES[t][si],f.filter(function(o){ return o.si===si; }).length]; }).filter(function(x){ return x[2]>0; });
     if(t==="2차"&&window.ccMerge2A) ccMerge2A(L);
-    const tot=L.reduce(function(a,x){ return a+x[2]; },0), start=ccToday(), ex=ccExamDate(t,ccToday()), bf=(A.gr&&A.gr.t===t&&A.rm==="rec")?A.gr.buf:ccBufDays(t,ccToday()), BL=ccBufLbl(bf), dl=ccAddDays(ex,-bf);
+    const tot=L.reduce(function(a,x){ return a+x[2]; },0), start=nxSDDate(), ex=ccExamDate(t,start), bf=(A.gr&&A.gr.t===t&&A.rm==="rec")?A.gr.buf:ccBufDays(t,start), BL=ccBufLbl(bf), dl=ccAddDays(ex,-bf);
     if(!tot) return '';
     const span=Math.max(1,Math.round((ex-start)/864e5)), pos=function(d){ return Math.max(0,Math.min(100,(d-start)/864e5/span*100)); };
     /* 한 주 강의 수: 그 단계를 듣기 시작한 다음 주 기준 (동차는 1차 시험 뒤 2차가 빨라짐) */
@@ -9689,9 +9691,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     window.__ccSimV=null;
     const fin=rng.length?rng[rng.length-1][2]:null;
     const rows=rng.map(function(z,i){ const x=z[0], a=z[1]||start, b=z[2]||a, r=ccStyleR(t,x[0],v), rv=(t==="1차"&&ccDW(v)==="2")?0:(({"21":1,"11":2,"12":3,"10":0})[r]||0);
-      const l=pos(a), w=Math.max(1.2,pos(ccAddDays(b,1))-l), lab=cf?(ccMD(a)+'~'+ccMD(b)+' (총 '+(Math.round((b-a)/864e5)+1)+'일)'):(x[2]+'강 · '+ccMD(a)+'~'+ccMD(b)+' (총 '+(Math.round((b-a)/864e5)+1)+'일)'), inside=w>=(cf?36:26), lp=inside?'':(l+w>66?'right:'+(100-l+1)+'%':'left:'+(l+w+1)+'%');
+      const l=pos(a), w=Math.max(1.2,pos(ccAddDays(b,1))-l), lab=cf?(ccMD(a)+'~'+ccMD(b)+' (총 '+(Math.round((b-a)/864e5)+1)+'일)'):(x[2]+'강 · '+ccMD(a)+'~'+ccMD(b)+' (총 '+(Math.round((b-a)/864e5)+1)+'일)'), inside=w>=(cf?62:48), lp=inside?'':(l+w>66?'right:'+(100-l+1)+'%':'left:'+(l+w+1)+'%');
       return '<div class="gr"><div class="lb">'+E(x[1])+''+'</div><div class="tr"><div class="bar c'+(i%5)+'" style="left:'+l+'%;width:'+w+'%">'+(inside?lab:'')+'</div>'+(inside?'':'<span class="olab" style="'+lp+'">'+lab+'</span>')+'</div></div>'; }).join("");
-    const tk=[]; let m=new Date(start.getFullYear(),start.getMonth()+1,1); while(m<ex){ tk.push('<span style="left:'+pos(m)+'%">'+(m.getMonth()+1)+'월</span>'); m=new Date(m.getFullYear(),m.getMonth()+1,1); }
+    const tk=[]; let m=new Date(start.getFullYear(),start.getMonth()+1,1); while(m<ex){ if(pos(m)<=80) tk.push('<span style="left:'+pos(m)+'%">'+(m.getMonth()+1)+'월</span>'); m=new Date(m.getFullYear(),m.getMonth()+1,1); }
     const late=fin?Math.round((fin-dl)/864e5):null;
     const verd=(fin&&late<=0)?'<div class="verd ok">✅ <b>'+BL+'까지 필수강의를 모두 들을 수 있습니다</b> — 완료 예정 '+ccYMD(fin)+' · 완료 후 시험까지 '+Math.round((ex-fin)/864e5)+'일 남음</div>'
       :'<div class="verd no">⚠️ <b>지금 공부시간으로는 필수강의 완료가 '+(fin?ccYMD(fin)+' — 기준일보다 '+late+'일 늦습니다':'시험일 이후로 늦어집니다')+'</b><br>공부시간을 늘리거나 학습스타일을 바꿔 보세요</div>';
@@ -9774,8 +9776,13 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     m.wiz=new Date().toISOString(); m.at=m.at||m.wiz; WR("cc_me",m);
     if(A.opt){ try{ const st=JSON.parse(localStorage.getItem("cc_state")||"{}")||{}; st.opt2=A.opt; localStorage.setItem("cc_state",JSON.stringify(st)); ccLastState=""; }catch(e){} }
     ccTracks().forEach(function(t){ try{ nxPassApply(t,true); }catch(e){ console.warn(e); } });
-    try{ ccCapAuto(v); }catch(e){}
+    const oT=window.toast; try{ window.toast=function(){}; ccCapAuto(v); }catch(e){} finally{ window.toast=oT; }
     ccTracks().forEach(function(t){ if(t===TRACK) return; try{ const pl=ccPlanOf(t), n=ccPerOf(v); if(!pl.per) ccPlanSetPer(t,n); else if(pl.per!==n){ pl.perNext=n; pl.perFrom=ccISO(ccAddDays(ccToday(),1)); ccPlanWrite(t,pl); } }catch(e){} });
+    /* 공부 시작일이 앞날이면 그날부터 강의 배정 (2026-12-07) — 오늘 이후로 잡혀 있던 배정은 비우고 시작일부터 다시 */
+    try{ const SD=nxSDDate(), T=ccToday(); m.sd=ccISO(SD); WR("cc_me",m);
+      if(SD>T){ const S=ccISO(SD), TI=ccISO(T); ccTracks().forEach(function(t){ const pl=ccPlanOf(t); pl.asg=pl.asg||{};
+          Object.keys(pl.asg).forEach(function(k){ if(pl.asg[k]>=TI) delete pl.asg[k]; });
+          pl.start=S; pl.sync=ccISO(ccAddDays(SD,-1)); ccPlanWrite(t,pl); }); } }catch(e){ console.warn(e); }
     try{ ccSaveState(); }catch(e){} try{ ccStudyRender(); }catch(e){} try{ ccPlanBar(); }catch(e){}
   };
   window.nxWizOpen=function(again){
@@ -10060,7 +10067,8 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   window.ccRvMinOn=function(t,iso,si,v){ v=v||window.__ccSimV||ccProfGet(); if(!v) return 0; return rvOn(t,iso,si,v,pdCtx(t,v)); };
   window.ccPerDayS=function(t,iso,si,v){ if(!v) return 0; const M=pdCtx(t,v), mk=iso+"|"+si; if(M.n[mk]!=null) return M.n[mk]; M.n[mk]=0;
     const out=perDay0(t,iso,si,v,M); M.n[mk]=out; return out; };
-  const perDay0=function(t,iso,si,v,M){ const r=ccStyleR(t,si,v), dur=ccLecHour(t,si)*(window.ccLecK?ccLecK(t,v):1);
+  const perDay0=function(t,iso,si,v,M){ if(iso<M.st) return 0;   /* 공부 시작일 전에는 배정 없음 (2026-12-07) */
+    const r=ccStyleR(t,si,v), dur=ccLecHour(t,si)*(window.ccLecK?ccLecK(t,v):1);
     const dual=(typeof ccIsDual==="function"&&ccIsDual()), ex1=dual?dualEx1():null, w=dual?ccDW(v):null;
     /* 동차: 1차 시험 전 2차는 정해진 단계까지만 */
     if(dual&&t==="2차"&&ex1&&ccParse(iso)<=ex1&&GATE[w].indexOf(CC_STAGES["2차"][si])<0) return 0;
@@ -10122,7 +10130,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
       f.forEach(function(o){ const a=A[o.key]; if(!a) L.push(o.si); else { if(a===T) todayN++; if(!last||a>last) last=a; } });
       if(!L.length) return last?ccParse(last):ccToday();
       const capT=Math.max(0,ccPerDay(t,pl,T)-todayN);
-      return ccSimEndS(L,ccToday(),function(iso,si){ if(iso===T) return capT; return v?ccPerDayS(t,iso,si,v):ccPerDayS(t,iso,si,ccProfAt(iso)); });
+      return ccSimEndS(L,(pl.start&&pl.start>T)?ccParse(pl.start):ccToday(),function(iso,si){ if(iso===T) return capT; return v?ccPerDayS(t,iso,si,v):ccPerDayS(t,iso,si,ccProfAt(iso)); });
     }catch(e){ console.warn(e); return null; } };
   window.ccPlanEndWith=ccPlanEndWith;
 })();
@@ -10149,7 +10157,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     ci.innerHTML='<textarea id="cq" rows="3" placeholder="[예시] [민법] 착오 취소와 사기 취소가 경합하면 어느 쪽을 먼저 검토하나요?"></textarea>'+
       '<input type="file" id="qnaFile" accept="image/*" multiple style="display:none" onchange="ccQnaPick(this)">'+
       '<button type="button" class="qnafb" onclick="document.getElementById(\'qnaFile\').click()">📷 사진 올리기 <small>최대 3장</small></button><div id="qnaFL" class="qnafl"></div>'+
-      '<div class="qnainfo">사진만 올릴 수 있습니다<br>답변을 받은 질문과 사진은 <b>2주 뒤 지워집니다</b> — 필요한 답변은 따로 옮겨 적어 두세요</div>'+
+      '<div class="qnainfo">사진만 올릴 수 있습니다<br>답변을 받은 질문과 사진은 <b>2주 뒤 지워집니다</b> — 필요한 답변은 별도로 다운로드하세요</div>'+
       '<button class="csend" id="csend" onclick="askAI()">질문 남기기</button>'; drawPick(); };
   /* 첨부파일 (2026-11-21): 사진은 줄여서(긴 쪽 1600px) · PDF는 5MB까지 · 최대 3개 */
   let PICK=[];
@@ -10170,6 +10178,16 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     return '<div class="qnaatt">'+F.map(function(f,i){ const id='qf'+x.id+'_'+i, u=URLS[f.path];
       if(/pdf/.test(f.type)) return '<a id="'+id+'" class="qnapdf" target="_blank" rel="noopener" href="'+(u||'#')+'">📄 '+E(f.name||'PDF')+'</a>';
       return '<a id="'+id+'" target="_blank" rel="noopener" href="'+(u||'#')+'"><img alt="첨부 사진" src="'+(u||'')+'"></a>'; }).join("")+'</div>'; };
+  /* 답변 다운로드 (2026-12-07): 질문 · 답변 · 사진을 한 파일(HTML)로 저장 — 2주 뒤 지워지기 전에 보관용 */
+  window.ccQnaDown=async function(id){ const x=MY.filter(function(r){ return String(r.id)===String(id); })[0]; if(!x) return;
+    const img=async function(f){ const u=URLS[f.path]; if(!u) return ''; try{ const b=await (await fetch(u)).blob(); const d=await new Promise(function(ok){ const r=new FileReader(); r.onload=function(){ ok(r.result); }; r.readAsDataURL(b); });
+        return /pdf/.test(f.type)?'<p><a download="'+E(f.name||'첨부.pdf')+'" href="'+d+'">📄 '+E(f.name||'PDF')+'</a></p>':'<p><img style="max-width:100%" src="'+d+'"></p>'; }catch(e){ return '<p><a href="'+u+'">첨부 파일</a></p>'; } };
+    let att=''; for(const f of (x.files||[])) att+=await img(f);
+    const h='<!DOCTYPE html><html lang="ko"><he'+'ad><meta charset="utf-8"><title>질문함 답변</title><style>body{font:16px/1.7 sans-serif;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:20px}.b{border:1px solid #ccc;border-radius:10px;padding:12px 14px;margin:10px 0}</style></he'+'ad><body>'+
+      '<h1>📮 시대에듀 노무사 · 바로합격반 질문함</h1><div class="b"><b>질문 · '+T(x.created_at)+(x.lec?' · '+E(x.lec):'')+'</b><br>'+E(x.q).replace(/\n/g,'<br>')+att+'</div>'+
+      '<div class="b"><b>상담강사선생님 답변 · '+T(x.a_at)+'</b><br>'+E(x.a||'').replace(/\n/g,'<br>')+'</div></bo'+'dy></ht'+'ml>';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([h],{type:'text/html'})); const d=new Date(x.created_at||Date.now());
+    a.download='질문함답변_'+(d.getMonth()+1)+'월'+d.getDate()+'일.html'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000); };
   const signAll=async function(rows){ if(typeof sb==="undefined"||!sb) return; const need=[]; rows.forEach(function(x){ (x.files||[]).forEach(function(f){ if(f.path&&!URLS[f.path]) need.push(f.path); }); });
     if(!need.length) return; try{ const r=await sb.storage.from("qna").createSignedUrls(need,3600); (r.data||[]).forEach(function(d){ if(d.signedUrl) URLS[d.path]=d.signedUrl; }); }catch(e){ console.warn(e); } };
   const draw=function(){ const b=document.getElementById("cbody"); if(!b) return;
@@ -10179,7 +10197,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     const cut=Date.now()-14*864e5;
     h+=MY.filter(function(x){ return !(x.a&&x.a_at&&new Date(x.a_at).getTime()<cut); }).map(function(x){ const ok=!!x.a;
       return '<div class="qnaq"><div class="qm"><span>'+T(x.created_at)+(x.lec?' · '+E(x.lec):'')+'</span><span class="qs '+(ok?'ok':'w')+'">'+(ok?'답변 완료':'답변 대기')+(ok&&!x.seen?'<i>NEW</i>':'')+'</span></div>'+
-        '<div class="qt">'+E(x.q).replace(/\n/g,'<br>')+'</div>'+filesHTML(x)+(ok?'<div class="qa"><b>상담강사선생님 · '+T(x.a_at)+'</b>'+E(x.a).replace(/\n/g,'<br>')+'</div>':'')+'</div>'; }).join("");
+        '<div class="qt">'+E(x.q).replace(/\n/g,'<br>')+'</div>'+filesHTML(x)+(ok?'<div class="qa"><b>상담강사선생님 · '+T(x.a_at)+'</b>'+E(x.a).replace(/\n/g,'<br>')+'</div><button type="button" class="qnadl" onclick="ccQnaDown(\''+x.id+'\')">⬇ 다운로드</button>':'')+'</div>'; }).join("");
     b.innerHTML=h; b.scrollTop=b.scrollHeight; };
   const load=async function(){ if(!live()){ draw(); return; }
     try{ const r=await sb.from("cc_qna").select("*").eq("user_id",ccUid).order("created_at",{ascending:true}).limit(200); if(r.error) throw r.error; MY=r.data||[]; ERR=null; await signAll(MY); }catch(e){ console.warn("[질문함]",e); ERR=e; }
@@ -11606,7 +11624,7 @@ html:not(.ccadm-entry) .gadm-only{display:none!important}
 window.nxDdayBox=function(){ try{
   const W=["일","월","화","수","목","금","토"], T=ccToday();
   const p2=function(n){ return (n<10?"0":"")+n; }, iso=function(d){ return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); };
-  let sd=window.__nxSD||iso(T); window.__nxSD=sd;
+  let sd=window.__nxSD; if(!sd){ try{ const ms=(ccMeGet()||{}).sd; if(ms&&ms>iso(T)) sd=ms; }catch(e){} } if(!sd||sd<iso(T)) sd=iso(T); window.__nxSD=sd;
   const S=new Date(sd+"T00:00:00");
   const box=ccTracks().map(function(t){ const d=ccExamDate(t,T); const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-S)/864e5);
     return '<div class="dd"><small>📅 '+t+' 시험일 '+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+W[d.getDay()]+')</small><b>'+(n>=0?n+'일 남음':'시험일이 지났습니다')+'</b><span>'+(n>=0?'약 '+Math.floor(n/7)+'주 · D-'+n:'')+'</span></div>'; }).join("");
@@ -11706,6 +11724,15 @@ setInterval(hookFrames,1000); hookFrames();
     if(g.nextSibling!==b) g.parentNode.insertBefore(b,g.nextSibling);
   },700);
 })();
+</script>
+<script>
+/* 나의 학습: 공부 시작일이 앞날이면 안내 (2026-12-07) */
+setInterval(function(){ try{ const M=document.getElementById("nxMine"); if(!M||!M.offsetParent) return; const T=ccISO(ccToday());
+  let st=null; ccTracks().forEach(function(t){ const p=ccPlanOf(t); if(p&&p.start&&p.start>T&&(!st||p.start<st)) st=p.start; });
+  let b=document.getElementById("nxSDNote"); if(!st){ if(b) b.remove(); return; }
+  const d=ccParse(st), W="일월화수목금토", h='📅 공부 시작일 <b>'+(d.getMonth()+1)+'/'+d.getDate()+'('+W[d.getDay()]+')</b>부터 강의가 배정됩니다';
+  if(!b){ b=document.createElement("div"); b.id="nxSDNote"; b.style.cssText="margin:0 0 12px;padding:10px 14px;border:2px solid #C9A227;border-radius:12px;background:#fffbea;font-size:16px"; }
+  if(b.innerHTML!==h) b.innerHTML=h; if(M.firstChild!==b) M.insertBefore(b,M.firstChild); }catch(e){} },800);
 </script>
 </body>
 </html>
