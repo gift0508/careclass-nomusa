@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 10:35 가입안내수강확인">
+<meta name="cc-build" content="2026-12-07 10:40 홈닉네임">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10819,7 +10819,7 @@ window.nxRvEnd=function(k,day,end){ if(window.ccPreview){ try{ toast("관리자 
     const kind=dual?("동차 "+ex(user.exp1)):(tr==="2차"?"2차 "+ex(user.exp2):"1차 "+ex(user.exp1));
     const dl=dual?("1차 D-"+dd("1차")+" · 2차 D-"+dd("2차")):("D-"+dd(t));
     b.innerHTML='<div class="mt">[합격을 향해 가는 나]</div>'+
-      '<div>- '+(window.__ccNick?'닉네임':'이름')+': <b>'+E(window.__ccNick||user.name||user.login_id||"")+'</b></div>'+
+      '<div>- 닉네임: <b>'+E(window.__ccNick||user.name||user.login_id||"")+'</b></div>'+
       '<div>- 유형: '+E(kind)+'</div>'+
       '<div>- 수강: '+E(lec(t))+'</div>'+
       '<div>- 시험일: '+E(dl)+'</div>';
