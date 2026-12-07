@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){html{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-07 10:00 시작일·답변다운로드">
+<meta name="cc-build" content="2026-12-07 10:10 질문함접기">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -752,6 +752,7 @@ window.ccStu=function(){ try{ return !(window.adminAuthed||window.ccViewUid||win
 </script>
 <style>.grh{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:2px solid;line-height:1.6}.grh b{font-size:16px}.grh small{display:block;margin-top:2px}.grh.gr-g{border-color:rgb(0,140,40)}.grh.gr-y{border-color:rgb(0,70,210)}.grh.gr-o{border-color:#e0a000}.grh.gr-r{border-color:rgb(210,0,0)}</style>
 <style>.qnadl{margin-top:6px;padding:5px 12px;border:1px solid #C9A227;border-radius:8px;background:#fffbea;color:#0D1F3C;font-weight:800;cursor:pointer}</style>
+<style>details.qfold>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}details.qfold>summary::-webkit-details-marker{display:none}details.qfold>summary::after{content:'▼';position:absolute;right:4px;top:2px;font-size:13px;color:#8a6a12}details.qfold[open]>summary::after{content:'▲'}details.qfold>summary .qsum{margin-top:4px}details.qfold[open]>summary .qsum{display:none}</style>
 </head>
 <body>
 
@@ -10232,7 +10233,8 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     }catch(e){ console.warn(e); try{ toast("질문을 남기지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); }catch(x){} }
     if(btn) btn.disabled=false; };
   /* ── 관리자 대시보드: 📮 질문함 ── */
-  const A={tab:"w",rows:[],names:{}};
+  const A={tab:"w",rows:[],names:{},open:{}};
+  window.ccQnaFold=function(id,on){ if(on) A.open[id]=1; else delete A.open[id]; };
   const admBox=function(){ let p=document.getElementById("ccQnaAdm"); if(p) return p; const s=document.getElementById("ccSubs"); const pn=s&&s.closest(".panel"); if(!pn) return null;
     p=document.createElement("div"); p.className="panel"; p.id="ccQnaAdm"; p.style.marginTop="22px"; pn.parentNode.insertBefore(p,pn); return p; };
   const admDraw=function(){ const p=admBox(); if(!p) return; const W=A.rows.filter(function(x){ return !x.a; }), D0=A.rows.filter(function(x){ return !!x.a; }), D=D0.filter(function(x){ return window.ccAdmHidShow||!(window.ccAdmHid&&ccAdmHid("qna",x.id)); }), L=A.tab==="w"?W:D.slice().reverse();
@@ -10240,9 +10242,10 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
       (A.tab==="d"&&window.ccAdmHidBar?ccAdmHidBar("qna",D0.filter(function(x){ return ccAdmHid("qna",x.id); }).length):'')+'<div class="qnaw"><div class="qnat"><button class="mini'+(A.tab==="w"?' on':'')+'" onclick="ccQnaTab(\'w\')">답변 대기 '+W.length+'</button><button class="mini'+(A.tab==="d"?' on':'')+'" onclick="ccQnaTab(\'d\')">답변 완료 '+D.length+'</button></div><div class="qnal">'+
       (A.err?'<div class="sub">질문함 SQL(nomusa_qna.sql)을 아직 실행하지 않았거나 불러오지 못했습니다</div>':'')+
       (L.length?L.map(function(x){ const n=A.names[x.user_id]||{}; const tr=x.track==="1+2차"?"동차":(x.track||n.track||"");
-        return '<div class="qnaa"><div class="qm"><b>'+E(n.name||"수강생")+'</b> · '+E(n.login_id||"")+(tr?' · '+E(tr):'')+' · '+T(x.created_at)+(x.lec?' · '+E(x.lec):'')+'</div><div class="qt">'+E(x.q).replace(/\n/g,'<br>')+'</div>'+filesHTML(x)+
+        const q1=String(x.q||"").replace(/\s+/g," "), nf=(x.files||[]).length;   /* 질문마다 접기 · 펴기 (2026-12-07) — 처음엔 접힌 채 한 줄 */
+        return '<details class="qnaa qfold"'+(A.open[x.id]?' open':'')+' ontoggle="ccQnaFold('+x.id+',this.open)"><summary><div class="qm"><b>'+E(n.name||"수강생")+'</b> · '+E(n.login_id||"")+(tr?' · '+E(tr):'')+' · '+T(x.created_at)+(x.lec?' · '+E(x.lec):'')+(nf?' · 📷 '+nf:'')+'</div><div class="qsum">'+E(q1.length>60?q1.slice(0,60)+'…':q1)+'</div></summary><div class="qt">'+E(x.q).replace(/\n/g,'<br>')+'</div>'+filesHTML(x)+
           '<textarea id="qnaA'+x.id+'" placeholder="답변을 적어 주세요">'+E(x.a||"")+'</textarea>'+(x.a?'<div class="sub" style="margin:4px 0 0">'+T(x.a_at)+' 답변 · '+(x.seen?'수강생 읽음':'아직 안 읽음')+'</div>':'')+
-          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+(x.a?'':'<button class="mini" onclick="ccQnaCS('+x.id+')">📞 고객센터 안내 보내기</button>')+(x.a&&window.ccAdmHid?'<button class="mini" onclick="ccAdmHide(\'qna\','+x.id+')">'+(ccAdmHid("qna",x.id)?'↩ 목록에 다시 보이기':'🙈 목록에서 숨기기')+'</button>':'')+'</div></div>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
+          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+(x.a?'':'<button class="mini" onclick="ccQnaCS('+x.id+')">📞 고객센터 안내 보내기</button>')+(x.a&&window.ccAdmHid?'<button class="mini" onclick="ccAdmHide(\'qna\','+x.id+')">'+(ccAdmHid("qna",x.id)?'↩ 목록에 다시 보이기':'🙈 목록에서 숨기기')+'</button>':'')+'</div></details>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
   window.ccQnaTab=function(t){ A.tab=t; admDraw(); };
   window.ccQnaRedraw=function(){ try{ admDraw(); }catch(e){} };
   /* 답변을 마친 지 2주가 지난 질문은 사진과 함께 지움 (2026-11-21) — 관리자 대시보드를 열 때 */
