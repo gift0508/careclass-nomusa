@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-08 10:30 화면전환 흔들림">
+<meta name="cc-build" content="2026-12-08 11:00 강의만 단계도 복습선택">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9253,7 +9253,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if((P[k]||0)<=idx){ P[k]=idx+1; WR("cc_nxstep",P); }
     delete STARTED[k]; (Object.keys(OPEN).forEach(function(x){ if(x!==k) OPEN[x]=false; }),OPEN[k]=true);
     if(idx+1>=S.length&&r.day>0&&(r.day<8||r.o.t==="1차")&&!RD("cc_nxdone")[k]) msg="✅ 복습 완료 — 복습필요 · 복습불필요 중 하나를 반드시 선택하세요";   /* (2026-11-24) 복습은 선택해야 끝남 */
-    else if(idx+1>=S.length&&r.day===0&&!RD("cc_nxdone")[k]&&(function(){ try{ return ccRvNFor(r.o.t,r.o.si)>0; }catch(e){ return false; } })()) msg="✅ 이 강의 학습 완료 — 복습필요 · 복습불필요 중 하나를 선택하세요";   /* (2026-11-24) 고르면 체크 */
+    else if(idx+1>=S.length&&r.day===0&&!RD("cc_nxdone")[k]&&!Object.prototype.hasOwnProperty.call(RD("cc_nxnorv"),r.o.key)&&(function(){ try{ return ccRvNFor(r.o.t,r.o.si)>0; }catch(e){ return false; } })()) msg="✅ 이 강의 학습 완료 — 복습필요 · 복습불필요 중 하나를 선택하세요";   /* (2026-11-24) 고르면 체크 */
     else if(idx+1>=S.length){ const D=RD("cc_nxdone"); D[k]=ccISO(ccToday()); WR("cc_nxdone",D); msg="✅ 이 강의 학습 완료 — 체크되었습니다"; }
     else msg="✅ 수업완료 — 다음 단계 「"+S[idx+1][1]+"」가 열렸습니다";
     if(!quiet){ try{ toast(msg); }catch(e){} nxRender(); }
@@ -9317,9 +9317,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       '<span'+((day>0&&!window.ccViewUid)?' class="rvh"':'')+'><b>'+(num?num+'. ':'')+E(o.name)+'</b>'+((day>0&&!window.ccViewUid)?'<button type="button" class="rvsk'+(RD("cc_nxrvskip")[k]?' on':'')+'" onclick="event.stopPropagation();nxRvSkip(\''+J(o.key)+'\','+day+')">'+((o.t==="2차"&&(o.stage==="문제풀이"||o.stage==="테마특강"))?'답안작성생략':'복습생략')+'</button>'+''/* (2026-11-25) 「※ 반드시 선택」은 복습불필요 옆으로 */:'')+(o.ttl?'<small>'+E(o.ttl)+'</small>':'')+'</span>'+'<span class="chev">'+(op?'▲':'▼')+'</span></div>';
     /* 다 들은 강의: [복습필요 | 수강완료] (2026-11-23) — 기본 복습필요 · 수강완료를 누르면 이 강의는 복습에 올라오지 않음 */
     let wkRv='', rvRow='', rvLtn='';   /* (2026-11-24) 복습 강의도 [복습필요 | 복습불필요]를 펼친 칸의 마지막 줄로 */   /* (2026-11-24) 이번 주 강의: [복습필요 | 복습불필요]는 펼친 학습 단계의 「완료」 아래로 */
-    if(day===0&&(done||s>=S.length)&&!window.ccViewUid){ let rvn=0; try{ rvn=ccRvNFor(o.t,o.si); }catch(e){}
-      if(rvn>0){ const nr=!!RD("cc_nxnorv")[o.key];   /* (2026-11-24) 둘 중 하나를 누르면 체크 */
-        wkRv='<div class="rvsel wkin"><button type="button" class="'+(done&&!nr?'on':'')+'" onclick="nxNoRv(\''+J(o.key)+'\',false)">복습필요</button><button type="button" class="'+(done&&nr?'on':'')+'" onclick="nxNoRv(\''+J(o.key)+'\',true)">복습불필요</button></div>'+(done?'':'<span class="rvmust">※ 둘 중 반드시 선택</span>'); } }
+    if(day===0&&!window.ccViewUid){ let rvn=0; try{ rvn=ccRvNFor(o.t,o.si); }catch(e){}   /* (2026-12-08) 강의마다 맨 마지막 줄에 늘 — 미리 골라 두면 마지막 단계를 마칠 때 바로 체크 */
+      { const NM=RD("cc_nxnorv"), has=Object.prototype.hasOwnProperty.call(NM,o.key), nr=has?!!NM[o.key]:rvn<=0, ready=done||s>=S.length, sel=done||has;
+        wkRv='<div class="rvsel wkin"><button type="button" class="'+(sel&&!nr?'on':'')+'" onclick="event.stopPropagation();nxNoRv(\''+J(o.key)+'\',false,'+(ready?1:0)+')">복습필요</button><button type="button" class="'+(sel&&nr?'on':'')+'" onclick="event.stopPropagation();nxNoRv(\''+J(o.key)+'\',true,'+(ready?1:0)+')">복습불필요</button></div>'+((ready&&!done&&!has&&rvn>0)?'<span class="rvmust">※ 둘 중 반드시 선택</span>':''); } }
     /* 복습 강의: [복습생략 | 다음복습필요 | 다음복습불필요] (2026-11-23) — 복습생략: 오늘 이 복습은 건너뜀(시간이 없어 이번 주 강의가 더 급할 때) · 그다음 다음복습필요/불필요 중 하나 · 14일째(마지막)는 [복습생략]만 */
     if(day>0&&!window.ccViewUid){ const E2=RD("cc_nxrvend"), en=E2[o.key]!=null&&+E2[o.key]===day, last=day>=8, sk=!!RD("cc_nxrvskip")[k];
       /* (2026-11-24) 복습생략은 강의명 옆으로 · 아래 줄은 [복습필요 | 복습불필요] 두 개 */
@@ -9331,7 +9331,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(op){
       h+='<div class="flow">'+(window.ccMyNoteRow?ccMyNoteRow(o):'')+S.map(function(x,i){ if(i>s) return ''; const ok=i<s;
         return '<div class="st'+(ok?' ok':'')+'"><span class="nn">'+(ok?'✓':(i+1))+'</span><b>'+x[0]+' '+E(x[1])+'</b>'+((day===0&&!ok&&x[2]==="sum"&&S.length>1)?'<span class="sumtip">※ 뇌각인시작으로 들어가서 하단의 뇌각인 완료버튼을 누르면 학습을 생략할 수 있습니다.단, ox풀이'+(S.some(function(z){ return z[2]==="memo"; })?'·필수암기문장암기':'')+(S.some(function(z){ return z[2]==="lec"; })?'와 5지택일풀이는':'는')+' 필수입니다.</span>':'')+(ok?'<span class="dn">완료</span><button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">재학습</button>':(STARTED[k]===i?'<button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">다시 열기</button><button class="okb" onclick="event.stopPropagation();nxStepDone(\''+J(k)+'\','+i+')">✅ 완료</button>':'<button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">시작 →</button>'))+'</div>'; }).join("")+
-        (rvRow?('<div class="st fin fwk">'+rvRow+'</div>'+rvLtn):(s<S.length?(s<S.length-1?'':'<div class="st lock">마지막 단계입니다 — 마치고 「✅ 완료」를 누르면 이 강의가 체크됩니다</div>'):(wkRv?'<div class="st fin fwk">'+wkRv+'</div>':'<div class="st fin">✅ 이 강의 학습 완료 — 체크되었습니다</div>')))+
+        (rvRow?('<div class="st fin fwk rvst"><span class="nn">'+(Math.min(s+1,S.length)+1)+'</span><b>🔁 복습</b>'+rvRow+'</div>'+rvLtn):((s<S.length?(s<S.length-1?'':'<div class="st lock">마지막 단계입니다 — 마치고 「✅ 완료」를 누르면 이 강의가 체크됩니다</div>'):(wkRv?'':'<div class="st fin">✅ 이 강의 학습 완료 — 체크되었습니다</div>'))+(wkRv?'<div class="st fin fwk rvst"><span class="nn">'+(Math.min(s+1,S.length)+1)+'</span><b>🔁 복습</b>'+wkRv+'</div>':'')))+
         ((o.t==="1차"&&o.stage==="문제풀이"&&day===0)?'<div class="st ex"><button onclick="event.stopPropagation();nxWrong(\''+J(k)+'\')">📒 오답노트 '+(noteHas("오답|"+o.key)?'보기 ✓':'올리기')+'</button></div>':'')+
         '</div>';
     }
@@ -9409,7 +9409,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     RVC.forEach(function(c,ci){ if(ci+1>rn) return;
       const lag=(window.CC_RV_LAG||{})[c[0]]!=null?CC_RV_LAG[c[0]]:c[0], dIso=ccAddDays(ccToday(),-lag);
       const arr=((MS&&MS[c[0]])||[]).filter(function(x){ return !x.rv; });
-      const its=[], fac=[]; arr.forEach(function(x){ const t=x.track, p=PJ[t]; if(!p) return; const ok=x.key.slice(t.length+1), o=p.f.filter(function(z){ return z.key===ok; })[0]; if(o&&ccRvNFor(t,o.si)>=ci+1&&!NRV[x.key]&&!(RVE[x.key]&&+RVE[x.key]<c[0])){ its.push(itemOf(t,o)); fac.push(ccRvF(t,o.si)); } });
+      const its=[], fac=[]; arr.forEach(function(x){ const t=x.track, p=PJ[t]; if(!p) return; const ok=x.key.slice(t.length+1), o=p.f.filter(function(z){ return z.key===ok; })[0]; if(o&&ccRvNK(t,o.si,x.key,NRV)>=ci+1&&!NRV[x.key]&&!(RVE[x.key]&&+RVE[x.key]<c[0])){ its.push(itemOf(t,o)); fac.push(ccRvF(t,o.si)); } });
       const SKP=RD("cc_nxrvskip"), dn=its.filter(function(o){ return D[dk(c[0],o.key)]; }).length, nsk=its.filter(function(o){ return SKP[dk(c[0],o.key)]; }).length, rvm=its.reduce(function(a,o,i){ return a+(SKP[dk(c[0],o.key)]?0:c[5]*fac[i]); },0); RVSUM+=rvm;
       const c5=c[5]*(fac[0]||1);
       const rvOpen=!!(window.__nxRvInfo||{})[c[0]];   /* [복습정보] 버튼 안에 (2026-11-23) */
@@ -9427,7 +9427,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         if(di===T){ wkR+=RVSUM; continue; }
         [[2,40,0,2],[6,20,1,4],[14,10,2,8]].forEach(function(z){ const src=ccISO(ccAddDays(d,-z[0]));
           tracks.forEach(function(t){ const p=PJ[t]; if(!p) return; p.f.forEach(function(o){ if(p.A[o.key]!==src) return; const K=t+"|"+o.key;
-            if(ccRvNFor(t,o.si)>=z[2]+1&&!NR2[K]&&!(RE2[K]&&+RE2[K]<z[3])) wkR+=z[1]*ccRvF(t,o.si); }); }); }); }
+            if(ccRvNK(t,o.si,K,NR2)>=z[2]+1&&!NR2[K]&&!(RE2[K]&&+RE2[K]<z[3])) wkR+=z[1]*ccRvF(t,o.si); }); }); }); }
       /* 체크한 강의만큼 줄어듦: 남은 시간 = (한 주 시간 − 복습) × 아직 안 들은 강의 ÷ 이번 주 강의 */
       /* 남은 시간 = (한 주 시간 − 복습) − 들은 강의의 수업시간 · 여유 = 남은 시간 − 남은 강의의 수업시간 (2026-11-23) */
       const wkL=Math.max(0,wkH-wkR), lm=function(x){ return ccLecHour(x.t,x.o.si)*60; }, isD=function(x){ return !!D[dk(0,x.t+"|"+x.o.key)]; };
@@ -10110,12 +10110,12 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const pdCtx=function(t,v){ const pl=ccPlanOf(t), T=ccISO(ccToday()); let M=PDM[t+"|"+DEP];
     const key=JSON.stringify(v)+"|"+(pl.start||"")+"|"+T+"|"+Object.keys(pl.asg||{}).length+"|"+(localStorage.getItem("cc_nxrvend")||"")+"|"+(localStorage.getItem("cc_nxnorv")||"")+"|"+(ccIsDual()?1:0);
     if(!M||M.key!==key){ const by={}, A=pl.asg||{}, NR=JSON.parse(localStorage.getItem("cc_nxnorv")||"{}")||{}, RE=JSON.parse(localStorage.getItem("cc_nxrvend")||"{}")||{};
-      try{ ccFlat(t,pl).forEach(function(o){ const a=A[o.key]; if(!a||a>T) return; const K=t+"|"+o.key; (by[a]=by[a]||[]).push({si:o.si,no:!!NR[K],end:RE[K]!=null?+RE[K]:null}); }); }catch(e){}
+      try{ ccFlat(t,pl).forEach(function(o){ const a=A[o.key]; if(!a||a>T) return; const K=t+"|"+o.key; (by[a]=by[a]||[]).push({si:o.si,no:!!NR[K],opt:Object.prototype.hasOwnProperty.call(NR,K)&&+NR[K]===0,end:RE[K]!=null?+RE[K]:null}); }); }catch(e){}
       M=PDM[t+"|"+DEP]={key:key,by:by,n:{},T:T,st:pl.start||T}; }
     return M; };
   const rvOn=function(t,iso,si,v,M){ let m=0;
     RVD.forEach(function(z){ const d=ccISO(ccAddDays(ccParse(iso),-z[0])); if(d<M.st) return;
-      if(d<M.T||(d===M.T&&M.by[d])){ (M.by[d]||[]).forEach(function(x){ if(!x.no&&rvnOf(t,x.si,v)>=z[2]&&!(x.end!=null&&x.end<z[3])) m+=z[1]*ccRvF(t,x.si); }); }
+      if(d<M.T||(d===M.T&&M.by[d])){ (M.by[d]||[]).forEach(function(x){ if(!x.no&&(rvnOf(t,x.si,v)||(x.opt?3:0))>=z[2]&&!(x.end!=null&&x.end<z[3])) m+=z[1]*ccRvF(t,x.si); }); }
       else if(rvnOf(t,si,v)>=z[2]) m+=z[1]*ccRvF(t,si)*ccPerDayS(t,d,si,v); });
     return m; };
   window.ccRvMinOn=function(t,iso,si,v){ v=v||window.__ccSimV||ccProfGet(); if(!v) return 0; return rvOn(t,iso,si,v,pdCtx(t,v)); };
@@ -10751,6 +10751,8 @@ window.ccRvOver=function(){ return 0; };
 window.ccRvNFor=function(t,si){ try{ if(t==="1차"&&typeof ccDW==="function"&&ccDW()==="2") return 0; const v=ccProfGet(); if(!v) return 3;
     const r=ccStyleR(t,si,v); return CC_RS_RVN[r]!=null?CC_RS_RVN[r]:2; }catch(e){ return 2; } };
 window.ccLecShare=function(t,si,v,s){ return s; };
+/* (2026-12-08) 강의만(복습 없음) 단계라도 그 강의에서 「복습필요」를 고르면 2 · 6 · 14일째 복습 (복습마다 복습불필요로 끝낼 수 있음) */
+window.ccRvNK=function(t,si,K,NR){ const n=ccRvNFor(t,si); if(n>0) return n; try{ NR=NR||JSON.parse(localStorage.getItem("cc_nxnorv")||"{}")||{}; return (Object.prototype.hasOwnProperty.call(NR,K)&&+NR[K]===0)?3:0; }catch(e){ return 0; } };
 </script>
 <script>
 (function(){ try{ const c=new CSSStyleSheet(); c.replaceSync(
@@ -10792,7 +10794,8 @@ window.nxRedesign=function(){
    · 수강강의 추가: 학습순서상 다음 강의 1개를 오늘 들을 강의로 붙임 (pl.xtra[오늘] +1) · 체크하기 전에는 빼기 가능 */
 (function(){ try{ if(CC.syncExact.indexOf("cc_nxnorv")<0) CC.syncExact.push("cc_nxnorv"); }catch(e){} })();
 window.nxNoRv=function(k,on){ if(window.ccPreview){ try{ toast("관리자 미리보기 — 저장하지 않습니다"); }catch(e){} return; }
-  try{ const M=JSON.parse(localStorage.getItem("cc_nxnorv")||"{}")||{}; if(on) M[k]=1; else delete M[k]; localStorage.setItem("cc_nxnorv",JSON.stringify(M)); }catch(e){}
+  try{ const M=JSON.parse(localStorage.getItem("cc_nxnorv")||"{}")||{}; M[k]=on?1:0; localStorage.setItem("cc_nxnorv",JSON.stringify(M)); }catch(e){}   /* 1 = 복습불필요 · 0 = 복습필요(골라 둠) */
+  if(arguments.length>2&&!arguments[2]){ try{ toast(on?"복습불필요로 골라 두었습니다 — 이 강의는 복습에 올라오지 않습니다":"복습필요로 골라 두었습니다"); }catch(e){} try{ nxRender(); }catch(e){} return; }   /* 아직 단계를 다 마치지 않음: 고르기만 */
   try{ const D=JSON.parse(localStorage.getItem("cc_nxdone")||"{}")||{}; if(!D["0|"+k]){ nxChk("0|"+k,true); return; } }catch(e){}   /* (2026-11-24) 고르면 체크 */
   try{ nxRender(); }catch(e){} };
 window.nxAddLec=function(d,key){
@@ -10896,7 +10899,7 @@ window.nxRvChk=function(k,on){
   if(on){ try{ toast(parseInt(k,10)>=8?"수강완료 · 차후 재복습 중 하나를 선택하세요":"복습필요 · 복습불필요 중 하나를 선택하세요"); }catch(e){} try{ nxRender(); }catch(e){} return; }
   try{ const day=parseInt(k,10), key=k.slice(String(day).length+1), M=JSON.parse(localStorage.getItem("cc_nxrvend")||"{}")||{}; if(+M[key]===day){ delete M[key]; localStorage.setItem("cc_nxrvend",JSON.stringify(M)); } }catch(e){}
   nxChk(k,false); };
-(function(){ try{ const c=new CSSStyleSheet(); c.replaceSync('html body #nxMine#nxMine .rvrw{display:flex;align-items:center}html body #nxMine#nxMine .flow .st.fwk{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding-left:46px}html body #nxMine#nxMine .flow .rvsel.wkin{margin:0;width:220px;flex:0 0 220px}html body #nxMine#nxMine .rvrw>.rvsel{flex:0 0 240px;width:240px}html body #nxMine#nxMine .flow .st .sumtip{margin-left:10px;font-size:11px;color:#6b7280;font-weight:700;flex:1 1 auto;text-align:left}html body #nxMine#nxMine .flow .st:has(.sumtip)>b{flex:0 0 auto!important}html body #nxMine#nxMine .it .rvmust.t{margin-left:10px;font-size:11px;font-weight:700;color:#c62828;white-space:nowrap}html body #nxMine#nxMine .rvltn{margin:0 0 6px 34px!important}html body #nxMine#nxMine .st.fwk .rvmust,html body #nxMine#nxMine .rvrw .rvmust{flex:0 0 auto;margin-left:10px;font-size:11px;font-weight:700;color:#c62828;white-space:nowrap;background:none;border:0}');
+(function(){ try{ const c=new CSSStyleSheet(); c.replaceSync('html body #nxMine#nxMine .rvrw{display:flex;align-items:center}html body #nxMine#nxMine .flow .st.fwk{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding-left:46px}html body #nxMine#nxMine .flow .st.fwk.rvst{padding-left:4px;gap:8px;font-size:13px}html body #nxMine#nxMine .flow .st.fwk.rvst>b{color:rgb(0,70,210);margin-right:auto}html body #nxMine#nxMine .flow .rvsel.wkin{margin:0;width:220px;flex:0 0 220px}html body #nxMine#nxMine .rvrw>.rvsel{flex:0 0 240px;width:240px}html body #nxMine#nxMine .flow .st .sumtip{margin-left:10px;font-size:11px;color:#6b7280;font-weight:700;flex:1 1 auto;text-align:left}html body #nxMine#nxMine .flow .st:has(.sumtip)>b{flex:0 0 auto!important}html body #nxMine#nxMine .it .rvmust.t{margin-left:10px;font-size:11px;font-weight:700;color:#c62828;white-space:nowrap}html body #nxMine#nxMine .rvltn{margin:0 0 6px 34px!important}html body #nxMine#nxMine .st.fwk .rvmust,html body #nxMine#nxMine .rvrw .rvmust{flex:0 0 auto;margin-left:10px;font-size:11px;font-weight:700;color:#c62828;white-space:nowrap;background:none;border:0}');
   document.adoptedStyleSheets=document.adoptedStyleSheets.concat([c]); }catch(e){} })();
 </script>
 <script>
