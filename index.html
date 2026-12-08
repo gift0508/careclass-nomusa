@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-08 09:10 FAQ·이용권사용처">
+<meta name="cc-build" content="2026-12-08 09:15 질문함 FAQ">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9563,8 +9563,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     (tr!=="2차"?'<button class="mini nxtab" data-nx="qb1" onclick="nxQB(this,1)">📝 1차 문제풀이 ▾</button>':'')+
     (tr!=="1차"?'<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 2차 문제풀이(간편 실력점검) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="nxQB(this,3)">📝 2차 문제풀이(정밀 실력진단) ▾</button>':'')+
     '<button class="mini nxtab" data-nx="rec" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button>'+
-    '<button class="mini nxtab" data-nx="faq" onclick="ccFaqOpen()">❓ FAQ</button>'+
-    '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
+        '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
   const setNav=function(){ const em=document.getElementById("engmenu"); if(!em) return; if(em.getAttribute("data-nxnav")==="1"&&em.querySelector(".nxtab")) return;
     em.setAttribute("data-nxnav","1"); em.innerHTML=NAVF(); const m=document.getElementById("nxMine"); navOn(m&&m.style.display!=="none"?"mine":"home"); };
@@ -11878,12 +11877,20 @@ window.CC_SUC="data:image/webp;base64,UklGRsadAQBXRUJQVlA4WAoAAAASAAAA2wAA1wAAQU
 #ccFaq details[open] summary{border-bottom:1px solid #eee}
 #ccFaq ol{margin:10px 0 12px;padding-left:4px;list-style:none;font-size:15px;line-height:1.75}
 #ccFaq li{margin:0 0 6px}
+#chFaqBtn{margin-left:auto;margin-right:8px;white-space:nowrap}
+#chFaqBtn.on{background:rgb(0,70,210);color:#fff;border-color:rgb(0,70,210)}
+#chFaq{flex:0 0 auto;max-height:55%;overflow:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff;color:#000;font-weight:700}
+#chFaq details{border:1px solid #e3ddcc;border-radius:10px;margin:0 0 8px;padding:0 12px}
+#chFaq summary{cursor:pointer;padding:10px 0;font-size:15px;list-style:none}
+#chFaq summary::-webkit-details-marker{display:none}
+#chFaq summary::before{content:"Q. ";color:rgb(0,70,210)}
+#chFaq details[open] summary{border-bottom:1px solid #eee}
+#chFaq ol{margin:8px 0 10px;padding:0;list-style:none;font-size:14px;line-height:1.7}
+#chFaq li{margin:0 0 6px}
 </style>
 <script>
 /* ═══ ❓ FAQ (2026-12-08) — 상단 메뉴 ═══ */
-window.ccFaqOpen=function(){
-  var old=document.getElementById("ccFaq"); if(old){ old.remove(); return; }
-  var Q=[
+window.CC_FAQ=[
    ["강의수강시간은 공부시간에 어떻게 반영되나요?",[
     "①「▶ 강의 보러 가기」를 누르고 24시간 안에 체크할 때: 누른 때부터 체크할 때까지 걸린 시간에서, 그사이 사이트에 머문 시간을 뺀 만큼 인정합니다.",
     "②강의 길이의 1.5배까지만 인정합니다.",
@@ -11904,6 +11911,8 @@ window.ccFaqOpen=function(){
     "②선생님이 연락처를 확인한 뒤 임시 비밀번호를 회원가입시 연락처로 보내 드립니다.",
     "③임시 비밀번호로 로그인한 뒤 자신만의 비밀번호로 바꿔 쓰세요."]]
   ];
+window.ccFaqOpen=function(){
+  var old=document.getElementById("ccFaq"); if(old){ old.remove(); return; } var Q=window.CC_FAQ;
   var E=function(t){ return String(t).replace(/[&<>]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }); };
   var m=document.createElement("div"); m.id="ccFaq";
   m.innerHTML='<div class="fq" role="dialog" aria-label="FAQ"><button class="fx" aria-label="닫기">✕</button><h3>❓ FAQ</h3>'+
@@ -11912,6 +11921,20 @@ window.ccFaqOpen=function(){
   document.body.appendChild(m);
 };
 document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var f=document.getElementById("ccFaq"); if(f) f.remove(); } });
+/* 질문함 머리줄 오른쪽 여백의 ❓ FAQ 단추 → 질문함 안에서 아래로 펼침 */
+(function(){
+  var E=function(t){ return String(t).replace(/[&<>]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }); };
+  function setup(){ var c=document.getElementById("chat"), h=c&&c.querySelector(".chead"); if(!h||document.getElementById("chFaqBtn")) return;
+    var b=document.createElement("button"); b.type="button"; b.id="chFaqBtn"; b.className="mini"; b.textContent="❓ FAQ ▾";
+    b.setAttribute("aria-expanded","false");
+    h.insertBefore(b,h.firstElementChild.nextSibling);
+    var pn=document.createElement("div"); pn.id="chFaq"; pn.hidden=true;
+    pn.innerHTML=window.CC_FAQ.map(function(q){ return '<details><summary>'+E(q[0])+'</summary><ol>'+q[1].map(function(a){ return '<li>'+E(a)+'</li>'; }).join("")+'</ol></details>'; }).join("");
+    h.parentNode.insertBefore(pn,h.nextSibling);
+    b.addEventListener("click",function(e){ e.stopPropagation(); var open=pn.hidden; pn.hidden=!open; b.textContent=open?"❓ FAQ ▴":"❓ FAQ ▾"; b.setAttribute("aria-expanded",String(open)); b.classList.toggle("on",open); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(setup,50); }); else setTimeout(setup,50);
+})();
 </script>
 </body>
 </html>
