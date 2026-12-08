@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-08 09:50 내가정하기 단계빼기">
+<meta name="cc-build" content="2026-12-08 10:10 페이스점검 날짜">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -5955,8 +5955,8 @@ window.qupFillSel=qupFillSel; window.qupSave=qupSave; window.qupUndo=qupUndo; wi
     out.push(PFX+"{color-scheme:light}");
     var st=this.doc.getElementById("nmLightCss");
     if(!st){ st=this.doc.createElement("style"); st.id="nmLightCss"; }
-    (this.doc.head||this.doc.documentElement).appendChild(st);
-    st.textContent=out.join("\n");
+    var hd=(this.doc.head||this.doc.documentElement); if(st.parentNode!==hd||hd.lastElementChild!==st) hd.appendChild(st);
+    var css=out.join("\n"); if(st.textContent!==css) st.textContent=css;
     void self;
   };
   /* style 속성 */
@@ -5994,7 +5994,7 @@ window.qupFillSel=qupFillSel; window.qupSave=qupSave; window.qupUndo=qupUndo; wi
           list.forEach(function(m){
             if(m.type==="attributes"){ var el=m.target; if(el.getAttribute("style")!==el.__nmSet) self.inline(el); return; }
             m.addedNodes.forEach(function(n){
-              if(n.nodeType!==1){ if(n.parentNode&&n.parentNode.nodeName==="STYLE") rebuild=true; return; }
+              if(n.nodeType!==1){ if(n.parentNode&&n.parentNode.nodeName==="STYLE"&&n.parentNode.id!=="nmLightCss") rebuild=true; return; }   /* 자기 자신(nmLightCss)이 바뀐 것은 무시 — 끝없이 다시 만들어 화면이 흔들리던 것 (2026-12-08) */
               if((n.nodeName==="STYLE"&&n.id!=="nmLightCss")||(n.nodeName==="LINK"&&/stylesheet/i.test(n.rel))||(n.querySelector&&n.querySelector("style"))) rebuild=true;
               self.allInline(n,self.inline); });
           });
@@ -8953,6 +8953,7 @@ html #nxMine .pt,html #nxMine .pd{position:absolute;top:0;bottom:0;border-left:2
 html #nxMine .pd{border-left:2px dashed #8a8f9a}
 html #nxMine .pt em,html #nxMine .pd em{position:absolute;top:-1px;left:4px;font-style:normal;font-size:10.5px;font-weight:800;color:#b0391f;white-space:nowrap}
 html #nxMine .pd em{color:#6b7488;left:auto;right:4px}
+html #nxMine .pd.pex{border-left:2px solid rgb(210,0,0)}html #nxMine .pd.pex em{color:rgb(210,0,0);left:4px;right:auto}
 html #nxMine .pchg{border:1px dashed #e3dccb;border-radius:10px;padding:8px 12px;font-size:13px}
 html #nxMine .pchg summary{cursor:pointer;font-weight:800}
 html #nxMine .rsw{margin-top:8px}html #nxMine .rsx{margin-top:8px;border:1px solid #e3dccb;border-radius:10px;padding:6px 10px}html #nxMine .rsxt{font-weight:800;color:#8a6a12;margin:6px 0 2px}html #nxMine .rsxr{display:grid;grid-template-columns:96px 1fr;gap:4px 8px;align-items:center;margin:6px 0}html #nxMine .rsxr b{grid-row:span 2}
@@ -9513,7 +9514,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     let acc=0; const rows=L.map(function(x,k){ const a=ccAddDays(st,Math.floor(acc/perDay)); acc+=x.n; const b=ccAddDays(st,Math.ceil(acc/perDay)-1); const l=pos(a), w=Math.max(1.2,pos(ccAddDays(b,1))-l);
       const lab=x.done?('<b>'+x.done+'</b> / '+x.n+'강'):(x.first&&x.first>ccISO(ccToday())?ccMD(ccParse(x.first))+' 시작':'0 / '+x.n+'강');
       return '<div class="pg"><span>'+E(x.lab||CC_STAGES[t][x.si])+'</span><div class="pk"><div class="pb c'+(k%4)+'" style="left:'+l+'%;width:'+w+'%"><i style="width:'+Math.min(100,x.done/x.n*100)+'%"></i></div></div><small>'+lab+'</small></div>'; }).join("");
-    return '<div class="pgw"><div class="pt" style="left:calc(96px + (100% - 194px) * '+(pos(ccToday())/100)+')"><em>오늘</em></div><div class="pd" style="left:calc(96px + (100% - 194px) * '+(pos(dl)/100)+')"><em>'+ccBufLbl(ccBufDays(t))+' ('+ccMDd(dl)+')</em></div>'+rows+'</div>';
+    return '<div class="pgw"><div class="pt" style="left:calc(96px + (100% - 194px) * '+(pos(ccToday())/100)+')"><em>오늘</em></div><div class="pd" style="left:calc(96px + (100% - 194px) * '+(pos(dl)/100)+')"><em>'+ccBufLbl(ccBufDays(t))+' ('+ccMDd(dl)+')</em></div><div class="pd pex" style="left:calc(96px + (100% - 194px))"><em>시험일 ('+ccMDd(ex)+')</em></div>'+rows+'</div>';
   };
   const paceAll=function(tracks,PJ){
     const T=tracks.filter(function(t){ return PJ[t]; }); if(!T.length) return '';
