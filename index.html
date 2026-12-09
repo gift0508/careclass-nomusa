@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-09 10:50 어두운화면 대비">
+<meta name="cc-build" content="2026-12-09 11:50 질문함 목록에서 삭제">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10298,7 +10298,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
         const q1=String(x.q||"").replace(/\s+/g," "), nf=(x.files||[]).length;   /* 질문마다 접기 · 펴기 (2026-12-07) — 처음엔 접힌 채 한 줄 */
         return '<details class="qnaa qfold"'+(A.open[x.id]?' open':'')+' ontoggle="ccQnaFold('+x.id+',this.open)"><summary><div class="qm"><b>'+E(n.name||"수강생")+'</b> · '+E(n.login_id||"")+(tr?' · '+E(tr):'')+' · '+T(x.created_at)+(x.lec?' · '+E(x.lec):'')+(nf?' · 📷 '+nf:'')+'</div><div class="qsum">'+E(q1.length>60?q1.slice(0,60)+'…':q1)+'</div></summary><div class="qt">'+E(x.q).replace(/\n/g,'<br>')+'</div>'+filesHTML(x)+
           '<textarea id="qnaA'+x.id+'" placeholder="답변을 적어 주세요">'+E(x.a||"")+'</textarea>'+(x.a?'<div class="sub" style="margin:4px 0 0">'+T(x.a_at)+' 답변 · '+(x.seen?'수강생 읽음':'아직 안 읽음')+'</div>':'')+
-          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+(x.a?'':'<button class="mini" onclick="ccQnaCS('+x.id+')">📞 고객센터 안내 보내기</button>')+(x.a&&window.ccAdmHid?'<button class="mini" onclick="ccAdmHide(\'qna\','+x.id+')">'+(ccAdmHid("qna",x.id)?'↩ 목록에 다시 보이기':'🙈 목록에서 숨기기')+'</button>':'')+'</div></details>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
+          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+(x.a?'':'<button class="mini" onclick="ccQnaDel('+x.id+')">🗑 목록에서 삭제</button>')+(x.a&&window.ccAdmHid?'<button class="mini" onclick="ccAdmHide(\'qna\','+x.id+')">'+(ccAdmHid("qna",x.id)?'↩ 목록에 다시 보이기':'🙈 목록에서 숨기기')+'</button>':'')+'</div></details>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
   window.ccQnaTab=function(t){ A.tab=t; admDraw(); };
   window.ccQnaRedraw=function(){ try{ admDraw(); }catch(e){} };
   /* 답변을 마친 지 2주가 지난 질문은 사진과 함께 지움 (2026-11-21) — 관리자 대시보드를 열 때 */
@@ -10317,6 +10317,11 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   /* 강의관련 · 강사관련 질문은 한 번에 고객센터 안내로 답변 (2026-11-21) */
   window.CC_QNA_CS="강의관련질문이나 강사관련질문에 해당하므로 고객센터로 질문하시기 바랍니다.";
   window.ccQnaCS=function(id){ const ta=document.getElementById("qnaA"+id); if(!ta) return; if(!confirm("이 질문에 고객센터 안내를 답변으로 보낼까요?\n\n「"+CC_QNA_CS+"」")) return; ta.value=CC_QNA_CS; ccQnaSend(id); };
+  /* (2026-12-09) 고객센터 안내 보내기 → 목록에서 삭제 (질문 · 사진 함께 지움) */
+  window.ccQnaDel=async function(id){ const x=(A.rows||[]).find(function(r){ return r.id===id; }); if(!confirm("이 질문을 목록에서 삭제할까요?\n학생 화면에서도 지워지고 되돌릴 수 없습니다.")) return;
+    try{ const paths=((x&&x.files)||[]).map(function(f){ return f.path; }).filter(Boolean); if(paths.length){ const d=await sb.storage.from("qna").remove(paths); if(d.error) console.warn("[질문 사진 지우기]",d.error); }
+      const r=await sb.from("cc_qna").delete().eq("id",id); if(r.error) throw r.error; try{ toast("질문을 삭제했습니다"); }catch(e){} ccQnaAdmLoad(); }
+    catch(e){ alert("삭제하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); } };
   window.ccQnaSend=async function(id){ const ta=document.getElementById("qnaA"+id); const v=ta?ta.value.trim():""; if(!v){ alert("답변을 적어 주세요"); return; }
     try{ const r=await sb.rpc("cc_qna_answer",{p_id:id,p_a:v}); if(r.error) throw r.error; try{ toast("답변을 보냈습니다"); }catch(e){} ccQnaAdmLoad(); }
     catch(e){ alert("보내지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); } };
