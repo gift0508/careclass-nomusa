@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-08 11:00 강의만 단계도 복습선택">
+<meta name="cc-build" content="2026-12-09 10:50 어두운화면 대비">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9618,7 +9618,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       const tr=user.track||"1차", two=tr==="2차", dual=tr==="1+2차";
       const l1=two?"🎯 2차 합격 진단":"🎯 1차 합격 진단"; if(b.textContent!==l1) b.textContent=l1; b.onclick=two?nmDiag2Open:nmDiagOpen;
       let x=document.getElementById("nxD2");
-      if(dual){ if(!x){ x=document.createElement("button"); x.id="nxD2"; x.type="button"; x.className=b.className; x.style.cssText=b.style.cssText; x.textContent="🎯 2차 합격 진단"; x.onclick=function(){ nmDiag2Open(); }; }
+      if(dual){ if(!x){ x=document.createElement("button"); x.id="nxD2"; x.type="button"; x.className=b.className; x.style.cssText=b.style.cssText; if(b.hasAttribute("data-ccrd")) x.style.removeProperty("color"); x.textContent="🎯 2차 합격 진단"; x.onclick=function(){ nmDiag2Open(); }; }
         if(x.previousSibling!==b) b.parentNode.insertBefore(x,b.nextSibling); }
       else if(x) x.remove(); };
     window.nmDiagBtnSync=sync; setInterval(sync,700);
@@ -11733,7 +11733,8 @@ function prim(c,dark){ var x=hsl(c); var P=dark?RGBD:RGBL;
   if(!dark){ if(x.s<0.3||x.l<0.25||(x.l<0.45&&x.h>=190&&x.h<=270)) return {r:0,g:0,b:0}; }
   else { if(x.s<0.3||x.l>0.85) return null; }
   if(x.h<25||x.h>330) return P.r; if(x.h>=70&&x.h<=170) return P.g; return P.b; }
-function fixColor(e){ var cs=W.getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden') return; var fz=parseFloat(cs.fontSize); if(fz&&fz<13.9) e.style.setProperty('font-size',sz(fz)+'px','important'); var c=rgb(cs.color); if(!c) return; var bg=bgOf(e); if(!bg) return; if(L(c)>0.6&&L(bg)<0.35) return;
+function fixColor(e){ if(W===W.top&&D.documentElement.getAttribute('data-theme')==='dark'&&e.closest&&e.closest('.brand,.gbrand,.gsub')) return;   /* 어두운 화면: 사이트 이름 흰색 · 바른관리|단기합격 금색 (2026-12-09) */
+  var cs=W.getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden') return; var fz=parseFloat(cs.fontSize); if(fz&&fz<13.9) e.style.setProperty('font-size',sz(fz)+'px','important'); var c=rgb(cs.color); if(!c) return; var bg=bgOf(e); if(!bg) return; if(L(c)>0.6&&L(bg)<0.35) return;
   if(!e.hasAttribute('data-ccem')||e.getAttribute('data-ccem')==='0'){ var lb=L(bg); if(lb<0.35&&lb>0.08) { p=null; } else { var p=(lb>=0.55||lb<=0.08)?prim(c,lb<0.35):null; } if(e.disabled||(e.closest&&e.closest('[disabled]'))) p=null; if(p&&cr(p,bg)>=3.5){ if(!orig.has(e)) orig.set(e,e.style.getPropertyValue('color')+'|'+e.style.getPropertyPriority('color')); e.style.setProperty('color','rgb('+p.r+','+p.g+','+p.b+')','important'); e.setAttribute('data-ccrd','1'); return; } }
   var target=(e.disabled||e.closest&&e.closest('[disabled]'))?3:7; if(cr(c,bg)>=target) return;
   var dark=L(bg)<0.35, k=0, n=c;
@@ -11751,9 +11752,17 @@ function emph(){ var th=D.documentElement.getAttribute('data-theme'); if(th!==EM
     if(l>0.55){ e.style.setProperty('color','rgb(0,70,210)','important'); e.setAttribute('data-ccem','1'); }
     else if(l<0.12){ e.style.setProperty('color','rgb(120,175,255)','important'); e.setAttribute('data-ccem','1'); } } }
 var tm=null, pend=false;
-function run(){ tm=null; base(); sheets(); inl(D); inlW(D); if(D.body) emph(); if(D.body) colors(D.body); }
+/* (2026-12-09) 단추가 켜졌다 꺼지거나 바탕이 바뀐(클래스 · 전환효과 끝) 곳은 색을 다시 잡음 — 흰 칸에 흰 글씨 등 */
+var DIRTY=[];
+function redo(){ if(!DIRTY.length) return; var L0=DIRTY; DIRTY=[]; var seen=new Set();
+  L0.forEach(function(r){ if(!r||r.nodeType!==1||!r.isConnected||r===D.documentElement||r===D.body||seen.has(r)) return; seen.add(r);
+    var els=[r]; try{ els=els.concat([].slice.call(r.querySelectorAll('*'))); }catch(x){} if(els.length>1500) els=els.slice(0,1500);
+    els.forEach(function(e){ okc.delete(e); if(e.hasAttribute('data-ccrd')){ var o=(orig.get(e)||'|').split('|'); e.style.removeProperty('color'); if(o[0]) e.style.setProperty('color',o[0],o[1]); e.removeAttribute('data-ccrd'); orig.delete(e); }
+      if(e.getAttribute('data-ccem')==='1'){ e.style.removeProperty('color'); e.removeAttribute('data-ccem'); } else if(e.hasAttribute('data-ccem')) e.removeAttribute('data-ccem'); }); }); }
+function run(){ tm=null; base(); sheets(); inl(D); inlW(D); redo(); if(D.body) emph(); if(D.body) colors(D.body); }
 function sched(){ if(tm) return; tm=(W.requestAnimationFrame?W.requestAnimationFrame(run):setTimeout(run,16)); }   /* (2026-12-08) 250ms 뒤 → 다음 화면 그리기 직전: 글자가 늦게 굵어지고 색이 바뀌며 흔들리던 것 */
-var mo=new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var m=ms[i]; if(m.type==='attributes'&&m.target&&m.target.hasAttribute&&m.target.hasAttribute('data-ccrd')&&m.attributeName==='style') continue; sched(); return; } });
+var mo=new MutationObserver(function(ms){ var any=false; for(var i=0;i<ms.length;i++){ var m=ms[i]; if(m.type==='attributes'&&m.target&&m.target.hasAttribute&&(m.target.hasAttribute('data-ccrd')||m.target.hasAttribute('data-ccem'))&&m.attributeName==='style') continue; any=true; if(m.type==='attributes'&&m.attributeName==='class') DIRTY.push(m.target); } if(any) sched(); });
+D.addEventListener('transitionend',function(e){ var t=e.target; if(!t||t.nodeType!==1) return; if(!/color|background|all/.test(e.propertyName||'all')) return; DIRTY.push(t); sched(); },true);
 function start(){ run(); mo.observe(D.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','data-theme']}); }
 if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',start); else start();
 // iframe engines
@@ -11762,6 +11771,8 @@ setInterval(hookFrames,1000); hookFrames();
 });window.__ccReadSrc=F.toString();F(window);})();
 </script>
 <style>
+html[data-theme="dark"] .brand,html[data-theme="dark"] .gbrand,html[data-theme="dark"] .brand .nmtitlewrap,html[data-theme="dark"] .gbrand .nmtitlewrap{color:#fff!important}
+html[data-theme="dark"] .brand small,html[data-theme="dark"] .gsub{color:#E8B93C!important}
 #nxExamBox{margin:0;text-align:left;padding:12px 16px;border:2px solid #C9A227;border-radius:12px;background:light-dark(#fffdf5,#13233f);line-height:1.8}
 #nxExamBox .eh{font-size:15px;margin-bottom:2px}
 #nxExamBox .er{display:flex;gap:12px;font-size:16px;justify-content:flex-start}
