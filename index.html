@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 22:25 직접 고른 것만 색 표시">
+<meta name="cc-build" content="2026-12-10 22:35 부족 시간 안내">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9635,8 +9635,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     return null; };
   window.ccGradeOf=function(t,base,start){ start=start||ccToday();
     const ex=ccExamDate(t,start), left=Math.round((ex-start)/864e5), buf=left<=92?3:14, dl=ccAddDays(ex,-buf), avail=Math.round((dl-start)/864e5)+1;
-    const mk=function(lv,wd){ const v=JSON.parse(JSON.stringify(base)); if(wd!=null) v.wd=wd; v.rm="own"; v.rs=v.rs||{}; v.rs[t]=Object.assign({},v.rs[t]||{},grLevel(t,lv)); if(lv>=GR_MAX){ v.x=v.x||{}; v.x[t]=[GR_SKIP[t==="2차"?"2차":"1차"]]; } return v; };
-    const NC={}, need=function(lv,wd){ const k=lv+"|"+(wd==null?"":wd); if(k in NC) return NC[k]; const f=grSim(t,mk(lv,wd),start); return (NC[k]=f?Math.round((f-start)/864e5)+1:Infinity); };   /* 같은 계산은 한 번만 (2026-12-10) */
+    const mk=function(lv,wd,we){ const v=JSON.parse(JSON.stringify(base)); if(wd!=null) v.wd=wd; if(we!=null) v.we=we; v.rm="own"; v.rs=v.rs||{}; v.rs[t]=Object.assign({},v.rs[t]||{},grLevel(t,lv)); if(lv>=GR_MAX){ v.x=v.x||{}; v.x[t]=[GR_SKIP[t==="2차"?"2차":"1차"]]; } return v; };
+    const NC={}, need=function(lv,wd,we){ const k=lv+"|"+(wd==null?"":wd)+"|"+(we==null?"":we); if(k in NC) return NC[k]; const f=grSim(t,mk(lv,wd,we),start); return (NC[k]=f?Math.round((f-start)/864e5)+1:Infinity); };   /* 같은 계산은 한 번만 (2026-12-10) */
     const n0=need(0); let g, lv=0;
     const availEx=Math.round((ex-start)/864e5);   /* 시험 전날까지 */
     if(n0*1.5<=avail) g="g"; else if(n0<=avail) g="y"; else { g="x"; lv=GR_MAX; for(let k=1;k<GR_MAX;k++){ if(need(k)<=avail){ g="o"; lv=k; break; } }
@@ -9644,8 +9644,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       if(g==="x"){ for(let k=0;k<=GR_MAX;k++){ if(need(k)<=availEx){ g="r"; lv=k; break; } } }
       if(g==="r"&&lv>=GR_MAX&&need(GR_MAX)<=avail) g="o"; }   /* 기출특강을 빼고 2주 전까지 끝나면 「넘어가는 일정」 안내 없음 */
     let plus=0;   /* (2026-12-10) 빠듯함 안내를 없애 그 계산도 뺌 — 공부시간 늘리기 안내는 시험일을 넘길 때만 */
-    if(g==="x"){ for(let h=1;(+base.wd)+h<=14;h++){ if(need(GR_MAX,(+base.wd)+h)<=availEx){ plus=h; break; } } }
-    return {t:t,g:g,lv:lv,rs:grLevel(t,lv),skip:lv>=GR_MAX?GR_SKIP[t==="2차"?"2차":"1차"]:null,buf:buf,dl:dl,ex:ex,avail:avail,need:n0,plus:plus,wd:+base.wd}; };
+    /* (2026-12-10) 시험일을 넘길 때: 주중 · 주말 공부시간을 같은 비율로 늘려 시험 전날까지 끝나는 최소 시간을 찾음 → 주간 부족시간 · 총 부족시간 */
+    let wkAdd=null, totShort=null; const W0=(+base.wd)*5+(+base.we)*2;
+    if(g==="x"&&W0>0){ const ok=function(f){ return need(GR_MAX,Math.round((+base.wd)*f*100)/100,Math.round((+base.we)*f*100)/100)<=availEx; };
+      let lo=1, hi=4; if(ok(hi)){ for(let i=0;i<8;i++){ const m=(lo+hi)/2; if(ok(m)) hi=m; else lo=m; } wkAdd=Math.ceil(W0*(hi-1)); totShort=Math.ceil(wkAdd*availEx/7); } }
+    return {wkAdd:wkAdd,totShort:totShort,t:t,g:g,lv:lv,rs:grLevel(t,lv),skip:lv>=GR_MAX?GR_SKIP[t==="2차"?"2차":"1차"]:null,buf:buf,dl:dl,ex:ex,avail:avail,need:n0,plus:plus,wd:+base.wd}; };
   const grKey=function(){ let dn=""; try{ dn=localStorage.getItem("cc_nxdone")||""; }catch(e){} return JSON.stringify([A.wd,A.we,A.dw||"",window.__nxSD||"",A.rv||{},ccTracks(),ccIsDual()?1:0,dn.length,ccISO(ccToday())]); };
   const grFresh=function(){ return A.__grKey===grKey(); };
   const grRun=function(){ const K=grKey(); if(A.__grKey===K) return A.gr; A.__grKey=K;   /* (2026-12-10) 같은 조건이면 다시 계산하지 않음 */
@@ -9659,7 +9662,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
              y:["",""],
              o:["",""],
              r:["","1. 시험일 "+(G.buf===3?"3일":"2주")+" 전을 넘어가는 일정. 「✏️ 내가 정하는 시험공부 스타일」으로 시험공부 스타일을 조정하여 시험일 전에 끝내세요."],
-             x:["","강의만 들어도 시험일 전에 끝나지 않습니다. "+(G.plus?"주중 하루 "+(G.wd+G.plus)+"시간 이상으로 늘려야 시험일 안에 들어옵니다.":"주중 · 주말 공부시간을 늘려야 시험일 안에 들어옵니다.")]}[G.g];
+             x:["",(G.skip?(G.t==="2차"?"테마특강(답안작성특강 포함)":"기출특강")+" 수강을 생략하고 복습을 줄여도":"강의만 들어도")+" 시험일 전에 끝나지 않습니다. "+(G.wkAdd?"현재의 주간 공부시간으로는 총 "+G.totShort+"시간이 부족합니다. 주간 평균 "+G.wkAdd+"시간이 더 요구됩니다.":"주중 · 주말 공부시간을 늘려야 시험일 안에 들어옵니다.")]}[G.g];
     if(!T[0]&&!T[1]) return '';   /* (2026-12-10) 맞음 · 빠듯함 문구 없앰 */
     return '<div class="grh gr-'+(G.g==='x'?'r':G.g)+'">'+(lab?'<b>'+lab+'</b> ':'')+(T[0]?'<b>'+T[0]+'</b> ':'')+'<span>'+T[1]+'</span>'+(G.g==="g"?'':'<small>필수강의 마감 '+ccMD(G.dl)+' ('+ccBufLbl(G.buf)+')</small>')+'</div>'; };
   const grHead=function(){ const D=ccIsDual(); return ccTracks().map(function(t){ return grHead1((A.grs||{})[t],D?t:''); }).join(''); };
