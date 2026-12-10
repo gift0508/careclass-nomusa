@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 21:15 학습설계 문구">
+<meta name="cc-build" content="2026-12-10 21:25 학습설계 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9593,7 +9593,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(ccTracks().indexOf("2차")>=0) a.push({k:"opt",q:"당신이 공부하는 2차 선택과목은?",hint:"",o:(CC_OPT["2차"]||[]).map(function(l){ return [l,l,""]; })});
     a.push({k:"hrs",q:"당신의 주중·주말 공부시간은?",hint:""});
     if(ccIsDual()) a.push({k:"dw",q:"당신이 선호하는 동차 시험공부 스타일은?",hint:"",
-      o:[["1","1차우선합격형","처음 공부하는 수험생 · 1차 2 : 2차 1(3시간 기준) · 1차 시험 전 2차는 핵심이론까지","추천"],["2","2차최종합격형","1차 합격 경험이 있는 수험생 · 1차 1 : 2차 2(3시간 기준) · 1차는 강의만(복습 없음) · 1차 시험 전 2차는 핵심이론 · 테마특강까지"]]});
+      o:[["1","1차우선합격형","처음 공부하는 수험생"],["2","2차최종합격형","1차 합격 경험이 있는 수험생"]]});
     a.push({k:"rm",q:"나에게 맞는 가장 좋은 시험공부 스타일은?",hint:"강의 듣기는 진도가 되고, 복습은 점수가 됩니다."});   /* (2026-12-03) 공부시간을 먼저 받아 추천 복습횟수를 학생마다 계산 */
     a.splice(2,0,{k:"sd",q:"당신의 시험공부일부터 시험일까지 남은 기간은?",hint:""});   /* 📅 STEP 2(수험 형태)와 복습횟수 사이 (2026-12-03) */
     return a;
