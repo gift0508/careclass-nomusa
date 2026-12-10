@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 10:55 내 공부기록 창 고정">
+<meta name="cc-build" content="2026-12-10 11:35 명예의 전당 회차">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9936,7 +9936,10 @@ html #homeHero.nxh#homeHero#homeHero#homeHero #hmTop#hmTop>#nxGoMine{background:
 html #nxHofCol{text-align:left;display:flex;flex-direction:column;gap:16px;color:#0D1F3C;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif}
 html #nxHofCol .hof{background:#fff;border:1.5px solid #C9A227;border-radius:18px;padding:18px 22px}
 html #nxHofCol h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px;color:#0D1F3C}
-html #nxHofCol h3 small{margin-left:auto;font-size:12px;color:#6b7488;font-weight:600}
+html #nxHofCol h3 small{margin-left:auto;font-size:12px;color:#6b7488;font-weight:600;white-space:nowrap}
+#nxHofCol h3 .rnd{color:rgb(0,70,210);white-space:nowrap}
+#nxHofCol h3{flex-wrap:wrap;gap:4px 6px;font-size:17px}
+#nxHofCol h3 small{font-size:14px!important;letter-spacing:-.3px}
 html #nxHofCol .r{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px dashed #e6e1d3;font-size:14.5px}
 html #nxHofCol .r:last-child{border-bottom:0}
 html #nxHofCol .r.mine{background:#fffcf3;border-radius:8px}
@@ -10015,16 +10018,17 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     const c=col(); if(!c) return; try{ open=!!(c.querySelector(".how")||{}).open; }catch(e){}
     const L=wk(-1), C=wk(0);
     const first=L.mon<HOF_ANCHOR;
-    let a='<div class="hof"><h3>🏆 명예의 전당 <small>'+(first?'첫 시상 '+ccMD(ccAddDays(C.sun,1))+'(월) 확정':'지난 2주 '+ccMD(L.mon)+'(월) ~ '+ccMD(L.sun)+'(일) 확정')+'</small></h3>';
+    const RN=function(mon){ const y0=new Date(mon.getFullYear(),0,1), k=Math.ceil(Math.round((y0-HOF_ANCHOR)/864e5)/14), f=ccAddDays(HOF_ANCHOR,14*k); return Math.round(Math.round((mon-f)/864e5)/14)+1; };   /* 그해 회차 (2주 단위) */
+    let a='<div class="hof"><h3>🏆 명예의 전당 ·<span class="rnd">'+RN(L.mon)+'회차</span><small>'+ccMD(L.mon)+'(월) ~ '+ccMD(L.sun)+'(일) 확정</small></h3>';
     const last=(D.last||[]).filter(function(x){ return x.rk<=3; });
     a+=D.err?'<div class="emp">명예의 전당을 준비하고 있습니다</div>':(!D.last?'<div class="emp">불러오는 중…</div>':(last.length?last.map(function(x){ const tk=x.tk!=null?x.tk:PRIZE[x.rk];
-        return '<div class="r t3'+(x.me?' mine':'')+'"><span class="m">'+["","🥇","🥈","🥉"][x.rk]+'</span><span class="n">'+E(x.nm)+' '+TB(x.track)+'<span class="prize">이용권 '+tk+'장</span></span><span class="h">'+HM(x.sec)+'</span></div>'; }).join(""):'<div class="emp">'+(first?'2주 단위로 바뀌었습니다 — 첫 시상은 '+ccMD(ccAddDays(C.sun,1))+'(월)에 확정됩니다':'지난 2주 시상 자격(45시간 이상)을 갖춘 수강생이 없습니다')+'</div>'));
-    a+='</div>';
-    let b='<div class="hof"><h3>⏱ 실시간 순위 <small>이번 2주 '+ccMD(C.mon)+'(월) ~ '+ccMD(C.sun)+'(일) · 1차·2차 통합</small></h3>';
+        return '<div class="r t3'+(x.me?' mine':'')+'"><span class="m">'+["","🥇","🥈","🥉"][x.rk]+'</span><span class="n">'+E(x.nm)+' '+TB(x.track)+'<span class="prize">이용권 '+tk+'장</span></span><span class="h">'+HM(x.sec)+'</span></div>'; }).join(""):'<div class="emp">'+'지난 2주 45시간 이상 공부한 수강생이 없습니다'+'</div>'));
+    a+='</div>'; if(first) a='<div class="hof"><h3>🏆 명예의 전당</h3><div class="emp">이번 회차에는 시상대상자가 없습니다.</div></div>';
+    let b='<div class="hof"><h3>'+'⏱ 실시간 순위 ·<span class="rnd">'+RN(C.mon)+'회차</span><small>'+ccMD(C.mon)+'(월) ~ '+ccMD(C.sun)+'(일) · 시상 '+ccMD(ccAddDays(C.sun,1))+'(월)</small></h3>';
     const cur=D.cur||[], top=cur.filter(function(x){ return x.rk<=5; }), me=cur.filter(function(x){ return x.me; })[0], t3=cur.filter(function(x){ return x.rk===3; })[0];
     b+=D.err?'<div class="emp">명예의 전당을 준비하고 있습니다</div>':(!D.cur?'<div class="emp">불러오는 중…</div>':(top.length?top.map(function(x){
-        return '<div class="r'+(x.rk<=3?' t3':'')+(x.me?' mine':'')+'"><span class="m">'+x.rk+'</span><span class="n">'+E(x.nm)+' '+TB(x.track)+'</span><span class="h">'+HM(x.sec)+'</span></div>'; }).join(""):'<div class="emp">아직 이번 2주 기록이 없습니다</div>'));
-    if(D.cur&&!D.err) b+='<div class="me">'+(me?('나: <b>'+me.rk+'위</b> · 이번 2주 <b>'+HM(me.sec)+'</b>'+(me.sec<HOF_MIN?' — 시상 자격(45시간)까지 <b>'+HM(HOF_MIN-me.sec)+'</b>':(me.rk>3&&t3?' — 3위까지 <b>'+HM(t3.sec-me.sec+60)+'</b>':' — 🎉 시상권입니다'))):'나: 아직 이번 2주 기록이 없습니다 — 공부를 시작하면 순위에 오릅니다')+'</div>';
+        return '<div class="r'+(x.rk<=3?' t3':'')+(x.me?' mine':'')+'"><span class="m">'+x.rk+'</span><span class="n">'+E(x.nm)+' '+TB(x.track)+'</span><span class="h">'+HM(x.sec)+'</span></div>'; }).join(""):'<div class="emp">아직 기록이 없습니다</div>'));
+    if(D.cur&&!D.err) b+='<div class="me">'+(me?('나: <b>'+me.rk+'위</b> · <b>'+HM(me.sec)+'</b>'+(me.sec<HOF_MIN?' — 이용권개근상까지 <b>'+HM(HOF_MIN-me.sec)+'</b>':(me.rk>3&&t3?' — 3위까지 <b>'+HM(t3.sec-me.sec+60)+'</b>':' — 🎉 시상권입니다'))):'나: 아직 기록이 없습니다 — 공부를 시작하면 순위에 오릅니다')+'</div>';
     b+='</div>';
     c.innerHTML=a+b+HOW; if(open){ const d=c.querySelector(".how"); if(d) d.open=true; }
   };
