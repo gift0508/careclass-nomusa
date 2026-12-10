@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 10:30 이용권사용처">
+<meta name="cc-build" content="2026-12-10 10:45 내 공부기록 빨리 열기">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6420,11 +6420,13 @@ window.ccOpenRecords=async function(tab){
   CC_REC.tab=tab||"";   /* 처음 열면 탭만 보이고, 누른 탭이 열림 (2026-11-12) */
   const m=nmRvBox(); m.classList.add("on"); NM_RVR=null;
   document.getElementById("nmRvBody").innerHTML='<div class="tksub">불러오는 중…</div>';
-  try{ await nmRvLoad(); }catch(e){}
-  try{ await nmRvBank(); }catch(e){}
-  try{ if(ccTracks().indexOf("2차")>=0) window.__ccRec2=await ccQBLoadRaw("2차"); }catch(e){}
+  /* (2026-12-10) 처음 열 때 느리던 것: 1차·2차 문제 은행 전체(약 2만 문항)를 다 받은 뒤에야 그렸음 →
+     창부터 바로 그리고, 2차 문제 이름은 뒤에서 받아 다 오면 다시 그림 · 1차 문제 은행은 이 창에서 쓰지 않아 받지 않음 */
+  try{ await Promise.race([nmRvLoad(),new Promise(function(r){ setTimeout(r,1500); })]); }catch(e){}
   ccRecDraw();
+  try{ if(ccTracks().indexOf("2차")>=0&&!(window.__ccRec2&&window.__ccRec2.length)) ccQBLoadRaw("2차").then(function(r){ window.__ccRec2=r; ccRecRedraw(); },function(){}); }catch(e){}
 };
+window.ccRecRedraw=function(){ try{ const b=nmRvBox(); if(!(b&&b.classList.contains("on")&&!NM_RVR)) return; const bd=document.getElementById("nmRvBody"), sc=[bd&&bd.scrollTop,b.scrollTop]; ccRecDraw(); if(bd&&sc[0]) bd.scrollTop=sc[0]; if(sc[1]) b.scrollTop=sc[1]; }catch(e){} };
 function ccRecNotes(){ const A=ccRecJ("cc_note_v1"); return Object.keys(A).map(function(k){ const n=A[k]||{}; return {k:k,n:n}; })
   .filter(function(x){ return (x.n.w&&x.n.w.some(function(t){ return String(t||"").trim(); }))||(x.n.f&&x.n.f.length); })
   .sort(function(a,b){ return String(b.n.at||"").localeCompare(String(a.n.at||"")); }); }
@@ -6492,7 +6494,7 @@ function ccRecDraw(){
     const L=cs.filter(function(x){ return hit(x.q&&x.q.subject)||hit(x.q&&x.q.question)||hit(x.t.ans); });
     h+=L.length?L.map(function(x){ const q=x.q||{}, n=x.x.tries.length, pct=x.t.pct;
       const tries=x.x.tries.slice().reverse();
-      return '<details class="nmrvitem"><summary style="cursor:pointer"><b>'+ccRecE(q.subject||"(지금은 없는 문제)")+'</b> '+ccRecE(q.stage||"")+(q.lec?' '+q.lec+'강':'')+(q.topic?' · '+ccRecE(q.topic):'')+' · '+n+'회 작성'+(pct!=null?(ccStu()?' · '+ccG2(pct)+(n>1&&x.x.tries[n-2].pct!=null&&pct>x.x.tries[n-2].pct?' · 지난번보다 향상되었습니다 ↑':''):' · 마지막 '+Math.round(pct)+'%'):'')+(x.x.box==="rw"?' · 재작성하기에 모음':x.x.box==="dn"?' · 풀이 끝':'')+
+      return '<details class="nmrvitem"><summary style="cursor:pointer"><b>'+ccRecE(q.subject||((window.__ccRec2&&window.__ccRec2.length)||(typeof CC_QB!=="undefined"&&CC_QB["2차"]&&CC_QB["2차"].length)?"(지금은 없는 문제)":"문제 이름 불러오는 중…"))+'</b> '+ccRecE(q.stage||"")+(q.lec?' '+q.lec+'강':'')+(q.topic?' · '+ccRecE(q.topic):'')+' · '+n+'회 작성'+(pct!=null?(ccStu()?' · '+ccG2(pct)+(n>1&&x.x.tries[n-2].pct!=null&&pct>x.x.tries[n-2].pct?' · 지난번보다 향상되었습니다 ↑':''):' · 마지막 '+Math.round(pct)+'%'):'')+(x.x.box==="rw"?' · 재작성하기에 모음':x.x.box==="dn"?' · 풀이 끝':'')+
         '<div class="tksub" style="margin:4px 0 0">'+ccRecE(String(q.question||"").slice(0,120))+'</div></summary>'+
         tries.map(function(tr,k){ return '<details'+(k===0?' open':'')+' style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:#6b5a2e"><b>'+(n-k)+'회차</b>'+(tr.at?' · '+ccRecE(ccRecWhen(tr.at)):'')+(tr.pct!=null?(ccStu()?' · '+ccG2(tr.pct):' · 점수 '+Math.round(tr.pct)+'%'):'')+(tr.ans&&tr.ans.mode==="guide"?' · 목차 제공':tr.ans&&tr.ans.mode==="free"?' · 목차 없이':'')+'</summary>'+
           '<div class="nmrvcase" style="white-space:pre-wrap;margin-top:6px">'+ccRecAns(tr.ans,q)+'</div>'+
@@ -6952,7 +6954,7 @@ window.nmAdvBadgeUpd=function(){
 
 /* ② 📂 내 공부기록 「💬 받은 조언」 탭 */
 (function(){
-  const od=window.ccOpenRecords; if(od) window.ccOpenRecords=async function(tab){ try{ await nmAdvMine(); }catch(e){} return od.apply(this,arguments); };
+  const od=window.ccOpenRecords; if(od) window.ccOpenRecords=async function(tab){ try{ nmAdvMine().then(function(){ ccRecRedraw(); },function(){}); }catch(e){} return od.apply(this,arguments); };
   const dr=window.ccRecDraw; if(!dr) return;
   window.ccRecDraw=function(){
     const want=CC_REC.tab; if(want==="advice") CC_REC.tab="note";
@@ -7156,7 +7158,7 @@ window.nmFbBadge=function(){
 
 /* ── 📂 내 공부기록 「📄 받은 첨삭」 탭 ── */
 (function(){
-  const od=window.ccOpenRecords; if(od) window.ccOpenRecords=async function(tab){ try{ await nmFbLoad(true); }catch(e){} return od.apply(this,arguments); };
+  const od=window.ccOpenRecords; if(od) window.ccOpenRecords=async function(tab){ try{ nmFbLoad(true).then(function(){ ccRecRedraw(); },function(){}); }catch(e){} return od.apply(this,arguments); };
   const dr=window.ccRecDraw; if(!dr) return;
   window.ccRecDraw=function(){
     const want=CC_REC.tab; if(want==="fb") CC_REC.tab="note";
