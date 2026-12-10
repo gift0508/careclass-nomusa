@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 17:30 로그인 안내 문구">
+<meta name="cc-build" content="2026-12-10 17:35 로그인 안내 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9785,7 +9785,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     step=0;
     /* 🔄 학습설계 다시 하기: 시작 화면(시대에듀의 약속)은 건너뛰고 STEP 1 수험 종류부터 (2026-12-03) — 지금 값이 골라져 있어 「다음」만 누르면 됨 */
     if(window.__nxRedo) step=1;
-    WZ=document.getElementById("nxWiz"); if(!WZ){ WZ=document.createElement("div"); WZ.id="nxWiz"; WZ.innerHTML='<button type="button" class="wzout" onclick="event.stopPropagation();nxWizLogout()">로그아웃 · 관리자 로그인</button><div class="stage"></div>'; document.body.appendChild(WZ); }
+    WZ=document.getElementById("nxWiz"); if(!WZ){ WZ=document.createElement("div"); WZ.id="nxWiz"; WZ.innerHTML='<div class="stage"></div>'; document.body.appendChild(WZ); }
     WZ.style.display="block"; draw();
     try{ history.pushState({nxw:1},""); }catch(e){}
   };
