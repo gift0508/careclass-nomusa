@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 10:45 내 공부기록 빨리 열기">
+<meta name="cc-build" content="2026-12-10 10:55 내 공부기록 창 고정">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -4629,7 +4629,7 @@ window.nmRvMissionRefresh=nmRvMissionRefresh;
 /* ── 복습 창 ── */
 var NM_RVR=null;
 function nmRvBox(){
-  let m=document.getElementById("nmRvModal"); if(m) return m;
+  let m=document.getElementById("nmRvModal"); if(m){ try{ const bx=m.querySelector(".nmrvbox"); if(bx) bx.classList.remove("recfix"); }catch(e){} return m; }
   m=document.createElement("div"); m.id="nmRvModal"; m.className="tkmodal";
   m.onclick=function(e){ if(e.target===m) nmRvClose(); };
   m.innerHTML='<div class="tkbox nmrvbox" role="dialog" aria-label="문제 복습"><button class="tkx" onclick="nmRvClose()" aria-label="닫기">✕</button><div id="nmRvBody"></div></div>';
@@ -6419,6 +6419,7 @@ window.ccOpenRecords=async function(tab){
   if(!user){ try{ toast("수강생 계정으로 로그인하면 볼 수 있습니다"); }catch(e){} return; }
   CC_REC.tab=tab||"";   /* 처음 열면 탭만 보이고, 누른 탭이 열림 (2026-11-12) */
   const m=nmRvBox(); m.classList.add("on"); NM_RVR=null;
+  try{ const bx=m.querySelector(".nmrvbox"); if(bx) bx.classList.add("recfix"); }catch(e){}   /* (2026-12-10) 탭을 바꿔도 창 크기 고정 — 흔들림 없앰 */
   document.getElementById("nmRvBody").innerHTML='<div class="tksub">불러오는 중…</div>';
   /* (2026-12-10) 처음 열 때 느리던 것: 1차·2차 문제 은행 전체(약 2만 문항)를 다 받은 뒤에야 그렸음 →
      창부터 바로 그리고, 2차 문제 이름은 뒤에서 받아 다 오면 다시 그림 · 1차 문제 은행은 이 창에서 쓰지 않아 받지 않음 */
@@ -6426,7 +6427,7 @@ window.ccOpenRecords=async function(tab){
   ccRecDraw();
   try{ if(ccTracks().indexOf("2차")>=0&&!(window.__ccRec2&&window.__ccRec2.length)) ccQBLoadRaw("2차").then(function(r){ window.__ccRec2=r; ccRecRedraw(); },function(){}); }catch(e){}
 };
-window.ccRecRedraw=function(){ try{ const b=nmRvBox(); if(!(b&&b.classList.contains("on")&&!NM_RVR)) return; const bd=document.getElementById("nmRvBody"), sc=[bd&&bd.scrollTop,b.scrollTop]; ccRecDraw(); if(bd&&sc[0]) bd.scrollTop=sc[0]; if(sc[1]) b.scrollTop=sc[1]; }catch(e){} };
+window.ccRecRedraw=function(){ try{ const b=document.getElementById("nmRvModal"); if(!(b&&b.classList.contains("on")&&!NM_RVR)) return; const bd=document.getElementById("nmRvBody"), sc=[bd&&bd.scrollTop,b.scrollTop]; ccRecDraw(); if(bd&&sc[0]) bd.scrollTop=sc[0]; if(sc[1]) b.scrollTop=sc[1]; }catch(e){} };
 function ccRecNotes(){ const A=ccRecJ("cc_note_v1"); return Object.keys(A).map(function(k){ const n=A[k]||{}; return {k:k,n:n}; })
   .filter(function(x){ return (x.n.w&&x.n.w.some(function(t){ return String(t||"").trim(); }))||(x.n.f&&x.n.f.length); })
   .sort(function(a,b){ return String(b.n.at||"").localeCompare(String(a.n.at||"")); }); }
@@ -11790,6 +11791,7 @@ setInterval(hookFrames,1000); hookFrames();
 });window.__ccReadSrc=F.toString();F(window);})();
 </script>
 <style>
+#nmRvModal .nmrvbox.recfix{height:calc(calc(100vh / var(--z,1)) - 90px)!important;scrollbar-gutter:stable;overflow-y:scroll!important}
 #ccLoad{position:fixed;inset:0;z-index:99990;background:rgba(120,130,150,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 #ccLoad .ccld{background:#fff;color:#000;border-radius:16px;max-width:420px;width:100%;padding:22px 26px 24px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.18)}
 #ccLoad .ccsp{width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid #dce6f5;border-top-color:rgb(0,70,210);animation:ccspin .9s linear infinite}
