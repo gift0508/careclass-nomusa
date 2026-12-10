@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 10:10 이용권 사용처 줄바꿈">
+<meta name="cc-build" content="2026-12-10 10:20 이용권 내역 0장 숨김·줄맞춤">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -11460,6 +11460,7 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
 .tkv2 .gk.hof{border-color:#ecd28a}.tkv2 .gk.gift{border-color:#b9cdf0}
 .tkv2 .pg{display:inline-block;font-size:12px;font-weight:700;color:#2459b8}
 .tkv2 .note{font-size:12px;color:#6b7385;line-height:1.6}
+.tkv2 .use{display:flex;gap:6px;align-items:flex-start}.tkv2 .use>b{flex:0 0 auto;white-space:nowrap}.tkv2 .use .uv{flex:1}
 .tkv2 .use{border:1px dashed #d8cfb6;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.7;color:#1d2a44}
 #ccTkAdmV2 .tkk2{display:grid;grid-template-columns:1.4fr .7fr 1fr 1fr 1fr 1.1fr;gap:8px;padding:7px 4px;border-top:1px solid rgba(127,127,127,.15);font-size:13px;align-items:center}
 #ccTkAdmV2 .tkk2.h{font-size:11.5px;opacity:.75;border-top:none}#ccTkAdmV2 .tkk2 small{opacity:.65}
@@ -11480,10 +11481,11 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
       '<div class="gk hof"><b>🏆 이용권개근상</b><span class="big">남은 <b>'+b.hof_left+'장</b></span><small>명예의 전당 2주 순위 1등: 3장, 2등: 2장, 3등: 1장</small><small>이용권열심상보다 먼저 소진됩니다.</small></div>'+
       '<div class="gk gift"><b>🎁 이용권열심상</b><span class="big">남은 <b>'+b.gift_left+'장</b></span>'+
         '<small>간편 실력점검 답안 제출 '+b.case_per+'회마다 1장, 정밀 실력진단 답안 제출 '+b.zc_per+'회마다 1장</small></div>'+
-      '<div class="use"><b>이용권 사용처</b> — 정밀 실력진단 받기 (1부당 이용권 '+zc+'장 소진)<br>이용권은 환급 대상이 아닙니다</div>'+
+      '<div class="use"><b>이용권 사용처 —</b><span class="uv">정밀 실력진단 받기 (1부당 이용권 '+zc+'장 소진)<br>이용권은 환급 대상이 아닙니다</span></div>'+
       '</div>'; };
   const logHTML=function(){ const L=(typeof CC_TK!=="undefined"&&CC_TK.log)||[];
-    return '<div class="tkh">받은 · 쓴 내역</div><div class="tklog">'+(L.length?L.slice(0,40).map(function(x){ const cls=x.delta>0?"p":(x.delta<0?"m":"");
+    const L0=L.filter(function(x){ return +x.delta!==0; });   /* (2026-12-10) 0장 내역은 숨김 */
+    return '<div class="tkh">받은 · 쓴 내역</div><div class="tklog">'+(L0.length?L0.slice(0,40).map(function(x){ const cls=x.delta>0?"p":(x.delta<0?"m":"");
       return '<div class="tkrow"><span class="tkt">'+(typeof ccTkDate==="function"?ccTkDate(x.created_at):"")+'</span><span class="tkr">'+E(String(x.reason||"").replace(/^선물이용권/,"이용권열심상").replace(/간단첨삭/g,"간편 실력점검").replace(/축문첨삭|실전답안첨삭/g,"정밀 실력진단"))+'</span><span class="tkd '+cls+'">'+(x.delta>0?"+":"")+x.delta+'장</span></div>'; }).join(""):'<div class="tksub" style="padding:10px">아직 내역이 없습니다</div>')+'</div>'; };
   /* 🎫 내 이용권 창 */
   window.ccTkRender=function(){ const body=document.getElementById("ccTkBody"); if(!body) return;
