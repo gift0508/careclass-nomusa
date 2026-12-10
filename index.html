@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 22:35 부족 시간 안내">
+<meta name="cc-build" content="2026-12-10 22:40 추천 안내 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9689,7 +9689,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         if(off) return '<div class="rss off">'+hd+'<div class="rsl">이 단계는 듣지 않습니다</div></div>';
         if(t==="1차"&&A.dw==="2") return '<div class="rss">'+hd+'<div class="rsl">2차최종합격형 — 강의만 · 복습 없음</div></div>';
         return '<div class="rss">'+hd+'<div class="rsl">시험공부 스타일</div>'+["21","11","12","10"].map(function(r){ const pk=A.pk&&A.pk[t]&&A.pk[t][nm]; return '<button class="rsb'+(pk&&A.rs[t][nm]===r?' on':'')+'" onclick="nxWizRS(\''+t+'\',\''+J(nm)+'\',\''+r+'\')">'+CC_RS_NAME[r]+' <small>'+CC_RS_RT[r]+'</small></button>'; }).join("")+'</div>'; }).join(""); }).join("")+'</div>';
-      const c0=ownDone()?calc():null; if(!ownDone()) h+='<div class="rsbox rmempty" style="text-align:center;padding:14px">단계마다 시험공부 스타일을 고르면 수강 일정이 나옵니다</div>'; if(c0){ try{ h+='<div class="rsxplan">'+ccTracks().map(function(t){ return planHTML(t,c0,true); }).join("")+'</div>'; }catch(e){ console.warn(e); } } }
+      const c0=ownDone()?calc():null; if(!ownDone()) h+='<div class="rsbox rmempty" style="text-align:center;padding:14px">단계마다 시험공부 스타일을 고르면, 시험일까지 일정이 계산되어 나옵니다</div>'; if(c0){ try{ h+='<div class="rsxplan">'+ccTracks().map(function(t){ return planHTML(t,c0,true); }).join("")+'</div>'; }catch(e){ console.warn(e); } } }
     if(!A.rm) h='<div class="rsbox rmcalc rmempty">시험공부 스타일을 고르세요</div>';
     const S=stepsOf(), ok=!!A.rm&&!(A.rm==="rec"&&!grFresh())&&!(A.rm==="own"&&!ownDone());
     const nav='<div class="nav"><button class="back" onclick="nxWizGo('+(step-1)+')">← 이전</button><button class="next"'+(ok?'':' disabled')+' onclick="nxWizGo('+(step+1)+')">다음 →</button></div>';
