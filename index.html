@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 12:30 내 공부기록 닫기 없앰">
+<meta name="cc-build" content="2026-12-10 12:45 1차 문제풀이 불러오는 중 창">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1383,7 +1383,7 @@ function applyUser(u){
 /* ═══ 불러오는 중 안내 창 (2026-12-09, 행정법 학습OS와 같은 모양) ═══ */
 window.ccLoading=function(on,kind){ let m=document.getElementById("ccLoad");
   if(!on){ if(m) m.remove(); return; }
-  const T=kind==="plan"?["선택한 일정에 따라 학습일정을 다시 짜고 학습화면을 불러오고 있습니다.","1-2분 정도 걸릴 수 있습니다."]:["학습화면을 불러오고 있습니다.","1-2분 정도 걸릴 수 있습니다."];
+  const T=kind==="plan"?["선택한 일정에 따라 학습일정을 다시 짜고 학습화면을 불러오고 있습니다.","1-2분 정도 걸릴 수 있습니다."]:(kind==="qb"?["문제풀이 학습엔진을 불러오고 있습니다.","1-2분 정도 걸릴 수 있습니다."]:["학습화면을 불러오고 있습니다.","1-2분 정도 걸릴 수 있습니다."]);
   if(!m){ m=document.createElement("div"); m.id="ccLoad"; document.body.appendChild(m); }
   m.innerHTML='<div class="ccld" role="status" aria-live="polite"><div class="ccsp"></div><div class="ccldt">'+T[0]+'</div><p>'+T[1]+'</p></div>'; };
 async function ccLogin(){
@@ -12009,5 +12009,30 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var f=doc
     };   /* (2026-12-10) 오른쪽 위 ✕가 있으므로 「닫기」 단추는 두지 않음 */
   const hook=function(){ const d=window.ccRecDraw; if(!d||d.__rn) return; const w=function(){ const r=d.apply(this,arguments); try{ fix(); }catch(e){} return r; }; w.__rn=true; w.__mn=d.__mn; window.ccRecDraw=w; try{ ccRecDraw=w; }catch(e){} };
   let n=0; const t=setInterval(function(){ hook(); if(++n>20) clearInterval(t); },500); })();
+</script><script>
+/* 1차 문제풀이 학습엔진(과목별실전문제풀이 · 진도별 검색)을 열 때 문제 은행을 받는 동안 「불러오고 있습니다」 창 (2026-12-10)
+   · 이미 받아 둔 차수면 바로 열리므로 창을 띄우지 않음 */
+(function(){
+  const KEYS={combo:1,qbank:1};
+  const oe=window.openEngine; if(typeof oe!=="function") return;
+  let job=0;
+  const done=function(id){ if(id!==job) return; try{ ccLoading(false); }catch(e){} };
+  window.openEngine=function(k){
+    const r=oe.apply(this,arguments);
+    try{ if(KEYS[k]&&typeof CC_QB!=="undefined"&&!(CC_QB[TRACK]&&CC_QB[TRACK].length)){
+      const id=++job; ccLoading(true,"qb"); let n=0;
+      const until=Date.now()+180000;
+      const tick=function(){ if(id!==job) return; n++;
+        const ev=document.getElementById("engview"); if(!ev||!ev.classList.contains("open")) return done(id);
+        const pend=Object.keys(CC_QB_P||{}).filter(function(t){ return !(CC_QB[t]&&CC_QB[t].length); }).map(function(t){ return CC_QB_P[t]; });
+        if(pend.length){ Promise.all(pend.map(function(p){ return Promise.resolve(p).catch(function(){}); })).then(function(){ setTimeout(function(){ done(id); },300); }); return; }
+        if(CC_QB[TRACK]&&CC_QB[TRACK].length) return setTimeout(function(){ done(id); },300);
+        if(n>30||Date.now()>until) return done(id);
+        setTimeout(tick,200); };
+      setTimeout(tick,200); } }catch(e){}
+    return r; };
+  try{ openEngine=window.openEngine; }catch(e){}
+  const ce=window.closeEngine; if(typeof ce==="function"){ window.closeEngine=function(){ job++; try{ ccLoading(false); }catch(e){} return ce.apply(this,arguments); }; try{ closeEngine=window.closeEngine; }catch(e){} }
+})();
 </script></body>
 </html>
