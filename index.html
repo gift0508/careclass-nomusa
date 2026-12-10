@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 20:45 학습설계 문구">
+<meta name="cc-build" content="2026-12-10 20:50 학습설계 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9750,7 +9750,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       '<div class="nav"><button class="back" onclick="nxWizGo('+(step-1)+')">← 이전</button><button class="next"'+(ok?'':' disabled')+' onclick="nxWizGo('+(step+1)+')">'+'다음'+' →</button></div></div>';
   };
   window.nxWizSet=function(k,v){ A[k]=v===""?null:+v; draw(); };
-  window.nxWizPick=function(k,v){ A[k]=v; if(k==="tr") setTrack(v); if(k==="dw"){ window.__nxDW=v; A.rs=null; A.rv=null; } draw(); setTimeout(function(){ if(step<stepsOf().length) nxWizGo(step+1); },260); };
+  window.nxWizPick=function(k,v){ A[k]=v; if(k==="tr") setTrack(v); if(k==="dw"){ window.__nxDW=v; A.rs=null; A.rv=null; } draw(); };   /* (2026-12-10) 고르기만 하고 자동으로 넘어가지 않음 — 「다음 →」을 눌러야 넘어감 */
   window.nxWizGo=function(n){ const S=stepsOf(); if(n===S.length+1&&step===S.length) prepare(); step=Math.max(0,n); draw(); if(WZ) WZ.scrollTop=0; };
   /* 휴대폰 · 브라우저 「뒤로가기」 = 한 단계 앞으로 (사이트를 떠나거나 확정되지 않게) */
   window.addEventListener("popstate",function(){ if(!WZ||WZ.style.display==="none") return;
