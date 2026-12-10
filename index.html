@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 13:40 2차 단추 정렬">
+<meta name="cc-build" content="2026-12-10 13:55 정밀 실력진단 바로 열기">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9591,7 +9591,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     return '<button class="mini nxtab" data-nx="home" onclick="nxHome()" style="font-family:\'Noto Sans KR\',sans-serif;letter-spacing:.02em">HOME</button>'+
     '<button class="mini nxtab" data-nx="mine" data-rec="0" onclick="nxShowMine()">📘 나의 학습</button>'+
     (tr!=="2차"?'<button class="mini nxtab" data-nx="qb1" onclick="nxQB(this,1)">📝 1차 문제풀이 ▾</button>':'')+
-    (tr!=="1차"?'<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 2차 문제풀이(간편 실력점검) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="nxQB(this,3)">📝 2차 문제풀이(정밀 실력진단) ▾</button>':'')+
+    (tr!=="1차"?'<button class="mini nxtab" data-nx="qb2" onclick="nxQBGo(2,\'\')">📝 2차 문제풀이(간편 실력점검)</button><button class="mini nxtab" data-nx="qb3" onclick="nxQBGo(3,\'\')">📝 2차 문제풀이(정밀 실력진단)</button>':'')+
     '<button class="mini nxtab" data-nx="rec" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button>'+
         '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
