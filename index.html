@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 17:35 로그인 안내 문구">
+<meta name="cc-build" content="2026-12-10 18:15 로그인 안내 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9586,16 +9586,16 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(ccTracks().indexOf("2차")>=0&&!A.opt&&typeof nmOpt2==="function") A.opt=nmOpt2(); if(ccTracks().indexOf("2차")<0) A.opt=null; };
   const trName=function(){ const t=user&&user.track; return t==="1+2차"?"동차(1+2차)":(t||"1차"); };
   const stepsOf=function(){
-    const a=[{k:"tr",q:"당신이 준비하는 수험은?",hint:"공인노무사 시험 중 지금 준비하는 것을 고르세요.",
+    const a=[{k:"tr",q:"당신이 준비하는 수험은?",hint:"",
         o:[["1차","1차","객관식 5과목"],["2차","2차","주관식(사례형) 4과목"],["동차(1+2차)","동차 (1차 + 2차)","1차와 2차를 한 해에 함께"]]},
-      {k:"mode",q:"어떤 형태로 공부하나요?",hint:"공부에 쓸 수 있는 시간을 정하는 기준이 됩니다.",o:[["전업","전업","공부에 전념"],["직장 병행","직장 병행","일과 공부를 함께"]]},
+      {k:"mode",q:"공부형태는 다음 중 어떤 것인가요?",hint:"",o:[["전업","전업","공부에 전념"],["직장 병행","직장 병행","일과 공부를 함께"]]},
 ];
     if(ccTracks().indexOf("2차")>=0) a.push({k:"opt",q:"2차 선택과목은?",hint:"선택과목 1과목을 고르세요.",o:(CC_OPT["2차"]||[]).map(function(l){ return [l,l,"2차 선택과목"]; })});
     if(ccIsDual()) a.push({k:"dw",q:"동차 학습스타일은?",hint:"어느 쪽이든 1차는 1차 시험 2주 전까지 끝내고, 1차 시험 다음 날부터는 2차에 공부시간을 전부 씁니다",
       o:[["1","1차중심형","처음 공부하는 수험생 · 1차 2 : 2차 1(3시간 기준) · 1차 시험 전 2차는 핵심이론까지","추천"],["2","2차중심형","1차 합격 경험이 있는 수험생 · 1차 1 : 2차 2(3시간 기준) · 1차는 강의만(복습 없음) · 1차 시험 전 2차는 핵심이론 · 테마특강까지"]]});
-    a.push({k:"hrs",q:"1주 공부시간은?",hint:"하루에 공부할 수 있는 시간을 고르세요 · 수정시 익일부터 적용됩니다."});
+    a.push({k:"hrs",q:"주중·주말 공부시간은?",hint:""});
     a.push({k:"rm",q:"복습횟수 정하기",hint:"남은 기간과 1주 공부시간에 맞춰 추천합니다"});   /* (2026-12-03) 공부시간을 먼저 받아 추천 복습횟수를 학생마다 계산 */
-    a.splice(2,0,{k:"sd",q:"시험까지 남은 기간은?",hint:"공부 시작일(오늘 또는 시작하기로 정한 날)을 넣으면 남은 날이 나옵니다."});   /* 📅 STEP 2(수험 형태)와 복습횟수 사이 (2026-12-03) */
+    a.splice(2,0,{k:"sd",q:"공부시작일부터 시험일까지 남은 기간은?",hint:""});   /* 📅 STEP 2(수험 형태)와 복습횟수 사이 (2026-12-03) */
     return a;
   };
   /* 단계별 학습스타일 · 학습스타일 (2026-11-21) */
@@ -9738,7 +9738,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+((S.findIndex(function(x){ return x.k==="sd"; })+1)||(S.length+1))+')">← 학습스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button></div>'; return; }
     const st=S[step-1]; let body;
     if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=1;x<=14;x+=1) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
-      const c=(A.wd!=null&&A.we!=null)?{tot:A.wd*5+A.we*2}:null; body='<div class="hrs"><div class="hrow"><div><b>주중</b><small>월~금 하루</small></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말</b><small>토~일 하루</small></div><div>'+hs("we")+' 시간</div></div></div>'+
+      const c=(A.wd!=null&&A.we!=null)?{tot:A.wd*5+A.we*2}:null; body='<div class="hrs"><div class="hrow"><div><b>주중(월-금)</b></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말(토-일)</b></div><div>'+hs("we")+' 시간</div></div></div>'+
         (c?'<div class="calc">한 주 총 <b>'+c.tot+'시간</b><br><small class="mu">단계마다 학습스타일에 따라 한 주 강의 수가 달라집니다 — 다음 화면 막대에서 확인</small></div>':'');
     } else if(st.k==="sd"){ window.__nxSDStep=step; body=(typeof nxDdayBox==="function"?nxDdayBox():""); A.sd=window.__nxSD||"x";
     } else if(st.k==="rm"){ body=rmHTML();
@@ -11577,7 +11577,7 @@ window.nxDdayBox=function(){ try{
   let sd=window.__nxSD; if(!sd){ try{ const ms=(ccMeGet()||{}).sd; if(ms&&ms>iso(T)) sd=ms; }catch(e){} } if(!sd||sd<iso(T)) sd=iso(T); window.__nxSD=sd;
   const S=new Date(sd+"T00:00:00");
   const box=ccTracks().map(function(t){ const d=ccExamDate(t,T); const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-S)/864e5);
-    return '<div class="dd"><small>📅 '+t+' 시험일 '+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+W[d.getDay()]+')</small><b>'+(n>=0?n+'일 남음':'시험일이 지났습니다')+'</b><span>'+(n>=0?'약 '+Math.floor(n/7)+'주 · D-'+n:'')+'</span></div>'; }).join("");
+    return '<div class="dd"><small>📅 '+t+' 시험일 '+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'('+W[d.getDay()]+')</small><b>'+(n>=0?n+'일 남음(약 '+Math.floor(n/7)+'주)':'시험일이 지났습니다')+'</b></div>'; }).join("");
   return '<div class="ddin"><label>공부 시작일 <input type="date" value="'+sd+'" min="'+iso(T)+'" onchange="window.__nxSD=this.value||\''+iso(T)+'\';nxWizGo(window.__nxSDStep||3)"></label></div><div class="dday">'+box+'</div>'; }catch(e){ return ""; } };
 </script>
 
