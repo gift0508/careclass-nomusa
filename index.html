@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 11:35 명예의 전당 회차">
+<meta name="cc-build" content="2026-12-10 12:30 내 공부기록 닫기 없앰">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -753,7 +753,7 @@ window.ccStu=function(){ try{ return !(window.adminAuthed||window.ccViewUid||win
 <style>.grh{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:2px solid;line-height:1.6}.grh b{font-size:16px}.grh small{display:block;margin-top:2px}.grh.gr-g{border-color:rgb(0,140,40)}.grh.gr-y{border-color:rgb(0,70,210)}.grh.gr-o{border-color:#e0a000}.grh.gr-r{border-color:rgb(210,0,0)}</style>
 <style>.qnadl{margin-top:6px;padding:5px 12px;border:1px solid #C9A227;border-radius:8px;background:#fffbea;color:#0D1F3C;font-weight:800;cursor:pointer}</style>
 <style>details.qfold>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}details.qfold>summary::-webkit-details-marker{display:none}details.qfold>summary::after{content:'▼';position:absolute;right:4px;top:2px;font-size:13px;color:#8a6a12}details.qfold[open]>summary::after{content:'▲'}details.qfold>summary .qsum{margin-top:4px}details.qfold[open]>summary .qsum{display:none}</style>
-</head>
+<style>.tkfold>summary.tkh{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}.tkfold>summary.tkh::-webkit-details-marker{display:none}.tkfold>summary.tkh:before{content:"▸";font-size:.9em}.tkfold[open]>summary.tkh:before{content:"▾"}.tkfold>summary.tkh small{font-weight:600;opacity:.8}</style><style>#nmRvBody h3:has(.recclose){display:flex;align-items:center;gap:8px;flex-wrap:wrap}#nmRvBody h3 .recclose{margin-left:10px;font-size:14px;font-weight:800;padding:5px 16px;border-radius:9px;flex:0 0 auto;background:#C9A227!important;border:1px solid #C9A227!important;color:#0D1F3C!important;cursor:pointer}</style></head>
 <body>
 
 <!-- 로그인 -->
@@ -11492,10 +11492,10 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
       '</div>'; };
   const logHTML=function(){ const L=(typeof CC_TK!=="undefined"&&CC_TK.log)||[];
     const L0=L.filter(function(x){ return +x.delta!==0; });   /* (2026-12-10) 0장 내역은 숨김 */
-    return '<div class="tkh">받은 · 쓴 내역</div><div class="tklog">'+(L0.length?L0.slice(0,40).map(function(x){ const cls=x.delta>0?"p":(x.delta<0?"m":"");
-      return '<div class="tkrow"><span class="tkt">'+(typeof ccTkDate==="function"?ccTkDate(x.created_at):"")+'</span><span class="tkr">'+E(String(x.reason||"").replace(/^선물이용권/,"이용권열심상").replace(/간단첨삭/g,"간편 실력점검").replace(/축문첨삭|실전답안첨삭/g,"정밀 실력진단"))+'</span><span class="tkd '+cls+'">'+(x.delta>0?"+":"")+x.delta+'장</span></div>'; }).join(""):'<div class="tksub" style="padding:10px">아직 내역이 없습니다</div>')+'</div>'; };
+    return '<details class="tkfold"><summary class="tkh">받은 · 쓴 내역 <small>'+L0.length+'건</small></summary><div class="tklog">'+(L0.length?L0.slice(0,40).map(function(x){ const cls=x.delta>0?"p":(x.delta<0?"m":"");
+      return '<div class="tkrow"><span class="tkt">'+(typeof ccTkDate==="function"?ccTkDate(x.created_at):"")+'</span><span class="tkr">'+E(String(x.reason||"").replace(/^선물이용권/,"이용권열심상").replace(/간단첨삭/g,"간편 실력점검").replace(/축문첨삭|실전답안첨삭/g,"정밀 실력진단"))+'</span><span class="tkd '+cls+'">'+(x.delta>0?"+":"")+x.delta+'장</span></div>'; }).join(""):'<div class="tksub" style="padding:10px">아직 내역이 없습니다</div>')+'</div></details>'; };
   /* 🎫 내 이용권 창 */
-  window.ccTkRender=function(){ const body=document.getElementById("ccTkBody"); if(!body) return;
+  window.ccTkRender=function(){ const body=document.getElementById("ccTkBody"); if(!body) return; const _fo=!!(body.querySelector("details.tkfold")||{}).open; setTimeout(function(){ if(_fo){ const f=body.querySelector("details.tkfold"); if(f) f.open=true; } },0);
     body.innerHTML='<h3>🎫 내 이용권</h3><div class="tkbig"><b>'+CC_TK.n+'</b>장 남음</div><div id="tkV2">'+info()+'</div>'+logHTML();
     loadB().then(function(){ const el=document.getElementById("tkV2"); if(el) el.innerHTML=info(); }); };
   try{ ccTkRender=window.ccTkRender; }catch(e){}
@@ -12002,5 +12002,12 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var f=doc
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(setup,50); }); else setTimeout(setup,50);
 })();
 </script>
-</body>
+<script>
+/* 📂 내 공부기록 아래 「닫기」 → 「내 공부기록 닫기」 (2026-12-10) — 탭 하나만 닫는 것처럼 보여 헷갈림 */
+(function(){ const fix=function(){ const b=document.getElementById("nmRvBody"); if(!b||!b.querySelector(".ccrectabs")) return;
+    b.querySelectorAll(".nmrvnav .nmrvnext").forEach(function(x){ if(x.textContent.trim()==="닫기"){ const nv=x.parentNode; x.remove(); if(nv&&!nv.children.length) nv.remove(); } });
+    };   /* (2026-12-10) 오른쪽 위 ✕가 있으므로 「닫기」 단추는 두지 않음 */
+  const hook=function(){ const d=window.ccRecDraw; if(!d||d.__rn) return; const w=function(){ const r=d.apply(this,arguments); try{ fix(); }catch(e){} return r; }; w.__rn=true; w.__mn=d.__mn; window.ccRecDraw=w; try{ ccRecDraw=w; }catch(e){} };
+  let n=0; const t=setInterval(function(){ hook(); if(++n>20) clearInterval(t); },500); })();
+</script></body>
 </html>
