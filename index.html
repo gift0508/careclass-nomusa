@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 18:15 로그인 안내 문구">
+<meta name="cc-build" content="2026-12-10 18:20 로그인 안내 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9739,7 +9739,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const st=S[step-1]; let body;
     if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=1;x<=14;x+=1) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const c=(A.wd!=null&&A.we!=null)?{tot:A.wd*5+A.we*2}:null; body='<div class="hrs"><div class="hrow"><div><b>주중(월-금)</b></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말(토-일)</b></div><div>'+hs("we")+' 시간</div></div></div>'+
-        (c?'<div class="calc">한 주 총 <b>'+c.tot+'시간</b><br><small class="mu">단계마다 학습스타일에 따라 한 주 강의 수가 달라집니다 — 다음 화면 막대에서 확인</small></div>':'');
+        (c?'<div class="calc">나의 1주 총 공부시간 : <b>'+c.tot+'시간</b></div>':'');
     } else if(st.k==="sd"){ window.__nxSDStep=step; body=(typeof nxDdayBox==="function"?nxDdayBox():""); A.sd=window.__nxSD||"x";
     } else if(st.k==="rm"){ body=rmHTML();
     } else body='<div class="opts">'+st.o.map(function(o){ const dis=false; /* (2026-12-03) 수험 종류도 학습설계 다시 하기에서 바꿀 수 있음 — 2차→1차 전향 · 동차→한쪽 집중 */
