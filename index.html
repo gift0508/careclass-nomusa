@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 22:20 시험공부 스타일로 통일">
+<meta name="cc-build" content="2026-12-10 22:25 직접 고른 것만 색 표시">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9666,6 +9666,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
 
   const recInit=function(){ A.rs=A.rs||{}; A.rv=A.rv||{}; ccTracks().forEach(function(t){ A.rs[t]=A.rs[t]||{}; A.rv[t]=A.rv[t]||{};
       nxReqAll(t).forEach(function(si){ const nm=CC_STAGES[t][si]; if(!A.rs[t][nm]) A.rs[t][nm]=(CC_RS_REC[t]||{})[nm]||"11"; if(!A.rv[t][nm]) A.rv[t][nm]=(RV_REC[t]||{})[nm]||2; }); }); };
+  /* 내가 정하는 시험공부 스타일: 듣는 단계마다 직접 골랐는지 */
+  const ownDone=function(){ return ccTracks().every(function(t){ return nxReqAll(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).every(function(si){ const nm=CC_STAGES[t][si];
+      if(A.x&&A.x[t]&&A.x[t].indexOf(nm)>=0) return true; if(t==="1차"&&A.dw==="2") return true; return !!(A.pk&&A.pk[t]&&A.pk[t][nm]); }); }); };
   const rmHTML=function(){
     const own=A.rm==="own", opn=own;   /* (2026-12-10) 좌우 이분할: 왼쪽 = 고르기 · 오른쪽 = 내용 + 이전/다음 */
     const L='<div class="opts"><button class="opt'+(A.rm==="rec"?' on':'')+'" onclick="nxWizRM(\'rec\')"><span class="dot"></span><span><b>⭐ 시대에듀의 추천</b></span></button>'+
@@ -9682,17 +9685,17 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         const off=!!(A.x&&A.x[t]&&A.x[t].indexOf(nm)>=0), hd='<div class="rsxh"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><span class="rsxt"><button class="'+(off?'':'on')+'" onclick="nxWizX(\''+t+'\',\''+J(nm)+'\',0)">수강</button><button class="'+(off?'on':'')+'" onclick="nxWizX(\''+t+'\',\''+J(nm)+'\',1)">빼기</button></span></div>';
         if(off) return '<div class="rss off">'+hd+'<div class="rsl">이 단계는 듣지 않습니다</div></div>';
         if(t==="1차"&&A.dw==="2") return '<div class="rss">'+hd+'<div class="rsl">2차최종합격형 — 강의만 · 복습 없음</div></div>';
-        return '<div class="rss">'+hd+'<div class="rsl">시험공부 스타일</div>'+["21","11","12","10"].map(function(r){ return '<button class="rsb'+(A.rs[t][nm]===r?' on':'')+'" onclick="nxWizRS(\''+t+'\',\''+J(nm)+'\',\''+r+'\')">'+CC_RS_NAME[r]+' <small>'+CC_RS_RT[r]+(r===rr?' · 추천':'')+'</small></button>'; }).join("")+'</div>'; }).join(""); }).join("")+'</div>';
-      const c0=calc(); if(c0){ try{ h+='<div class="rsxplan">'+ccTracks().map(function(t){ return planHTML(t,c0,true); }).join("")+'</div>'; }catch(e){ console.warn(e); } } }
+        return '<div class="rss">'+hd+'<div class="rsl">시험공부 스타일</div>'+["21","11","12","10"].map(function(r){ const pk=A.pk&&A.pk[t]&&A.pk[t][nm]; return '<button class="rsb'+(pk&&A.rs[t][nm]===r?' on':'')+'" onclick="nxWizRS(\''+t+'\',\''+J(nm)+'\',\''+r+'\')">'+CC_RS_NAME[r]+' <small>'+CC_RS_RT[r]+'</small></button>'; }).join("")+'</div>'; }).join(""); }).join("")+'</div>';
+      const c0=ownDone()?calc():null; if(!ownDone()) h+='<div class="rsbox rmempty" style="text-align:center;padding:14px">단계마다 시험공부 스타일을 고르면 수강 일정이 나옵니다</div>'; if(c0){ try{ h+='<div class="rsxplan">'+ccTracks().map(function(t){ return planHTML(t,c0,true); }).join("")+'</div>'; }catch(e){ console.warn(e); } } }
     if(!A.rm) h='<div class="rsbox rmcalc rmempty">시험공부 스타일을 고르세요</div>';
-    const S=stepsOf(), ok=!!A.rm&&!(A.rm==="rec"&&!grFresh());
+    const S=stepsOf(), ok=!!A.rm&&!(A.rm==="rec"&&!grFresh())&&!(A.rm==="own"&&!ownDone());
     const nav='<div class="nav"><button class="back" onclick="nxWizGo('+(step-1)+')">← 이전</button><button class="next"'+(ok?'':' disabled')+' onclick="nxWizGo('+(step+1)+')">다음 →</button></div>';
     return '<div class="rmsplit"><div class="rml">'+L+'</div><div class="rmr">'+h+nav+'</div></div>'; };
   window.nxWizRM=function(m){ if(m==="own"){ A.rsOpen=(A.rm==="own")?!A.rsOpen:true; recInit(); } A.rm=m; draw(); };   /* (2026-12-03) 추천대로 하기: 바로 넘어가지 않고 단계별 추천 복습횟수를 보여 줌 → 「다음」 */
   window.nxCfRM=function(m){ if(m==="own") recInit(); A.rm=m; A.cfo=null; draw(); };
   window.nxCfOpen=function(k){ A.cfo=(A.cfo===k)?null:k; draw(); };
   window.nxCfRS=function(t,nm,r){ if(A.rm!=="own"){ A.rs=null; recInit(); } recInit(); A.rs[t][nm]=r; A.rm="own"; draw(); };
-  window.nxWizRS=function(t,nm,r){ recInit(); A.rs[t][nm]=r; draw(); };
+  window.nxWizRS=function(t,nm,r){ recInit(); A.rs[t][nm]=r; A.pk=A.pk||{}; A.pk[t]=A.pk[t]||{}; A.pk[t][nm]=1; draw(); };   /* (2026-12-10) 학생이 직접 누른 것만 색 표시 */
   window.nxWizX=function(t,nm,off){ A.x=A.x||{}; const L=A.x[t]=(A.x[t]||[]).filter(function(z){ return z!==nm; }); if(off) L.push(nm); if(!L.length) delete A.x[t]; const sy=window.scrollY; draw(); try{ window.scrollTo(0,sy); }catch(e){} };
   window.nxWizRV=function(t,nm,n){ recInit(); A.rv[t][nm]=n; draw(); };
   const calc=function(){ if(A.wd==null||A.we==null||!A.rm) return null; return {tot:A.wd*5+A.we*2,v:profA()}; };
@@ -9817,6 +9820,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(typeof user==="undefined"||!user) return;
     const m=ccMeGet(), v=ccProfGet();
     A={tr:trName(),mode:m.mode||null,exp:m.exp||null,opt:(ccTracks().indexOf("2차")>=0&&typeof nmOpt2==="function")?nmOpt2():null,dw:(v&&v.dw)||null,rm:(v&&v.rm)||null,rs:v&&v.rs?JSON.parse(JSON.stringify(v.rs)):null,rv:v&&v.rv?JSON.parse(JSON.stringify(v.rv)):null,x:v&&v.rm==="own"&&v.x?JSON.parse(JSON.stringify(v.x)):null,wd:v?+v.wd:null,we:v?+v.we:null};
+    A.pk=(v&&v.rm==="own"&&v.rs)?(function(){ const o={}; Object.keys(v.rs).forEach(function(t){ o[t]={}; Object.keys(v.rs[t]||{}).forEach(function(nm){ o[t][nm]=1; }); }); return o; })():{};
     step=0;
     /* 🔄 학습설계 다시 하기: 시작 화면(시대에듀의 약속)은 건너뛰고 STEP 1 수험 종류부터 (2026-12-03) — 지금 값이 골라져 있어 「다음」만 누르면 됨 */
     if(window.__nxRedo) step=1;
