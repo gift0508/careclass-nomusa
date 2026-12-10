@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 14:22 답안작성방법 3번 문구">
+<meta name="cc-build" content="2026-12-10 14:30 2차 문제풀이 불러오는 중 창">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12013,20 +12013,20 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var f=doc
 /* 1차 문제풀이 학습엔진(과목별실전문제풀이 · 진도별 검색)을 열 때 문제 은행을 받는 동안 「불러오고 있습니다」 창 (2026-12-10)
    · 이미 받아 둔 차수면 바로 열리므로 창을 띄우지 않음 */
 (function(){
-  const KEYS={combo:1,qbank:1};
+  const KEYS={combo:1,qbank:1,case2:1};
   const oe=window.openEngine; if(typeof oe!=="function") return;
   let job=0;
   const done=function(id){ if(id!==job) return; try{ ccLoading(false); }catch(e){} };
   window.openEngine=function(k){
     const r=oe.apply(this,arguments);
-    try{ if(KEYS[k]&&typeof CC_QB!=="undefined"&&!(CC_QB[TRACK]&&CC_QB[TRACK].length)){
+    try{ const TT=(k==="case2")?"2차":TRACK; if(KEYS[k]&&typeof CC_QB!=="undefined"&&!(CC_QB[TT]&&CC_QB[TT].length)){
       const id=++job; ccLoading(true,"qb"); let n=0;
       const until=Date.now()+180000;
       const tick=function(){ if(id!==job) return; n++;
         const ev=document.getElementById("engview"); if(!ev||!ev.classList.contains("open")) return done(id);
         const pend=Object.keys(CC_QB_P||{}).filter(function(t){ return !(CC_QB[t]&&CC_QB[t].length); }).map(function(t){ return CC_QB_P[t]; });
         if(pend.length){ Promise.all(pend.map(function(p){ return Promise.resolve(p).catch(function(){}); })).then(function(){ setTimeout(function(){ done(id); },300); }); return; }
-        if(CC_QB[TRACK]&&CC_QB[TRACK].length) return setTimeout(function(){ done(id); },300);
+        if(CC_QB[TT]&&CC_QB[TT].length) return setTimeout(function(){ done(id); },300);
         if(n>30||Date.now()>until) return done(id);
         setTimeout(tick,200); };
       setTimeout(tick,200); } }catch(e){}
