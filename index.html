@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 20:35 학습설계 문구">
+<meta name="cc-build" content="2026-12-10 20:45 학습설계 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9721,8 +9721,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
           return '<button class="cfs'+(on?' on':'')+'" onclick="nxCfOpen(\''+J(key)+'\')"><i class="c'+(i%5)+'"></i>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+' · <b>'+RN[r]+'</b> '+(on?'▴':'▾')+'</button>'+
             (on?'<div class="cfsub">'+["10","21","11","12"].map(function(o){ return '<button class="cfo'+(o===r?' on':'')+'" onclick="nxCfRS(\''+t+'\',\''+J(nm)+'\',\''+o+'\')">'+RN[o]+(o==="10"?' <small>(강의만)</small>':'')+(o===rr?' <span class="tag">추천</span>':'')+'</button>'; }).join("")+'</div>':''); }).join(""); }).join("");
       app.innerHTML='<div class="card cfcard">'+prog(S.concat([0]))+'<div class="q">수강 일정 재확인 후 시험공부 스타일 최종 확정</div><div class="hint"></div>'+
-        '<div class="cfseg"><button class="cfb'+(own?'':' on')+'" onclick="nxCfRM(\'rec\')">⭐ 시대에듀의 추천</button><button class="cfb'+(own?' on':'')+'" onclick="nxCfRM(\'own\')">✏️ 내가 정하는 시험공부 스타일</button></div>'+
-        '<div class="cfbox"><b>📘 단계별 시험공부 스타일 바꾸기</b><div class="cfvl">'+stg+'</div></div>'+
+        
+        '<div class="cfbox"><b>📘 단계별 시험공부 스타일 마지막으로 바꾸기</b><div class="cfvl">'+stg+'</div></div>'+
         ccTracks().map(function(t){ return planHTML(t,c,true); }).join("")+
         '<div class="nav"><button class="back" onclick="nxWizGo('+S.length+')">← 이전</button><button class="next" onclick="nxWizGo('+(S.length+2)+')">✅ 시험공부 스타일 최종 확정</button></div></div>'; return; }
     if(step>S.length+1){ const c=calc(), pl=function(v,list){ return list.map(function(x){ return '<span class="pill'+(x===v?' on':'')+'">'+E(x)+'</span>'; }).join(""); }, tn=trName();
