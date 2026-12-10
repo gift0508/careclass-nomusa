@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-09 20:40 구간 부제">
+<meta name="cc-build" content="2026-12-10 09:20 불러오는 중 안내 창">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1380,6 +1380,12 @@ function applyUser(u){
   if(badge){ badge.textContent="바로합격반 · "+(u.track||"2차")+" 트랙";badge.classList.remove("single"); }
   applyPlanLocks();
 }
+/* ═══ 불러오는 중 안내 창 (2026-12-09, 행정법 학습OS와 같은 모양) ═══ */
+window.ccLoading=function(on,kind){ let m=document.getElementById("ccLoad");
+  if(!on){ if(m) m.remove(); return; }
+  const T=kind==="plan"?["학습일정을 다시 짜는 중입니다…","새 학습설계에 맞춰 모든 강의의 일정을 다시 계산합니다. 1~2분 정도 걸릴 수 있으니 화면이 멈춘 것처럼 보여도 잠시만 기다려 주세요."]:["학습 화면을 불러오는 중입니다…","처음 접속하거나 학습일정을 바꾼 직후에는 1~2분 정도 걸릴 수 있습니다. 화면이 멈춘 것처럼 보여도 잠시만 기다려 주세요."];
+  if(!m){ m=document.createElement("div"); m.id="ccLoad"; document.body.appendChild(m); }
+  m.innerHTML='<div class="ccld" role="status" aria-live="polite"><div class="ccsp"></div><div class="ccldt">'+T[0]+'</div><p>'+T[1]+'</p></div>'; };
 async function ccLogin(){
   const id=(document.getElementById("fId").value||"").trim();
   const pw=document.getElementById("fPw").value||"";
@@ -1419,6 +1425,10 @@ async function ccAfterAuth(au){
   await ccEnter(pf);
 }
 async function ccEnter(pf){
+  try{ ccLoading(1,"load"); }catch(e){}   /* (2026-12-09) 학습 화면을 불러오는 중 안내 — 화면이 다 그려지면 닫힘 */
+  try{ await ccEnter0(pf); } finally { requestAnimationFrame(function(){ setTimeout(function(){ try{ ccLoading(0); }catch(e){} },900); }); }
+}
+async function ccEnter0(pf){
   try{ window.__ccNick=(pf&&pf.nickname)?String(pf.nickname):""; }catch(e){}
   try{ await ccPull(pf.id); ccUid=pf.id; }
   catch(e){ ccUid=null; console.warn(e); toast("저장된 학습 기록을 불러오지 못했습니다 — 새로고침하면 다시 불러옵니다 (이번 접속 기록은 저장되지 않습니다)"); }
@@ -9823,6 +9833,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   };
   const finish=function(){
     if(prev()) return;
+    if(!finish.__go){ try{ ccLoading(1,"plan"); }catch(e){} finish.__go=1; requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(function(){ try{ finish(); }finally{ finish.__go=0; setTimeout(function(){ try{ ccLoading(0); }catch(e){} },500); } },30); }); }); return; }   /* (2026-12-09) 학습일정을 다시 짜는 중 안내 */
     try{ if(typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid) sb.rpc("cc_set_my_track",{p_track:user.track}).then(function(r){ if(r&&r.error){ console.warn(r.error); try{ toast("수험 종류를 서버에 저장하지 못했습니다 — 관리자에게 알려 주세요"); }catch(e){} } },function(e){ console.warn(e); }); }catch(e){}
     const v=profA(); v.at=new Date().toISOString(); if(v.rm!=="own"){ delete v.rs; delete v.rv; delete v.x; } WR("cc_prof",v);
     try{ localStorage.removeItem("cc_rvn"); }catch(e){}   /* 학습스타일은 단계별로 (2026-11-21) */
@@ -11776,6 +11787,11 @@ setInterval(hookFrames,1000); hookFrames();
 });window.__ccReadSrc=F.toString();F(window);})();
 </script>
 <style>
+#ccLoad{position:fixed;inset:0;z-index:99990;background:rgba(120,130,150,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#ccLoad .ccld{background:#fff;color:#000;border-radius:16px;max-width:420px;width:100%;padding:22px 26px 24px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+#ccLoad .ccsp{width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:4px solid #dce6f5;border-top-color:rgb(0,70,210);animation:ccspin .9s linear infinite}
+#ccLoad .ccldt{font-size:18px;font-weight:800;margin-bottom:8px}#ccLoad p{margin:0;font-size:14.5px;font-weight:700;line-height:1.65}
+@keyframes ccspin{to{transform:rotate(360deg)}}
 html[data-theme="dark"] .brand,html[data-theme="dark"] .gbrand,html[data-theme="dark"] .brand .nmtitlewrap,html[data-theme="dark"] .gbrand .nmtitlewrap{color:#fff!important}
 html[data-theme="dark"] .brand small,html[data-theme="dark"] .gsub{color:#E8B93C!important}
 #nxExamBox{margin:0;text-align:left;padding:12px 16px;border:2px solid #C9A227;border-radius:12px;background:light-dark(#fffdf5,#13233f);line-height:1.8}
