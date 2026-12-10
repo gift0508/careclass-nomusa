@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 19:30 학습설계 문구">
+<meta name="cc-build" content="2026-12-10 19:50 학습설계 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9632,11 +9632,12 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const b={wd:A.wd,we:A.we,r:"11",rm:"rec",rs:{},rv:A.rv||{}};
     try{ A.gr=ccGradeOf(t,b,st); }catch(e){ console.warn(e); A.gr=null; } return A.gr; };
   const grHead=function(){ const G=A.gr; if(!G) return ''; const sub=G.t==="2차"?"문제풀이 · 테마특강":"문제풀이 · 기출특강";
-    const T={g:["🟢 넉넉함","<br>1. 시험일 "+(G.buf===3?"3일":"2주")+" 전에 끝나는 일정<br>2. 취약 과목은 특강으로 보완 가능"],
-             y:["🟡 맞음","남은 기간과 공부시간에 맞는 복습횟수입니다"],
-             o:["🟠 빠듯함",(G.lv>=GR_MAX?"강의를 먼저 모두 듣도록 짰습니다":"강의를 모두 듣고 남는 시간은 문제풀이 복습부터 넣었습니다")+(G.plus?" · 주중 하루 "+(G.wd+G.plus)+"시간으로 늘리면 추천 복습을 모두 할 수 있습니다":"")],
-             r:["🔴 부족함","복습 없이 강의만 들어도 마감까지 다 듣기 어렵습니다"+(G.plus?" · 주중 하루 "+(G.wd+G.plus)+"시간으로 늘려 보세요":" · 공부시간을 늘려 보세요")]}[G.g];
-    return '<div class="grh gr-'+G.g+'"><b>'+T[0]+'</b> <span>'+T[1]+'</span>'+(G.g==="g"?'':'<small>필수강의 마감 '+ccMD(G.dl)+' ('+ccBufLbl(G.buf)+')</small>')+'</div>'; };
+    const T={g:["","1. 시험일 "+(G.buf===3?"3일":"2주")+" 전에 끝나는 일정<br>2. 취약 과목은 특강으로 보완 가능"],
+             y:["",""],
+             o:["",""],
+             r:["","1. 시험일 "+(G.buf===3?"3일":"2주")+" 전을 넘어가는 일정. 「✏️ 내가 정하는 시험공부 방법」으로 시험공부 스타일을 조정하여 시험일 전에 끝내세요."]}[G.g];
+    if(!T[0]&&!T[1]) return '';   /* (2026-12-10) 맞음 · 빠듯함 문구 없앰 */
+    return '<div class="grh gr-'+G.g+'">'+(T[0]?'<b>'+T[0]+'</b> ':'')+'<span>'+T[1]+'</span>'+(G.g==="g"?'':'<small>필수강의 마감 '+ccMD(G.dl)+' ('+ccBufLbl(G.buf)+')</small>')+'</div>'; };
 
   const recInit=function(){ A.rs=A.rs||{}; A.rv=A.rv||{}; ccTracks().forEach(function(t){ A.rs[t]=A.rs[t]||{}; A.rv[t]=A.rv[t]||{};
       nxReqAll(t).forEach(function(si){ const nm=CC_STAGES[t][si]; if(!A.rs[t][nm]) A.rs[t][nm]=(CC_RS_REC[t]||{})[nm]||"11"; if(!A.rv[t][nm]) A.rv[t][nm]=(RV_REC[t]||{})[nm]||2; }); }); };
@@ -9646,7 +9647,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       '<button class="opt'+(own?' on':'')+'" onclick="nxWizRM(\'own\')"><span class="dot"></span><span><b>✏️ 내가 정하는 시험공부 방법 '+(opn?'▴':'▾')+'</b></span></button></div>';
     if(A.rm==="rec"){ grRun(); h+='<div class="rsbox recbox">'+grHead()+'<div class="rech">⭐ 단계별 추천 복습횟수</div>'+ccTracks().map(function(t){ return (ccIsDual()?'<div class="rst">'+t+'</div>':'')+nxReqAll(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si){ const nm=CC_STAGES[t][si], rr=((A.gr&&A.gr.t===t)?A.gr.rs[nm]:null)||(CC_RS_REC[t]||{})[nm]||"11";
         if(t==="1차"&&A.dw==="2") return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl">2차중심형 — 강의만 · 복습 없음</div></div>';
-        return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl"><b>'+CC_RS_NAME[rr]+'</b> <small>'+CC_RS_RT[rr]+'</small></div></div>'; }).join(""); }).join("")+'<div class="recnote" style="border:2px solid rgb(0,140,40);border-radius:10px;padding:10px 14px;margin-top:12px;line-height:1.8">시대에듀의 추천 확정이면 「다음 →」 버튼<br>단계별로 조정하려면 「✏️ 내가 정하는 시험공부 방법」 버튼</div></div>'; }
+        return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl"><b>'+CC_RS_NAME[rr]+'</b> <small>'+CC_RS_RT[rr]+'</small></div></div>'; }).join(""); }).join("")+'<div class="recnote" style="border:2px solid rgb(0,140,40);border-radius:10px;padding:10px 14px;margin-top:12px;line-height:1.8">🟢 시대에듀의 추천 확정이면 「다음 →」 버튼<br>단계별로 조정하려면 「✏️ 내가 정하는 시험공부 방법」 버튼</div></div>'; }
     if(opn){ recInit(); h+='<div class="rsbox">'+ccTracks().map(function(t){ return (ccIsDual()?'<div class="rst">'+t+'</div>':'')+nxReqAll(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si){ const nm=CC_STAGES[t][si], rr=(CC_RS_REC[t]||{})[nm]||"11", rv0=(RV_REC[t]||{})[nm]||2;
         const off=!!(A.x&&A.x[t]&&A.x[t].indexOf(nm)>=0), hd='<div class="rsxh"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><span class="rsxt"><button class="'+(off?'':'on')+'" onclick="nxWizX(\''+t+'\',\''+J(nm)+'\',0)">수강</button><button class="'+(off?'on':'')+'" onclick="nxWizX(\''+t+'\',\''+J(nm)+'\',1)">빼기</button></span></div>';
         if(off) return '<div class="rss off">'+hd+'<div class="rsl">이 단계는 듣지 않습니다</div></div>';
@@ -11559,6 +11560,10 @@ html:not(.ccadm-entry) .gadm-only{display:none!important}
 #nxWiz .recbox .rsl{font-size:13.5px;text-align:right}
 #nxWiz .recbox .rsl small{color:#6b7488;margin-left:4px}
 #nxWiz .recbox .recnote{font-size:12px;color:#6b7488;margin-top:8px}
+html #nxWiz .recbox .recnote{word-break:keep-all}
+html #nxWiz .recbox .rss{flex-wrap:wrap;align-items:center;padding:10px 14px;box-sizing:border-box;max-width:100%;overflow:hidden}
+html #nxWiz .recbox .rss h4{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+html #nxWiz .recbox .rsl{flex:0 1 auto;min-width:0;margin:0;word-break:keep-all;overflow-wrap:anywhere}
 </style>
 
 <style id="ddayCss">
