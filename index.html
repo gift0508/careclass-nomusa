@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 19:30 없앤 기능 정리 · 문제 은행 보관 · 백업">
+<meta name="cc-build" content="2026-12-10 17:30 로그인 안내 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -807,7 +807,6 @@ window.ccStu=function(){ try{ return !(window.adminAuthed||window.ccViewUid||win
       <input id="fNew2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')ccChangePw()">
       <div class="gerr" id="gerr2"></div>
       <button class="btn gbtn" onclick="ccChangePw()">비밀번호 바꾸고 시작하기 →</button>
-      <button class="quickbtn" onclick="logout()">다른 아이디로 로그인</button>
     </div>
     
     <div class="gdivider gadm-only"></div>
@@ -1475,7 +1474,7 @@ function openUpgrade(feat){
   const fmsg=feat?('🔒 <b class="upfeat">'+feat+'</b>은(는) 바로합격반 전용 기능입니다.<br>'):'';
   document.getElementById("upBody").innerHTML=`
     <h3>바로합격반 회원가입</h3>
-    <div style="margin:4px 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,185,60,.10);line-height:1.7;font-size:.92rem">${fmsg}<div>📌 <b>시대에듀 공인노무사 수강자</b>만 이용가능</div><div>· 시대에듀 수강신청 → 회원가입</div><div>· <b>성명</b>과 <b>연락처</b>로 수강여부 확인</div><div>· 아이디와 임시비번 <b>연락처</b>로 전송</div><div>· 로그인 시 아이디는 <b>연락처 번호</b></div></div>
+    <div style="margin:4px 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,185,60,.10);line-height:1.7;font-size:.92rem">${fmsg}<div>📌 <b>시대에듀 공인노무사 수강자</b>만 이용가능</div><div>· 시대에듀 수강신청 → 바로합격회원가입</div><div>· <b>성명</b>과 <b>연락처</b>로 수강여부 확인</div><div>· 임시비번 <b>연락처</b>로 전송</div><div>· 로그인 시 아이디는 <b>연락처 번호</b></div></div>
     <label>성명</label><input id="upName" type="text" maxlength="20" autocomplete="name" placeholder="시대에듀 가입 시 이름과 같은 이름">
     <label>회원가입시 연락처</label><input id="upPhone" type="tel" placeholder="010-0000-0000" maxlength="13" autocomplete="tel">
     <label>연락처 확인</label><input id="upPhone2" type="tel" placeholder="연락처를 한 번 더 적어 주세요" maxlength="13" autocomplete="off">
