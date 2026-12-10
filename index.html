@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 09:40 학습일정 안내 문구">
+<meta name="cc-build" content="2026-12-10 10:10 이용권 사용처 줄바꿈">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10367,7 +10367,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
 <script>
 /* ═══ 🎁 이용권 선물하기 (2026-11-21) — 시상 이용권만 · 수강생 아이디로만 · 한 달 최대 2장 · 되돌릴 수 없음 · 관리자 기록
    SQL: nomusa_gift.sql ═══ */
-(function(){
+(function(){ return;   /* (2026-12-10) 이용권 주고받기 기능 삭제 */
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   const G={info:null,err:null,peek:null,login:"",n:1};
   const box=function(){ const b=document.getElementById("ccTkBody"); if(!b) return null; let g=document.getElementById("ccGift"); if(!g){ g=document.createElement("div"); g.id="ccGift"; const big=b.querySelector(".tkuse")||b.querySelector(".tkbig"); if(big&&big.nextSibling) b.insertBefore(g,big.nextSibling); else b.appendChild(g); } return g; };
@@ -11477,15 +11477,14 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
     if(!b) return '<div class="tksub">불러오는 중…</div>';
     const zc=b.zc_cost!=null?b.zc_cost:setv("zc_cost",3), wb=setv("wrongbook_cost",3), fb=setv("fullbook_cost",8);
     return '<div class="tkv2">'+
-      '<div class="gk hof"><b>🏆 시상이용권</b><span class="big">남은 <b>'+b.hof_left+'장</b> <small>· 받은 '+b.hof+'장</small></span><small>명예의 전당 2주 순위 1~3위 (2주 45시간 이상)</small><small>먼저 씁니다</small></div>'+
-      '<div class="gk gift"><b>🎁 선물이용권</b><span class="big">남은 <b>'+b.gift_left+'장</b></span>'+
-        '<small>2차 간편 실력점검 답안 '+b.case_per+'회 제출마다 1장 · 정밀 실력진단 답안 '+b.zc_per+'회 제출마다 1장 (2주 최대 '+b.gift_limit+'장)</small>'+
-        '<span class="pg">간편 실력점검 다음 선물까지 '+b.case_next+'회 · 정밀 실력진단 다음 선물까지 '+b.zc_next+'회 · 이번 2주 받은 선물 '+b.gift_2w+' / '+b.gift_limit+'장</span></div>'+
-      '<div class="use"><b>쓰는 곳</b> — ✍️ 정밀 실력진단 받기 <b>'+zc+'장</b> <small>(2주에 '+b.zc_limit+'회까지 · 이번 2주 '+b.zc_2w+'회)</small></div>'+
-      '<div class="note">쓰는 순서: 시상이용권 → 선물이용권 · 이용권은 환급 대상이 아닙니다 · 같은 문제의 간편 실력점검은 하루 1회만, 점수가 나온 답안만 셉니다</div></div>'; };
+      '<div class="gk hof"><b>🏆 이용권개근상</b><span class="big">남은 <b>'+b.hof_left+'장</b></span><small>명예의 전당 2주 순위 1등: 3장, 2등: 2장, 3등: 1장</small><small>이용권열심상보다 먼저 소진됩니다.</small></div>'+
+      '<div class="gk gift"><b>🎁 이용권열심상</b><span class="big">남은 <b>'+b.gift_left+'장</b></span>'+
+        '<small>간편 실력점검 답안 제출 '+b.case_per+'회마다 1장, 정밀 실력진단 답안 제출 '+b.zc_per+'회마다 1장</small></div>'+
+      '<div class="use"><b>이용권 사용처</b> — 정밀 실력진단 받기 (1부당 이용권 '+zc+'장 소진)<br>이용권은 환급 대상이 아닙니다</div>'+
+      '</div>'; };
   const logHTML=function(){ const L=(typeof CC_TK!=="undefined"&&CC_TK.log)||[];
     return '<div class="tkh">받은 · 쓴 내역</div><div class="tklog">'+(L.length?L.slice(0,40).map(function(x){ const cls=x.delta>0?"p":(x.delta<0?"m":"");
-      return '<div class="tkrow"><span class="tkt">'+(typeof ccTkDate==="function"?ccTkDate(x.created_at):"")+'</span><span class="tkr">'+E(x.reason||"")+'</span><span class="tkd '+cls+'">'+(x.delta>0?"+":"")+x.delta+'장</span></div>'; }).join(""):'<div class="tksub" style="padding:10px">아직 내역이 없습니다</div>')+'</div>'; };
+      return '<div class="tkrow"><span class="tkt">'+(typeof ccTkDate==="function"?ccTkDate(x.created_at):"")+'</span><span class="tkr">'+E(String(x.reason||"").replace(/^선물이용권/,"이용권열심상").replace(/간단첨삭/g,"간편 실력점검").replace(/축문첨삭|실전답안첨삭/g,"정밀 실력진단"))+'</span><span class="tkd '+cls+'">'+(x.delta>0?"+":"")+x.delta+'장</span></div>'; }).join(""):'<div class="tksub" style="padding:10px">아직 내역이 없습니다</div>')+'</div>'; };
   /* 🎫 내 이용권 창 */
   window.ccTkRender=function(){ const body=document.getElementById("ccTkBody"); if(!body) return;
     body.innerHTML='<h3>🎫 내 이용권</h3><div class="tkbig"><b>'+CC_TK.n+'</b>장 남음</div><div id="tkV2">'+info()+'</div>'+logHTML();
@@ -11499,15 +11498,15 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
   /* 간편 실력점검 제출 → 서버에 셈 (7회마다 선물이용권) */
   window.ccCaseSubmit=async function(qid,pct){ if(typeof sb==="undefined"||!sb||typeof ccUid==="undefined"||!ccUid||window.ccPreview||window.ccViewUid) return;
     try{ const r=await sb.rpc("cc_case_submit",{p_qid:String(qid),p_pct:Math.round(pct||0)}); if(r.error) throw r.error; const d=r.data||{};
-      if(d.gift>0){ try{ await ccTkLoad(); ccTkChip(); }catch(e){} toast("🎁 간편 실력점검 "+d.total+"회 — 선물이용권 1장을 받았습니다"); }
-      else if(d.counted) toast("간편 실력점검 "+d.total+"회째 — 선물이용권까지 "+d.next+"회"); TK.at=0;
+      if(d.gift>0){ try{ await ccTkLoad(); ccTkChip(); }catch(e){} toast("🎁 간편 실력점검 "+d.total+"회 — 이용권열심상 1장을 받았습니다"); }
+      else if(d.counted) toast("간편 실력점검 "+d.total+"회째 — 이용권열심상까지 "+d.next+"회"); TK.at=0;
     }catch(e){ console.warn("[간편 실력점검 셈]",e); } };
   /* 관리자: 🎫 이용권 현황 (시상 · 선물) + 설정 */
   const admBox=function(){ let p=document.getElementById("ccGiftAdm"); if(p) return p; const s=document.getElementById("ccSubs"); const pn=s&&s.closest(".panel"); if(!pn) return null;
     p=document.createElement("div"); p.className="panel"; p.id="ccGiftAdm"; p.style.marginTop="22px"; pn.parentNode.insertBefore(p,pn.nextSibling); return p; };
   window.ccGiftAdmLoad=async function(){ const p=admBox(); if(!p||typeof sb==="undefined"||!sb) return;
-    p.innerHTML='<h3>🎫 이용권 현황</h3><div class="sub">시상이용권(명예의 전당) · 선물이용권(간편 실력점검 · 정밀 실력진단 제출) · 쓰는 순서 시상 → 선물 · 환급 대상 아님</div>'+
-      '<div class="wbrow" id="ccTkSetV2"><b>⚙️ 규칙</b> 간편 실력점검 <input id="tsCase" type="number" min="1" max="50">회마다 1장 · 정밀 실력진단 <input id="tsZcPer" type="number" min="1" max="50">회마다 1장 · 선물 2주 최대 <input id="tsGift" type="number" min="0" max="50">장 · 정밀 실력진단 1회 <input id="tsZcCost" type="number" min="0" max="20">장 · 정밀 실력진단 2주 최대 <input id="tsZcLim" type="number" min="0" max="50">회 <button class="mini" onclick="ccTkSaveV2()">저장</button></div>'+
+    p.innerHTML='<h3>🎫 이용권 현황</h3><div class="sub">이용권개근상(명예의 전당) · 이용권열심상(간편 실력점검 · 정밀 실력진단 제출) · 쓰는 순서 개근상 → 열심상 · 환급 대상 아님</div>'+
+      '<div class="wbrow" id="ccTkSetV2"><b>⚙️ 규칙</b> 간편 실력점검 <input id="tsCase" type="number" min="1" max="50">회마다 1장 · 정밀 실력진단 <input id="tsZcPer" type="number" min="1" max="50">회마다 1장 · 열심상 2주 최대 <input id="tsGift" type="number" min="0" max="50">장 · 정밀 실력진단 1회 <input id="tsZcCost" type="number" min="0" max="20">장 · 정밀 실력진단 2주 최대 <input id="tsZcLim" type="number" min="0" max="50">회 <button class="mini" onclick="ccTkSaveV2()">저장</button></div>'+
       '<div id="ccTkAdmV2">불러오는 중…</div>';
     try{ const st=await sb.from("cc_settings").select("key,value").in("key",["case_per","zc_per","gift_limit_2w","zc_cost","zc_limit_2w"]); const M={}; (st.data||[]).forEach(function(x){ M[x.key]=x.value; });
       const put=function(id,k,d){ const el=document.getElementById(id); if(el) el.value=M[k]!=null&&M[k]!==""?M[k]:d; };
@@ -11955,9 +11954,9 @@ window.CC_FAQ=[
     "④같은 강의는 한 번만 인정하고, 하루 공부시간은 사이트 시간과 합쳐 14시간까지입니다."]],
    ["이용권의 사용처와 이용권 획득 방법은 무엇일까요?",[
     "①이용권의 사용처: 2차문제풀이(정밀실력진단)에 사용됩니다.",
-    "②이용권 획득 방법: 시상이용권(명예의 전당)과 선물이용권(꾸준히 낸 학생)이 있습니다.",
-    "③시상이용권(명예의 전당): 2주 동안 45시간 이상 공부한 학생 중에서 1위는 3장, 2위는 2장, 3위는 1장을 받습니다.",
-    "④선물이용권 (꾸준히 낸 학생): 2차문제풀이(간편실력점검)답안을 7회 낼 때마다 1장을 받습니다. 점수가 나온 답안만 셉니다. 2차문제풀이(정밀실력진단)답안을 5회 낼 때마다 1장을 받습니다."]],
+    "②이용권 획득 방법: 이용권개근상(명예의 전당)과 이용권열심상(꾸준히 낸 학생)이 있습니다.",
+    "③이용권개근상(명예의 전당): 2주 동안 45시간 이상 공부한 학생 중에서 1위는 3장, 2위는 2장, 3위는 1장을 받습니다.",
+    "④이용권열심상 (꾸준히 낸 학생): 2차문제풀이(간편실력점검)답안을 7회 낼 때마다 1장을 받습니다. 점수가 나온 답안만 셉니다. 2차문제풀이(정밀실력진단)답안을 5회 낼 때마다 1장을 받습니다."]],
    ["질문함에는 무엇을 질문할까요?",[
     "①교재 문장이나 도표가 이해되지 않는 부분, 강의에서 설명한 법리나 판례의 뜻, 조문, 판례, 학설끼리 헷갈리는 부분입니다.",
     "②1차 문제풀이 중 정답 해설을 읽어도 왜 그 답인지 이해되지 않는 부분입니다. 틀린 선지가 왜 틀렸는지 궁금한 부분입니다.",
