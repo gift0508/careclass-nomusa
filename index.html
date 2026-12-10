@@ -8,7 +8,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 16:10 기본 이용권 3장">
+<meta name="cc-build" content="2026-12-10 16:25 강의 보러 가기 바로 연결">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -11842,13 +11842,13 @@ html body .st.mynote button.lgo{display:inline-block!important;padding:9px 18px!
 /* ▶ 강의 보러 가기 (2026-12-07) — 「📷 나의노트 올리기」 자리를 바꿈
    · 누르면 시대에듀 내강의실을 새 창으로 열고, 누른 때를 서버에 남김 (cc_lec_go)
    · 그 강의를 수강완료 체크하면 서버가 강의시간을 계산해 명예의 전당 공부시간에 더함 (cc_lec_done) — 계산식은 nomusa_lec_time.sql (수강생에게 보이지 않음) */
-window.CC_MYCLASS_URL="https://www.sdedu.co.kr/";   /* 시대에듀 내강의실 주소 */
+window.CC_MYCLASS_URL="https://www.sdedu.co.kr/cp/?cat_id=001092";   /* 시대에듀 공인노무사 홈페이지 — 수강생이 여기서 내강의실로 감 (2026-12-10) */
 (function(){
   const live=function(){ return typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid&&!window.ccPreview&&!window.ccViewUid; };
   const J=function(x){ return String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); };
   window.ccMyNoteRow=function(o){ if(!o||!o.key||window.ccViewUid) return '';
     return '<div class="st mynote" onclick="event.stopPropagation()"><button type="button" class="lgo" onclick="ccLecGo(\''+J(o.key)+'\')">▶ 강의 보러 가기</button></div>'; };
-  window.ccLecGo=function(key){ try{ window.open(window.CC_MYCLASS_URL,"_blank","noopener"); }catch(e){}
+  window.ccLecGo=function(key){ try{ const _a=document.createElement("a"); _a.href=window.CC_MYCLASS_URL; _a.target="_blank"; _a.rel="noopener noreferrer"; _a.referrerPolicy="no-referrer"; document.body.appendChild(_a); _a.click(); _a.remove(); }catch(e){ try{ window.open(window.CC_MYCLASS_URL,"_blank","noopener,noreferrer"); }catch(e2){} }   /* (2026-12-10) 우리 사이트에서 왔다는 정보를 보내지 않음 — 시대에듀가 다른 사이트에서 온 방문을 popkon으로 넘김 */
     if(live()){ try{ sb.rpc("cc_lec_go",{p_key:"0|"+key}).then(function(r){ if(r&&r.error) console.warn("[강의 보러 가기]",r.error); }); }catch(e){} } };
   const lenOf=function(k){ try{ const lk=k.slice(2), t=lk.split("|")[0]; const T=(t==="1차"||t==="2차")?t:TRACK;
       const f=ccFlat(T,ccPlanOf(T)); const o=f.filter(function(x){ return x.key===lk||(T+"|"+x.key)===lk; })[0];
