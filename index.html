@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 21:25 학습설계 문구">
+<meta name="cc-build" content="2026-12-10 21:50 추천은 시험일 안으로">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9601,15 +9601,19 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   /* 단계별 학습스타일 · 학습스타일 (2026-11-21) */
   const RV_REC={"1차":{"기본이론":1,"문제풀이":3,"핵지총특강":2,"기출특강":2},"2차":{"핵심이론":2,"문제풀이":3,"답안작성특강":2,"테마특강":2}};
   window.CC_RV_REC=RV_REC;
-  const profA=function(){ const g=(A.rm==="rec"&&A.gr&&!ccIsDual())?A.gr:null; const rs=g?(function(){ const o=JSON.parse(JSON.stringify(A.rs||{})); o[g.t]=Object.assign({},o[g.t]||{},g.rs); return o; })():(A.rs||{});
-    const v={wd:A.wd,we:A.we,r:"11",rm:g?"own":(A.rm||"rec"),rs:rs,rv:A.rv||{}}; if(g) v.gr=g.g; if(!g&&A.rm==="own"&&A.x) v.x=JSON.parse(JSON.stringify(A.x)); if(ccIsDual()) v.dw=A.dw||"1"; return v; };
+  const profA=function(){ const g=(A.rm==="rec"&&A.gr)?A.gr:null; const rs=g?(function(){ const o=JSON.parse(JSON.stringify(A.rs||{})); Object.keys(A.grs||{}).forEach(function(t){ const G=A.grs[t]; if(G) o[t]=Object.assign({},o[t]||{},G.rs); }); return o; })():(A.rs||{});
+    const v={wd:A.wd,we:A.we,r:"11",rm:g?"own":(A.rm||"rec"),rs:rs,rv:A.rv||{}}; if(g) v.gr=g.g; if(g){ Object.keys(A.grs||{}).forEach(function(t){ const G=A.grs[t]; if(G&&G.skip){ v.x=v.x||{}; v.x[t]=[G.skip]; } }); } if(!g&&A.rm==="own"&&A.x) v.x=JSON.parse(JSON.stringify(A.x)); if(ccIsDual()) v.dw=A.dw||"1"; return v; };
   /* 🎯 추천학습스타일 자동 판정 (2026-12-03) — 남은 기간 × 1주 공부시간으로 🟢 넉넉함 · 🟡 맞음 · 🟠 빠듯함 · 🔴 부족함
      🟢 필요한 날 × 1.5 ≤ 쓸 수 있는 날 / 🟡 추천 복습이 마감 안에 / 🟠 복습을 줄이면 마감 안에 / 🔴 복습을 최소로 해도 넘김
      마감 = 시험 2주 전 (시작일에 3개월 이하 남으면 시험 3일 전) · 진도가 밀려 다시 설계하면 남은 강의만 계산 */
   const GR_NM={"1차":["기본이론","문제풀이","기출특강"],"2차":["핵심이론","문제풀이","테마특강"]};
   /* 단계별 복습 [기본이론·핵심이론, 문제풀이, 기출·테마] — 위에서부터 추천 → 아래로 갈수록 복습을 덜어 냄
      거꾸로 보면: 강의만 듣는 것으로 먼저 계산 → 남는 시간은 문제풀이 복습(1·2·3회) → 기출·테마 복습 → 기본이론 복습 (2026-12-03) */
-  const GR_LV=[["21","12","11"],["10","12","11"],["10","12","21"],["10","12","10"],["10","11","10"],["10","21","10"],["10","10","10"]];
+  /* (2026-12-10 강사 확정) 시대에듀 추천 복습 차감 순서 — [기본이론(핵심이론), 문제풀이, 기출특강(테마특강)]
+     0: 1 · 3 · 2 → ① 문제풀이 3→2 → ② 기출특강 2→1 → ③ 문제풀이 2→1 → ④ 기본이론 1→0
+     그래도 시험일 안에 안 들어오면 마지막으로 ⑤ 기출특강(2차는 테마특강 · 답안작성특강) 수강 생략 */
+  const GR_LV=[["21","12","11"],["21","11","11"],["21","11","21"],["21","21","21"],["10","21","21"],["10","21","21"]];
+  const GR_SKIP={"1차":"기출특강","2차":"테마특강"};   /* 마지막 단계(GR_MAX)에서 빼는 단계 */
   const GR_MAX=GR_LV.length-1;
   const grLevel=function(t,lv){ const n=GR_NM[t==="2차"?"2차":"1차"], L=GR_LV[Math.min(lv,GR_MAX)], o={}; o[n[0]]=L[0]; o[n[1]]=L[1]; o[n[2]]=L[2];
     if(t==="2차") o["답안작성특강"]=o["테마특강"]; else o["핵지총특강"]=o["기출특강"]; return o; };
@@ -9621,23 +9625,31 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     return null; };
   window.ccGradeOf=function(t,base,start){ start=start||ccToday();
     const ex=ccExamDate(t,start), left=Math.round((ex-start)/864e5), buf=left<=92?3:14, dl=ccAddDays(ex,-buf), avail=Math.round((dl-start)/864e5)+1;
-    const mk=function(lv,wd){ const v=JSON.parse(JSON.stringify(base)); if(wd!=null) v.wd=wd; v.rm="own"; v.rs=v.rs||{}; v.rs[t]=Object.assign({},v.rs[t]||{},grLevel(t,lv)); return v; };
+    const mk=function(lv,wd){ const v=JSON.parse(JSON.stringify(base)); if(wd!=null) v.wd=wd; v.rm="own"; v.rs=v.rs||{}; v.rs[t]=Object.assign({},v.rs[t]||{},grLevel(t,lv)); if(lv>=GR_MAX){ v.x=v.x||{}; v.x[t]=[GR_SKIP[t==="2차"?"2차":"1차"]]; } return v; };
     const need=function(lv,wd){ const f=grSim(t,mk(lv,wd),start); return f?Math.round((f-start)/864e5)+1:Infinity; };
     const n0=need(0); let g, lv=0;
-    if(n0*1.5<=avail) g="g"; else if(n0<=avail) g="y"; else { g="r"; lv=GR_MAX; for(let k=1;k<=GR_MAX;k++){ if(need(k)<=avail){ g="o"; lv=k; break; } } }
-    let plus=0; if(g==="o"||g==="r"){ const tg=g==="o"?0:GR_MAX; for(let h=1;(+base.wd)+h<=14;h++){ if(need(tg,(+base.wd)+h)<=avail){ plus=h; break; } } }
-    return {t:t,g:g,lv:lv,rs:grLevel(t,lv),buf:buf,dl:dl,ex:ex,avail:avail,need:n0,plus:plus,wd:+base.wd}; };
-  const grRun=function(){ A.gr=null; if(ccIsDual()||A.wd==null||A.we==null) return null; const t=ccTracks()[0];
+    const availEx=Math.round((ex-start)/864e5);   /* 시험 전날까지 */
+    if(n0*1.5<=avail) g="g"; else if(n0<=avail) g="y"; else { g="x"; lv=GR_MAX; for(let k=1;k<GR_MAX;k++){ if(need(k)<=avail){ g="o"; lv=k; break; } }
+      /* (2026-12-10) 시대에듀의 추천은 무조건 시험일 안으로 — 마감(2주 전)에 못 맞추면 시험 전날까지 끝나는 복습횟수로 · 기출특강 수강 생략은 맨 마지막 */
+      if(g==="x"){ for(let k=0;k<=GR_MAX;k++){ if(need(k)<=availEx){ g="r"; lv=k; break; } } }
+      if(g==="r"&&lv>=GR_MAX&&need(GR_MAX)<=avail) g="o"; }   /* 기출특강을 빼고 2주 전까지 끝나면 「넘어가는 일정」 안내 없음 */
+    let plus=0; if(g==="o"){ for(let h=1;(+base.wd)+h<=14;h++){ if(need(0,(+base.wd)+h)<=avail){ plus=h; break; } } }
+    if(g==="x"){ for(let h=1;(+base.wd)+h<=14;h++){ if(need(GR_MAX,(+base.wd)+h)<=availEx){ plus=h; break; } } }
+    return {t:t,g:g,lv:lv,rs:grLevel(t,lv),skip:lv>=GR_MAX?GR_SKIP[t==="2차"?"2차":"1차"]:null,buf:buf,dl:dl,ex:ex,avail:avail,need:n0,plus:plus,wd:+base.wd}; };
+  const grRun=function(){ A.gr=null; A.grs={}; if(A.wd==null||A.we==null) return null;   /* (2026-12-10) 동차도 1차 · 2차 각각 판정 */
     let st=ccToday(); try{ if(window.__nxSD){ const x=new Date(window.__nxSD+"T00:00:00"); if(x>st) st=x; } }catch(e){}
-    const b={wd:A.wd,we:A.we,r:"11",rm:"rec",rs:{},rv:A.rv||{}};
-    try{ A.gr=ccGradeOf(t,b,st); }catch(e){ console.warn(e); A.gr=null; } return A.gr; };
-  const grHead=function(){ const G=A.gr; if(!G) return ''; const sub=G.t==="2차"?"문제풀이 · 테마특강":"문제풀이 · 기출특강";
+    const b={wd:A.wd,we:A.we,r:"11",rm:"rec",rs:{},rv:A.rv||{}}; if(ccIsDual()) b.dw=A.dw||"1";
+    ccTracks().forEach(function(t){ try{ A.grs[t]=ccGradeOf(t,b,st); }catch(e){ console.warn(e); } });
+    A.gr=A.grs[ccTracks()[0]]||null; return A.gr; };
+  const grHead1=function(G,lab){ if(!G) return ''; const sub=G.t==="2차"?"문제풀이 · 테마특강":"문제풀이 · 기출특강";
     const T={g:["","1. 시험일 "+(G.buf===3?"3일":"2주")+" 전에 끝나는 일정<br>2. 취약 과목은 특강으로 보완 가능"],
              y:["",""],
              o:["",""],
-             r:["","1. 시험일 "+(G.buf===3?"3일":"2주")+" 전을 넘어가는 일정. 「✏️ 내가 정하는 시험공부 스타일」으로 시험공부 스타일을 조정하여 시험일 전에 끝내세요."]}[G.g];
+             r:["","1. 시험일 "+(G.buf===3?"3일":"2주")+" 전을 넘어가는 일정. 「✏️ 내가 정하는 시험공부 스타일」으로 시험공부 스타일을 조정하여 시험일 전에 끝내세요."],
+             x:["","강의만 들어도 시험일 전에 끝나지 않습니다. "+(G.plus?"주중 하루 "+(G.wd+G.plus)+"시간 이상으로 늘려야 시험일 안에 들어옵니다.":"주중 · 주말 공부시간을 늘려야 시험일 안에 들어옵니다.")]}[G.g];
     if(!T[0]&&!T[1]) return '';   /* (2026-12-10) 맞음 · 빠듯함 문구 없앰 */
-    return '<div class="grh gr-'+G.g+'">'+(T[0]?'<b>'+T[0]+'</b> ':'')+'<span>'+T[1]+'</span>'+(G.g==="g"?'':'<small>필수강의 마감 '+ccMD(G.dl)+' ('+ccBufLbl(G.buf)+')</small>')+'</div>'; };
+    return '<div class="grh gr-'+(G.g==='x'?'r':G.g)+'">'+(lab?'<b>'+lab+'</b> ':'')+(T[0]?'<b>'+T[0]+'</b> ':'')+'<span>'+T[1]+'</span>'+(G.g==="g"?'':'<small>필수강의 마감 '+ccMD(G.dl)+' ('+ccBufLbl(G.buf)+')</small>')+'</div>'; };
+  const grHead=function(){ const D=ccIsDual(); return ccTracks().map(function(t){ return grHead1((A.grs||{})[t],D?t:''); }).join(''); };
 
   const recInit=function(){ A.rs=A.rs||{}; A.rv=A.rv||{}; ccTracks().forEach(function(t){ A.rs[t]=A.rs[t]||{}; A.rv[t]=A.rv[t]||{};
       nxReqAll(t).forEach(function(si){ const nm=CC_STAGES[t][si]; if(!A.rs[t][nm]) A.rs[t][nm]=(CC_RS_REC[t]||{})[nm]||"11"; if(!A.rv[t][nm]) A.rv[t][nm]=(RV_REC[t]||{})[nm]||2; }); }); };
@@ -9645,8 +9657,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const own=A.rm==="own", opn=own&&A.rsOpen!==false;
     let h='<div class="opts"><button class="opt'+(A.rm==="rec"?' on':'')+'" onclick="nxWizRM(\'rec\')"><span class="dot"></span><span><b>⭐ 시대에듀의 추천</b></span><span class="tag">추천</span></button>'+
       '<button class="opt'+(own?' on':'')+'" onclick="nxWizRM(\'own\')"><span class="dot"></span><span><b>✏️ 내가 정하는 시험공부 스타일 '+(opn?'▴':'▾')+'</b></span></button></div>';
-    if(A.rm==="rec"){ grRun(); h+='<div class="rsbox recbox">'+grHead()+'<div class="rech">⭐ 단계별 추천 복습횟수</div>'+ccTracks().map(function(t){ return (ccIsDual()?'<div class="rst">'+t+'</div>':'')+nxReqAll(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si){ const nm=CC_STAGES[t][si], rr=((A.gr&&A.gr.t===t)?A.gr.rs[nm]:null)||(CC_RS_REC[t]||{})[nm]||"11";
+    if(A.rm==="rec"){ grRun(); h+='<div class="rsbox recbox">'+grHead()+'<div class="rech">⭐ 단계별 추천 복습횟수</div>'+ccTracks().map(function(t){ return (ccIsDual()?'<div class="rst">'+t+'</div>':'')+nxReqAll(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si){ const nm=CC_STAGES[t][si], rr=((A.grs&&A.grs[t])?A.grs[t].rs[nm]:null)||(CC_RS_REC[t]||{})[nm]||"11";
         if(t==="1차"&&A.dw==="2") return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl">2차최종합격형 — 강의만 · 복습 없음</div></div>';
+        if(A.grs&&A.grs[t]&&A.grs[t].skip===nm) return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl"><b>수강 생략</b></div></div>';
         return '<div class="rss"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><div class="rsl"><b>'+CC_RS_NAME[rr]+'</b> <small>'+CC_RS_RT[rr]+'</small></div></div>'; }).join(""); }).join("")+'<div class="recnote" style="border:2px solid rgb(0,140,40);border-radius:10px;padding:10px 14px;margin-top:12px;line-height:1.8">🟢 시대에듀의 추천 확정이면 「다음 →」 버튼<br>🟢 단계별로 조정하려면 「✏️ 내가 정하는 시험공부 스타일」 버튼</div></div>'; }
     if(opn){ recInit(); h+='<div class="rsbox">'+ccTracks().map(function(t){ return (ccIsDual()?'<div class="rst">'+t+'</div>':'')+nxReqAll(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si){ const nm=CC_STAGES[t][si], rr=(CC_RS_REC[t]||{})[nm]||"11", rv0=(RV_REC[t]||{})[nm]||2;
         const off=!!(A.x&&A.x[t]&&A.x[t].indexOf(nm)>=0), hd='<div class="rsxh"><h4>'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</h4><span class="rsxt"><button class="'+(off?'':'on')+'" onclick="nxWizX(\''+t+'\',\''+J(nm)+'\',0)">수강</button><button class="'+(off?'on':'')+'" onclick="nxWizX(\''+t+'\',\''+J(nm)+'\',1)">빼기</button></span></div>';
@@ -9670,7 +9683,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const pl=JSON.parse(JSON.stringify(ccPlanOf(t))), RA=nxReqAll(t); if(pl.stg) Object.keys(pl.stg).forEach(function(l){ if(!(pl.skip&&pl.skip[l])) pl.stg[l]=RA.slice(); });
     const f=ccFlat(t,pl), v=c.v, R=nxReq(t,v).slice().sort(function(a,b){ const O=(t==="2차"&&window.ccOrd2)?ccOrd2(v):null; if(!O) return a-b; return O.indexOf(CC_STAGES[t][a])-O.indexOf(CC_STAGES[t][b]); }), L=R.map(function(si){ return [si,CC_STAGES[t][si],f.filter(function(o){ return o.si===si; }).length]; }).filter(function(x){ return x[2]>0; });
     if(t==="2차"&&window.ccMerge2A) ccMerge2A(L);
-    const tot=L.reduce(function(a,x){ return a+x[2]; },0), start=nxSDDate(), ex=ccExamDate(t,start), bf=(A.gr&&A.gr.t===t&&A.rm==="rec")?A.gr.buf:ccBufDays(t,start), BL=ccBufLbl(bf), dl=ccAddDays(ex,-bf);
+    const tot=L.reduce(function(a,x){ return a+x[2]; },0), start=nxSDDate(), ex=ccExamDate(t,start), bf=(A.grs&&A.grs[t]&&A.rm==="rec")?A.grs[t].buf:ccBufDays(t,start), BL=ccBufLbl(bf), dl=ccAddDays(ex,-bf);
     if(!tot) return '';
     const span=Math.max(1,Math.round((ex-start)/864e5)), pos=function(d){ return Math.max(0,Math.min(100,(d-start)/864e5/span*100)); };
     /* 한 주 강의 수: 그 단계를 듣기 시작한 다음 주 기준 (동차는 1차 시험 뒤 2차가 빨라짐) */
