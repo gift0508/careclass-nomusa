@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 18:10 메뉴 오류 고침">
+<meta name="cc-build" content="2026-12-11 18:30 전수 점검 수정">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -8918,7 +8918,7 @@ html #nxMine .pd em{color:#6b7488;left:auto;right:4px}
 html #nxMine .pd.pex{border-left:2px solid rgb(210,0,0)}html #nxMine .pd.pex em{color:rgb(210,0,0);left:4px;right:auto}
 html #nxMine .pchg{border:1px dashed #e3dccb;border-radius:10px;padding:8px 12px;font-size:13px}
 html #nxMine .pchg summary{cursor:pointer;font-weight:800}
-html #nxMine .rsw{margin-top:8px}html #nxMine .rsx{margin-top:8px;border:1px solid #e3dccb;border-radius:10px;padding:6px 10px}html #nxMine .rsxt{font-weight:800;color:#8a6a12;margin:6px 0 2px}html #nxMine .rsxr{display:grid;grid-template-columns:96px 1fr;gap:4px 8px;align-items:center;margin:6px 0}html #nxMine .rsxr b{grid-row:span 2}
+html #nxMine .rsw{margin-top:8px}html #nxMine .rsx{margin-top:8px;border:1px solid #e3dccb;border-radius:10px;padding:6px 10px}html #nxMine .rsxt{font-weight:800;color:#8a6a12;margin:6px 0 2px}html #nxMine .rsxr{display:grid;grid-template-columns:96px 1fr;gap:4px 8px;align-items:center;margin:6px 0}html #nxMine .rsxr>*{min-width:0}html #nxMine .rsxr select{max-width:100%!important;width:100%!important;min-width:0!important;box-sizing:border-box}@media (max-width:520px){html .wzfr{grid-template-columns:1fr!important;gap:2px!important}html .wzfr select{width:100%}html #nxMine .rsxr{grid-template-columns:1fr!important;gap:2px!important;margin:8px 0!important}html #nxMine .rsxr b{grid-row:auto!important}}html #nxMine .rsxr b{grid-row:span 2}
 html #nxMine .fx2{margin-top:8px;line-height:2}
 html #nxMine .fx2 select{font-size:12.5px;padding:2px 6px;border:1.5px solid #C9A227;border-radius:7px}
 html #nxMine .pap{font:inherit;font-size:12.5px;font-weight:800;padding:3px 14px;border-radius:8px;border:none;background:#C9A227;color:#0D1F3C;cursor:pointer}
@@ -9731,7 +9731,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const RN={"10":"강의만 (복습 없음)","21":"1회 복습 (2일째)","11":"2회 복습 (2 · 6일째)","12":"3회 복습 (2 · 6 · 14일째)","skip":"수강 생략"}, SEC='border:1px solid #d7b45a;border-radius:10px;padding:12px 14px;margin:10px 0;background:#fff';
     const DR0=v.dr||"21";
     const rows=nxReqAll(t).filter(function(si){ return !(t==="2차"&&CC_STAGES[t][si]==="답안작성특강"); }).map(function(si){ const nm=CC_STAGES[t][si], off=!!(v.x&&v.x[t]&&v.x[t].indexOf(nm)>=0), r=off?"skip":ccStyleR(t,si,v);
-      return '<div style="display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin:6px 0"><b style="color:rgb(0,70,210)">'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</b><select data-k="fs|'+E(nm)+'" style="border:1px solid #c9a227;border-radius:6px;padding:4px 6px;font-weight:700">'+["10","21","11","12","skip"].map(function(o){ return '<option value="'+o+'"'+(o===r?' selected':'')+'>'+RN[o]+'</option>'; }).join("")+'</select></div>'; }).join("");
+      return '<div class="wzfr" style="display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin:6px 0"><b style="color:rgb(0,70,210)">'+E((t==="2차"&&nm==="테마특강")?"테마특강 (답안작성특강 포함)":nm)+'</b><select data-k="fs|'+E(nm)+'" style="border:1px solid #c9a227;border-radius:6px;padding:4px 6px;font-weight:700">'+["10","21","11","12","skip"].map(function(o){ return '<option value="'+o+'"'+(o===r?' selected':'')+'>'+RN[o]+'</option>'; }).join("")+'</select></div>'; }).join("");
     return '<div class="wzfix" data-t="'+t+'">'+
       '<div style="'+SEC+'">주중 하루 '+hs("wd",A.wd)+' 시간 · 주말 하루 '+hs("we",A.we)+' 시간</div>'+
       '<div style="'+SEC+'">'+(ccIsDual()?'<input type="hidden" data-k="dr" value="'+DR0+'"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:8px;border-bottom:1px dashed #e6dfcd"><b style="color:rgb(0,70,210)">1차 시험 전 공부시간 비율 (1차 : 2차)</b><span class="drb">'+["10","21","11","12"].map(function(k){ return '<button type="button" class="drbt'+(k===DR0?' on':'')+'" onclick="nxWzDR(this,\''+k+'\')">'+CC_DR_NAME[k]+'</button>'; }).join("")+'</span></div>':'')+
