@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 18:05 부족 문구">
+<meta name="cc-build" content="2026-12-11 18:10 메뉴 오류 고침">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9690,7 +9690,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
              y:["",""],
              o:["",""],
              r:["","시험일 기준 "+G.gap+"일 전에 수강일정이 끝납니다."],
-             x:["",(G.totShort?"현재의 시험공부 스타일로는 총 "+G.totShort+"시간이 부족합니다. ":"현재의 시험공부 스타일로는 시험일 전에 끝나지 않습니다. ")+"시험공부 스타일의 변경이 필요합니다."]]}[G.g];
+             x:["",(G.totShort?"현재의 시험공부 스타일로는 총 "+G.totShort+"시간이 부족합니다. ":"현재의 시험공부 스타일로는 시험일 전에 끝나지 않습니다. ")+"시험공부 스타일의 변경이 필요합니다."]}[G.g];
     if(!T[0]&&!T[1]&&lab&&G.gap!=null) T[1]="시험일 기준 "+G.gap+"일 전에 수강일정이 끝납니다.";   /* (2026-12-11) 동차는 1차 · 2차를 모두 보여 줌 */
     if(!T[0]&&!T[1]) return '';   /* (2026-12-10) 맞음 · 빠듯함 문구 없앰 */
     return '<div class="grh gr-'+(G.g==='x'?'r':G.g)+'">'+(lab?'<b>'+lab+'</b> ':'')+(T[0]?'<b>'+T[0]+'</b> ':'')+'<span>'+T[1]+'</span>'+'</div>'; };   /* (2026-12-10) 마감(2주 전) 같은 내부 기준은 보이지 않음 */
