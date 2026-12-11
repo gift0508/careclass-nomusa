@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 13:45 상단 메뉴 늘 보이기">
+<meta name="cc-build" content="2026-12-11 13:50 질문함 왼쪽">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -8042,7 +8042,7 @@ window.nmPubClose=function(){ const m=document.getElementById("nmPubPop"); if(m)
 #qaDock .qd-s{writing-mode:vertical-rl;font-size:11px;font-weight:700;background:rgba(13,31,60,.14);border-radius:999px;padding:6px 1px}
 #qaDock:hover{box-shadow:0 10px 28px rgba(201,162,39,.6)}
 body.qd-on #qaDock{display:flex}
-.chat.qd{right:56px!important;bottom:auto!important}
+.chat.qd{right:auto!important;left:56px!important;bottom:auto!important}
 .chat .chead{cursor:ns-resize}
 .chat .chead button{cursor:pointer}
 </style>
@@ -8059,8 +8059,10 @@ body.qd-on #qaDock{display:flex}
     if(!(r&&r.width)){ /* 전체학습계획 등: 본문(.wrap) 오른쪽 끝에 붙임 */
       var w=[].slice.call(document.querySelectorAll(".wrap")).filter(function(x){ return x.offsetParent; })[0];
       if(w){ var wr=w.getBoundingClientRect(), pr=parseFloat(getComputedStyle(w).paddingRight)||0; r={width:wr.width,right:wr.right-pr}; } }
-    if(r&&r.width&&r.right+60<window.innerWidth){ D.style.left=(r.right/ccZ()+10)+"px"; D.style.right="auto"; D.style.borderRadius="14px"; }
-    else { D.style.left="auto"; D.style.right="0"; D.style.borderRadius="14px 0 0 14px"; } }
+    /* (2026-12-11) 질문함은 왼쪽으로 — 본문 왼쪽 바깥에 자리가 있으면 거기, 없으면 화면 왼쪽 끝 */
+    var wl=[].slice.call(document.querySelectorAll(".wrap")).filter(function(x){ return x.offsetParent; })[0], lft=wl?wl.getBoundingClientRect().left:0, dw=D.offsetWidth||46;
+    if(lft-dw-10>0){ D.style.left=((lft-dw-10)/ccZ())+"px"; D.style.right="auto"; D.style.borderRadius="14px"; }
+    else { D.style.left="0"; D.style.right="auto"; D.style.borderRadius="0 14px 14px 0"; } }
   /* 로그인했을 때 · 학습엔진 화면이 아닐 때만 (학습엔진 위쪽에는 따로 단추가 있음) */
   function vis(){ var u=document.getElementById("userchip"), ev=document.getElementById("engview");
     var on=!!(u&&u.style.display!=="none")&&!(ev&&ev.classList.contains("open")); if(document.body.classList.contains("qd-on")!==on){ document.body.classList.toggle("qd-on",on); if(on) place(); } }
