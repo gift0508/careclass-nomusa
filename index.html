@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 13:25 학습설계 다시 하기 확인">
+<meta name="cc-build" content="2026-12-11 13:30 학습설계 다시 하기 확인">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9504,7 +9504,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     /* (2026-12-11) 「⏱ 공부시간 · 시험공부 스타일 바꾸기」와 「🔄 학습설계 다시 하기」를 한 줄에 나란히 — 바꾸기 내용은 그 아래 펼침 */
     if(SHOWB) h+='<div class="pbtns"><button type="button" class="pbt'+(window.__nxPOpen?' on':'')+'" onclick="window.__nxPOpen=!window.__nxPOpen;if(window.__nxPOpen)window.__nxRdOpen=false;nxRender()">⏱ 공부시간 · 시험공부 스타일 바꾸기</button>'+
       (window.ccViewUid||window.ccPreview?'':'<button type="button" class="pbt'+(window.__nxRdOpen?' on':'')+'" onclick="window.__nxRdOpen=!window.__nxRdOpen;if(window.__nxRdOpen)window.__nxPOpen=false;nxRender()">🔄 학습설계 다시 하기</button>')+'</div>'+
-      (SHOWB&&window.__nxRdOpen?'<div class="pchg pchgo"><div class="pcsec">기존 기록은 그대로, 남은 강의만 전면 재조정</div><div class="pcfmrow"><button class="pcfm on" onclick="window.__nxRdOpen=false;nxRedesign(true)">✅ 확인</button></div></div>':'')+
+      (SHOWB&&window.__nxRdOpen?'<div class="pchg pchgo"><div class="pcsec" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">기존 기록은 그대로, 남은 강의만 전면 재조정<button class="pcfm on" style="margin-left:0" onclick="window.__nxRdOpen=false;nxRedesign(true)">✅ 확인</button></div></div>':'')+
       (SHOWB&&window.__nxPOpen?'<div class="pchg pchgo">'+
       '<div class="fx2"><div class="pcsec">주중 하루 '+hs("wd",d.wd)+' 시간 · 주말 하루 '+hs("we",d.we)+' 시간</div>'+(dual?'<input type="hidden" data-k="dw" value="'+(d.dw||"1")+'">':'')+'<div class="rsw">'+rs+'</div></div>'+dg+CFM+'</div>':'');
     return h+'</div></div>';
