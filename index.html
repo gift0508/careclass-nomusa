@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 11:30 수강정보 문구">
+<meta name="cc-build" content="2026-12-11 11:40 단추 화살표 삭제">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9311,7 +9311,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const tracks=ccTracks(), PJ={}; let any=false;
     tracks.forEach(function(t){ try{ ccPlanSync(t); }catch(e){} PJ[t]=project(t); if(PJ[t]) any=true; });
     const rn=ccRvN();
-    let h='<div class="top"><h2>✅ 이번 주에 들어야 할 강의들 <button type="button" class="ordb'+(window.__nxOrd?' on':'')+'" onclick="window.__nxOrd=!window.__nxOrd;nxRender()">시험공부 순서 '+(window.__nxOrd?'▲':'▼')+'</button><button type="button" class="ordb'+(window.__nxHow?' on':'')+'" onclick="window.__nxHow=!window.__nxHow;nxRender()">시험공부 시간 '+(window.__nxHow?'▲':'▼')+'</button></h2></div>';
+    let h='<div class="top"><h2>✅ 이번 주에 들어야 할 강의들 <button type="button" class="ordb'+(window.__nxOrd?' on':'')+'" onclick="window.__nxOrd=!window.__nxOrd;nxRender()">시험공부 순서</button><button type="button" class="ordb'+(window.__nxHow?' on':'')+'" onclick="window.__nxHow=!window.__nxHow;nxRender()">시험공부 시간</button></h2></div>';
     /* 학습순서 (2026-11-20) — 제목 옆 [학습순서] 버튼을 누르면 아래로 펼침 */
     if(window.__nxOrd){ const has2=tracks.indexOf("2차")>=0, has1=tracks.indexOf("1차")>=0;   /* 내 응시시험에 맞는 것만 (2026-11-23) */
       const row=function(n,t){ const S=nxReq(t).map(function(si){ return CC_STAGES[t][si]; });
@@ -9354,7 +9354,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     wk.sort(function(x,y){ return (x.a<y.a?-1:x.a>y.a?1:0)||(x.t<y.t?-1:x.t>y.t?1:0)||(x.j-y.j); });
     const wDone=wk.filter(function(x){ return D[dk(0,x.t+"|"+x.o.key)]; }).length;
     const MN0=function(m){ m=Math.round(m); const hh=Math.floor(m/60), mm=m%60; return (hh?hh+'시간':'')+(hh&&mm?' ':'')+(mm||!hh?mm+'분':''); };
-    let c1='<div class="col"><h3>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">수강정보 '+(window.__nxWkInfo?'▲':'▼')+'</button>'+(function(){ try{ const L=[]; wk.forEach(function(x){ const v=MN0(ccLecHour(x.t,x.o.si)*60), nm=(ccIsDual()?x.t+' ':'')+CC_STAGES[x.t][x.o.si], k=nm+'|'+v; if(!L.some(function(z){ return z.k===k; })) L.push({k:k,nm:nm,v:v}); });
+    let c1='<div class="col"><h3>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">시험공부 분량</button>'+(function(){ try{ const L=[]; wk.forEach(function(x){ const v=MN0(ccLecHour(x.t,x.o.si)*60), nm=(ccIsDual()?x.t+' ':'')+CC_STAGES[x.t][x.o.si], k=nm+'|'+v; if(!L.some(function(z){ return z.k===k; })) L.push({k:k,nm:nm,v:v}); });
         if(!L.length) return ''; const one=L.every(function(z){ return z.v===L[0].v; });
         return '<span class="lhchip">1강당 학습시간: <b>'+(one?L[0].v:L.map(function(z){ return z.nm+' '+z.v; }).join(' · '))+'</b></span>'; }catch(e){ return ''; } })()+' <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
       '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@LECCHIP@@';
