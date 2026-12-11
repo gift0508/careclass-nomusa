@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-10 23:25 최종 확정에서 1차도 바꾸기">
+<meta name="cc-build" content="2026-12-11 09:30 합격 설계 안내 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9671,10 +9671,10 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     ccTracks().forEach(function(t){ try{ A.grs[t]=ccGradeOf(t,b,st); }catch(e){ console.warn(e); } });
     A.gr=A.grs[ccTracks()[0]]||null; return A.gr; };
   const grHead1=function(G,lab){ if(!G) return ''; const sub=G.t==="2차"?"문제풀이 · 테마특강":"문제풀이 · 기출특강";
-    const T={g:["","1. 시험일 "+G.gap+"일 전에 수강일정이 끝납니다.<br>2. 취약 과목은 특강으로 보완 가능"],
+    const T={g:["","1. 시험일 기준 "+G.gap+"일 전에 수강일정이 끝납니다.<br>2. 취약 과목은 특강으로 보완 가능"],
              y:["",""],
              o:["",""],
-             r:["","시험일 "+G.gap+"일 전에 수강일정이 끝납니다."],
+             r:["","시험일 기준 "+G.gap+"일 전에 수강일정이 끝납니다."],
              x:["",(G.skip?(G.t==="2차"?"테마특강(답안작성특강 포함)":"기출특강")+" 수강을 생략하고 복습을 줄여도":"강의만 들어도")+" 시험일 전에 끝나지 않습니다. "+(G.wkAdd?"현재의 주간 공부시간으로는 총 "+G.totShort+"시간이 부족합니다. 주간 평균 "+G.wkAdd+"시간이 더 요구됩니다.":"주중 · 주말 공부시간을 늘려야 시험일 안에 들어옵니다.")]}[G.g];
     if(!T[0]&&!T[1]) return '';   /* (2026-12-10) 맞음 · 빠듯함 문구 없앰 */
     return '<div class="grh gr-'+(G.g==='x'?'r':G.g)+'">'+(lab?'<b>'+lab+'</b> ':'')+(T[0]?'<b>'+T[0]+'</b> ':'')+'<span>'+T[1]+'</span>'+'</div>'; };   /* (2026-12-10) 마감(2주 전) 같은 내부 기준은 보이지 않음 */
@@ -9743,7 +9743,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       return '<div class="gr"><div class="lb">'+E(x[1])+'<small class="lbd">'+lab+'</small></div><div class="tr"><div class="bar c'+(i%5)+'" style="left:'+l+'%;width:'+w+'%"></div></div></div>'; }).join("");
     const tk=[]; let m=new Date(start.getFullYear(),start.getMonth()+1,1), lastP=-99; while(m<ex){ if(pos(m)<=80&&pos(m)-lastP>=16&&(lastP=pos(m),1)) tk.push('<span style="left:'+pos(m)+'%">'+(m.getMonth()+1)+'월</span>'); m=new Date(m.getFullYear(),m.getMonth()+1,1); }
     const late=fin?Math.round((fin-dl)/864e5):null;
-    const verd=(fin&&fin<ex)?'<div class="verd ok">✅ <b>시험일 '+Math.round((ex-fin)/864e5)+'일 전에 수강일정이 끝납니다</b> — 완료 예정 '+ccYMD(fin)+'</div>'
+    const verd=(fin&&fin<ex)?'<div class="verd ok">✅ 완료 예정 '+ccYMD(fin)+' — <b>시험일 기준 '+Math.round((ex-fin)/864e5)+'일 전에 수강일정이 끝납니다</b></div>'
       :'<div class="verd no">⚠️ <b>지금 공부시간으로는 시험일 안에 수강일정이 끝나지 않습니다</b><br>공부시간을 늘리거나 시험공부 스타일을 바꿔 보세요</div>';
     if(cf){ /* 시험공부 스타일 재확인 화면 (2026-11-23): '+BL+'까지 / 시험일 안 / 시험일 넘김 */
       const gap=fin?Math.round((ex-fin)/864e5):-1;
@@ -9753,7 +9753,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     let xt=''; if(t==="1차"){ const ai=ccAutoSI("1차"); let n=0; if(ai>=0) (CC_LAWS["1차"]||[]).forEach(function(l){ n+=(ccCat("1차",l)[ai]||0); }); if(n) xt='<div class="plh" style="margin:10px 0 0">📎 <b>특강</b>은 시험일까지 남은 기간에 선택적으로 수강하시면 됩니다</div>'; }
     return '<div class="plan"><h4>🎯 '+t+' 합격 설계</h4>'+
       '<div class="plh">필수강의 '+tot+'강 · '+ccMD(start)+'부터 · 시험일 '+ccYMD(ex)+''+(ccIsDual()?(t==="1차"?(c.v.dw==="2"?' · 동차: 공부시간의 ⅓ · 강의만':' · 동차: 공부시간의 ⅔'):(c.v.dw==="2"?' · 동차: 1차 시험까지 ⅔(핵심이론 · 테마특강) → 이후 전부':' · 동차: 1차 시험까지 ⅓(핵심이론) → 이후 전부')):'')+'</div>'+
-      '<div class="plnote">복습스타일에 따라 수강기간과 1주수강강의목록수가 정해집니다.</div><div class="gantt gex"><div class="dl ex" style="left:100%"><em>시험일 ('+ccMDd(ex)+')</em></div>'+rows+'<div class="ax"><div></div><div class="tk">'+tk.join("")+'</div></div></div>'+verd+xt+'</div>';
+      '<div class="plnote">복습스타일에 따라 1주에 수강할 강의수와 수강기간이 정해집니다.</div><div class="gantt gex"><div class="dl ex" style="left:100%"><em>시험일 ('+ccMDd(ex)+')</em></div>'+rows+'<div class="ax"><div></div><div class="tk">'+tk.join("")+'</div></div></div>'+verd+xt+'</div>';
   };
   const prog=function(S){ return '<div class="prog">'+S.map(function(s,i){ return '<i class="'+(i<step?'on':'')+'"></i>'; }).join("")+'</div>'; };
   const draw=function(){
@@ -9785,7 +9785,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>수험 형태</span><div>'+pl(A.mode,["전업","직장 병행"])+'</div>'+
         (A.opt?'<span>2차 선택과목</span><div><b>'+E(A.opt)+'</b></div>':'')+
         (ccIsDual()?'<span>동차 시험공부 스타일</span><div><b>'+(A.dw==="2"?'2차최종합격형 · 1차 1 : 2차 2(3시간 기준)':'1차우선합격형 · 1차 2 : 2차 1(3시간 기준)')+'</b></div>':'')+
-        '<span>시험공부 스타일</span><div><b>'+(A.rm==="own"?'내가 정하는 시험공부 스타일':'시대에듀의 추천')+'</b> <small class="mu">단계마다 아래 막대에</small></div>'+
+        '<span>시험공부 스타일</span><div><b>'+(A.rm==="own"?'내가 정하는 시험공부 스타일':'시대에듀의 추천')+'</b></div>'+
         '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div></div>'+
         (ccIsDual()?'<div class="sum">🔀 동차: <b>1차 시험 전</b>에는 공부시간을 '+(A.dw==="2"?'1차 1 : 2차 2(3시간 기준)':'1차 2 : 2차 1(3시간 기준)')+'로 나누고, <b>1차 시험 다음 날부터</b>는 2차에 전부 씁니다 · 1차 시험 전 2차는 '+(A.dw==="2"?'핵심이론 · 테마특강까지 · 1차는 강의만(복습 없음)':'핵심이론까지')+'</div>':'')+'</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
