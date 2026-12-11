@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 09:45 합격 설계 안내 문구">
+<meta name="cc-build" content="2026-12-11 09:55 합격 설계 저장 후 나의 학습">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9816,7 +9816,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   };
   const finish=function(){
     if(prev()) return;
-    if(!finish.__go){ try{ ccLoading(1,"plan"); }catch(e){} finish.__go=1; requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(function(){ try{ finish(); }finally{ finish.__go=0; setTimeout(function(){ try{ ccLoading(0); }catch(e){} },500); } },30); }); }); return; }   /* (2026-12-09) 학습일정을 다시 짜는 중 안내 */
+    if(!finish.__go){ try{ ccLoading(1,"plan"); }catch(e){} finish.__go=1; requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(function(){ try{ finish(); }finally{ finish.__go=0; const af=finish.__after; finish.__after=null; if(af) af(); setTimeout(function(){ try{ ccLoading(0); }catch(e){} },500); } },30); }); }); return; }   /* (2026-12-09) 학습일정을 다시 짜는 중 안내 */
     try{ if(typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid) sb.rpc("cc_set_my_track",{p_track:user.track}).then(function(r){ if(r&&r.error){ console.warn(r.error); try{ toast("수험 종류를 서버에 저장하지 못했습니다 — 관리자에게 알려 주세요"); }catch(e){} } },function(e){ console.warn(e); }); }catch(e){}
     const v=profA(); v.at=new Date().toISOString(); if(v.rm!=="own"){ delete v.rs; delete v.rv; delete v.x; } WR("cc_prof",v);
     try{ localStorage.removeItem("cc_rvn"); }catch(e){}   /* 시험공부 스타일은 단계별로 (2026-11-21) */
@@ -9847,7 +9847,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   };
   /* 첫 화면에서도 바로 로그아웃 (관리자 로그인 · 다른 아이디) */
   window.nxWizLogout=function(){ if(WZ) WZ.style.display="none"; try{ const m=document.getElementById("nxMine"); if(m) m.style.display="none"; }catch(e){} try{ logout(); }catch(e){ console.warn(e); } };
-  window.nxWizClose=function(){ if(step>stepsOf().length) finish(); if(WZ) WZ.style.display="none"; nxShowMine(); };
+  window.nxWizClose=function(){   /* (2026-12-11 고침) 합격 설계 저장이 끝난 뒤에 나의 학습을 그림 — 전에는 저장 전에 그려 「합격 설계 시작하기」가 떴음 */
+    if(step>stepsOf().length){ finish.__after=function(){ try{ nxShowMine(); }catch(e){} try{ if(window.nxRender) nxRender(); }catch(e){} }; finish(); if(WZ) WZ.style.display="none"; return; }
+    if(WZ) WZ.style.display="none"; nxShowMine(); };
 
   /* ── 예전 화면으로 가던 길은 모두 지금 화면으로 (2026-11-20)
      · 오늘할당된학습하기(예전 미션) · 수강신청 · 강의선택 → 📘 나의 학습
