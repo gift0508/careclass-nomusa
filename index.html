@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 19:25 완료 예정 문구">
+<meta name="cc-build" content="2026-12-11 19:45 질문함 아래 안내">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -3067,8 +3067,8 @@ window.ccPlanPeek=function(t,n){
     var head=c.querySelector(".chead"); if(!head) return;
     var g=document.createElement("span"); g.className="cgrip";
     g.innerHTML='<button type="button" title="맨 위로" onclick="ccChatMove(\'up\')">▲</button><button type="button" title="맨 아래로" onclick="ccChatMove(\'down\')">▼</button>';
-    var last=head.lastElementChild; head.insertBefore(g,last);
-    var sub=head.querySelector(".chsub"); if(sub) sub.textContent="끌어서 위아래 이동"; head.title="잡고 끌면 위아래로 옮겨집니다";
+    var last=head.lastElementChild; head.insertBefore(g,last); g.style.display="none";   /* (2026-12-11) ▲ ▼ 단추 삭제 */
+    var sub=head.querySelector(".chsub"); if(sub){ sub.textContent=""; sub.style.display="none"; } head.removeAttribute("title");   /* (2026-12-11) 「끌어서 위아래 이동」 문구 삭제 · 끄는 기능은 그대로 */
     var dragging=false, startY=0, startTop=0;
     head.addEventListener("pointerdown",function(e){
       if(e.target.closest("button")) return;
@@ -8046,7 +8046,7 @@ body.qd-on #qaDock{display:flex}
 .chat .chead{cursor:ns-resize}
 .chat .chead button{cursor:pointer}
 </style>
-<div id="qaDock" title="눌러서 열기 · 위아래로 끌어서 옮기기"><span class="qd-grip">⋮⋮</span><span class="qd-t">📮 질문함</span></div>
+<div id="qaDock"><span class="qd-grip">⋮⋮</span><span class="qd-t">📮 질문함</span></div>
 <script>
 (function(){
   var D=document.getElementById("qaDock"), C=document.getElementById("chat"), K="cc_qadock_y", KC="cc_qachat_y";
@@ -10245,7 +10245,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   const T=function(x){ try{ const d=new Date(x); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }catch(e){ return ""; } };
   const live=function(){ return typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid&&!window.ccPreview; };
-  const INTRO='<b>교재의 궁금한 부분</b>이나 <b>문제가 이해가 안되는 부분</b>을 질문하는 곳입니다.<small>궁금한 부분을 사진으로 올리면 더욱 정확한 응답을 받습니다.</small>';
+  const INTRO='질문사항: <b>교재의 궁금한 부분</b>, <b>문제가 이해가 안 되는 부분</b><small>질문방법: 질문사항을 올린 후 그 부분 사진 첨부</small>';   /* (2026-12-11) */
   let MY=[], ERR=null;
   /* 입력칸: 여러 줄 · 버튼은 아래로 */
   /* 질문함 크기 (2026-11-21): 기본을 넓게 · [⤢ 크게]를 누르면 화면 가득 */
@@ -10260,7 +10260,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     ci.innerHTML='<textarea id="cq" rows="3" placeholder="[예시] [민법] 착오 취소와 사기 취소가 경합하면 어느 쪽을 먼저 검토하나요?"></textarea>'+
       '<input type="file" id="qnaFile" accept="image/*" multiple style="display:none" onchange="ccQnaPick(this)">'+
       '<button type="button" class="qnafb" onclick="document.getElementById(\'qnaFile\').click()">📷 사진 올리기 <small>최대 3장</small></button><div id="qnaFL" class="qnafl"></div>'+
-      '<div class="qnainfo">사진만 올릴 수 있습니다<br>답변을 받은 질문과 사진은 <b>2주 뒤 지워집니다</b> — 필요한 답변은 별도로 다운로드하세요</div>'+
+      '<div class="qnainfo">사진만 업로드 가능<br>답변은 <b>2주 후 삭제 예정</b>, 중요 답변은 별도 다운로드</div>'+
       '<button class="csend" id="csend" onclick="askAI()">질문 남기기</button>'; drawPick(); };
   /* 첨부파일 (2026-11-21): 사진은 줄여서(긴 쪽 1600px) · PDF는 5MB까지 · 최대 3개 */
   let PICK=[];
