@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 18:40 로그인 화면 메뉴 가림">
+<meta name="cc-build" content="2026-12-11 18:55 2차 최종 합격형 1차 풀이 과정">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9110,7 +9110,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   /* ── 패스제: 필수강의 단계 · 과목 순서 · 한 과목씩 ── */
   /* 동차 시험공부 스타일 (2026-11-21): "1" 1차무게형 1차 2 : 2차 1 · "2" 2차무게형 1차 1 : 2차 2 (1차 기본이론 생략) */
   window.ccDualW=function(){ return typeof ccDW==="function"?ccDW():null; };
-  const nxReqAll=function(t){ const S=CC_STAGES[t]||[]; if(t==="1차") return REQ1.map(function(n){ return S.indexOf(n); }).filter(function(i){ return i>=0; });
+  const nxReqAll=function(t){ const S=CC_STAGES[t]||[]; if(t==="1차"){ let w=null; try{ w=(typeof ccIsDual==="function"&&ccIsDual()&&typeof ccDW==="function")?ccDW(window.__ccSimV||null):null; }catch(e){} return REQ1.filter(function(n){ return !(w==="2"&&n==="기본이론"); }).map(function(n){ return S.indexOf(n); }).filter(function(i){ return i>=0; }); }   /* (2026-12-11) 2차 최종 합격형: 1차는 문제풀이 → 기출특강 (기본이론 없이 풀이 과정만) */
     const r2=S.map(function(x,i){ return i; }).filter(function(i){ return !ccIsAuto(t,i); });
     if(t==="2차"&&window.ccOrd2){ const O=ccOrd2(); r2.sort(function(a,b){ return O.indexOf(S[a])-O.indexOf(S[b]); }); }   /* (2026-12-03) 2차: 핵심이론 → 문제풀이 → 테마특강(앞부분 답안작성특강) */
     return r2; };
