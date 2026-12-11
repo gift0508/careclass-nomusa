@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 18:30 전수 점검 수정">
+<meta name="cc-build" content="2026-12-11 18:40 로그인 화면 메뉴 가림">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12126,6 +12126,7 @@ html body .pchg.pchg.pchg .pcfmrow{margin-top:10px}
 .wrap > .topbar::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - var(--ccvw,100%) / 2);width:var(--ccvw,100%);background:inherit;z-index:-1;pointer-events:none}
 html[data-theme="dark"] .wrap > .topbar{background:#0d1f3c}
 .engview{top:var(--cctbh,0px)!important}
+#gate{z-index:100!important}.smodal{z-index:90!important}.upmodal{z-index:91!important}   /* (2026-12-11) 로그인 화면 · 작은 창은 상단 메뉴(75)보다 위 */
 </style>
 <script>
 (function(){ const set=function(){ const t=document.querySelector(".wrap > .topbar"); const h=(t&&t.offsetParent!==null)?Math.round(t.getBoundingClientRect().height):0; document.documentElement.style.setProperty("--cctbh",h+"px"); document.documentElement.style.setProperty("--ccvw",(document.documentElement.clientWidth/((window.ccZ&&ccZ())||1))+"px");
