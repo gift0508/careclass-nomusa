@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 09:40 합격 설계 안내 문구">
+<meta name="cc-build" content="2026-12-11 09:45 합격 설계 안내 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9738,7 +9738,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     window.__ccSimV=null;
     const fin=rng.length?rng[rng.length-1][2]:null;
     const rows=rng.map(function(z,i){ const x=z[0], a=z[1]||start, b=z[2]||a, r=ccStyleR(t,x[0],v), rv=(t==="1차"&&ccDW(v)==="2")?0:(({"21":1,"11":2,"12":3,"10":0})[r]||0);
-      const l=pos(a), w=Math.max(1.2,pos(ccAddDays(b,1))-l), lab=cf?(ccMD(a)+'~'+ccMD(b)+' (총 '+(Math.round((b-a)/864e5)+1)+'일)'):(x[2]+'강 · '+ccMD(a)+'~'+ccMD(b)+' (총 '+(Math.round((b-a)/864e5)+1)+'일)'), inside=w>=(cf?62:48), lp=inside?'':(l+w>66?'right:'+(100-l+1)+'%':'left:'+(l+w+1)+'%');
+      const l=pos(a), w=Math.max(1.2,pos(ccAddDays(b,1))-l), lab=cf?(ccMD(a)+'~'+ccMD(b)+'<br>(총 '+(Math.round((b-a)/864e5)+1)+'일)'):(x[2]+'강 · '+ccMD(a)+'~'+ccMD(b)+'<br>(총 '+(Math.round((b-a)/864e5)+1)+'일)'),   /* 2단: 위 = 강의 수 · 기간 / 아래 = 총 며칠 */ inside=w>=(cf?62:48), lp=inside?'':(l+w>66?'right:'+(100-l+1)+'%':'left:'+(l+w+1)+'%');
       /* (2026-12-10) 날짜는 막대 밖으로 튀어나가지 않게 단계 이름 밑에 */
       return '<div class="gr"><div class="lb">'+E(x[1])+'<small class="lbd">'+lab+'</small></div><div class="tr"><div class="bar c'+(i%5)+'" style="left:'+l+'%;width:'+w+'%"></div></div></div>'; }).join("");
     const tk=[]; let m=new Date(start.getFullYear(),start.getMonth()+1,1), lastP=-99; while(m<ex){ if(pos(m)<=80&&pos(m)-lastP>=16&&(lastP=pos(m),1)) tk.push('<span style="left:'+pos(m)+'%">'+(m.getMonth()+1)+'월</span>'); m=new Date(m.getFullYear(),m.getMonth()+1,1); }
