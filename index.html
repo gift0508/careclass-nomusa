@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 19:05 요약 동차 안내 삭제">
+<meta name="cc-build" content="2026-12-11 19:15 시험공부 스타일 한 줄">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9820,12 +9820,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>수험 종류</span><div>'+pl(tn,["1차","2차","동차(1+2차)"])+'</div>'+
         '<span>수험 형태</span><div>'+pl(A.mode,["전업","직장 병행"])+'</div>'+
         (A.opt?'<span>2차 선택과목</span><div><b>'+E(A.opt)+'</b></div>':'')+
-        (ccIsDual()?'<span>동차 시험공부 스타일</span><div><b>'+CC_DW_NAME[A.dw||"1"]+'</b></div>':'')+
-        '<span>시험공부 스타일</span><div><b>'+(A.rm==="own"?'내가 정하는 시험공부 스타일':'시대에듀의 추천')+'</b></div>'+
+        '<span>시험공부 스타일</span><div><b>'+(ccIsDual()?CC_DW_NAME[A.dw||"1"]+' · ':'')+(A.rm==="own"?'내가 정하는 시험공부 스타일':'시대에듀의 추천')+'</b></div>'+   /* (2026-12-11) 동차 시험공부 스타일과 한 줄로 */
         '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div></div>'+
         ''/* (2026-12-11) 🔀 동차 안내 줄 삭제 */+'</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
-        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+((S.findIndex(function(x){ return x.k==="sd"; })+1)||(S.length+1))+')">← 시험공부 스타일 다시 정하기</button></div></div>'; return; }
+        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button></div></div>'; return; }
     const st=S[step-1]; let body;
     if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=1;x<=14;x+=1) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const c=(A.wd!=null&&A.we!=null)?{tot:A.wd*5+A.we*2}:null; body='<div class="hrs"><div class="hrow"><div><b>주중(월-금)</b></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말(토-일)</b></div><div>'+hs("we")+' 시간</div></div></div>'+
