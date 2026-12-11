@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 19:45 질문함 아래 안내">
+<meta name="cc-build" content="2026-12-11 20:00 사진 첨부">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10257,9 +10257,9 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     if(!document.getElementById("qnaIntro")){ const it=document.createElement("div"); it.id="qnaIntro"; it.className="qnai"; it.innerHTML=INTRO; h.parentNode.insertBefore(it,h.nextSibling); }
     let on=false; try{ on=localStorage.getItem("cc_chat_big")==="1"; }catch(e){} if(on) ccChatBig(true); };
   const setupInput=function(){ setupBig(); const ci=document.querySelector("#chat .cinput"); if(!ci||ci.__qna) return; ci.__qna=1;
-    ci.innerHTML='<textarea id="cq" rows="3" placeholder="[예시] [민법] 착오 취소와 사기 취소가 경합하면 어느 쪽을 먼저 검토하나요?"></textarea>'+
+    ci.innerHTML='<textarea id="cq" rows="3" placeholder="[질문 입력]"></textarea>'+
       '<input type="file" id="qnaFile" accept="image/*" multiple style="display:none" onchange="ccQnaPick(this)">'+
-      '<button type="button" class="qnafb" onclick="document.getElementById(\'qnaFile\').click()">📷 사진 올리기 <small>최대 3장</small></button><div id="qnaFL" class="qnafl"></div>'+
+      '<button type="button" class="qnafb" onclick="document.getElementById(\'qnaFile\').click()">📷 사진 첨부 <small>최대 3장</small></button><div id="qnaFL" class="qnafl"></div>'+
       '<div class="qnainfo">사진만 업로드 가능<br>답변은 <b>2주 후 삭제 예정</b>, 중요 답변은 별도 다운로드</div>'+
       '<button class="csend" id="csend" onclick="askAI()">질문 남기기</button>'; drawPick(); };
   /* 첨부파일 (2026-11-21): 사진은 줄여서(긴 쪽 1600px) · PDF는 5MB까지 · 최대 3개 */
