@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 10:05 이번 주 날짜만">
+<meta name="cc-build" content="2026-12-11 10:25 합격 설계 요약 화면">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9779,8 +9779,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         ccTracks().map(function(t){ return planHTML(t,c,true); }).join("")+
         '<div class="nav"><button class="back" onclick="nxWizGo('+S.length+')">← 이전</button><button class="next" onclick="nxWizGo('+(S.length+2)+')">✅ 시험공부 스타일 최종 확정</button></div></div>'; return; }
     if(step>S.length+1){ const c=calc(), pl=function(v,list){ return list.map(function(x){ return '<span class="pill'+(x===v?' on':'')+'">'+E(x)+'</span>'; }).join(""); }, tn=trName();
-      app.innerHTML='<div class="done"><div class="t">당신의 합격 설계</div><div class="box">'+
-        '<h3>노무사 '+E(tn==="동차(1+2차)"?"동차":tn)+' · '+E(A.mode)+' 수험</h3><div class="kv">'+
+      app.innerHTML='<div class="done"><div class="t">당신의 합격 설계입니다</div><div class="box">'+
+        '<div class="kv">'+
         '<span>수험 종류</span><div>'+pl(tn,["1차","2차","동차(1+2차)"])+'</div>'+
         '<span>수험 형태</span><div>'+pl(A.mode,["전업","직장 병행"])+'</div>'+
         (A.opt?'<span>2차 선택과목</span><div><b>'+E(A.opt)+'</b></div>':'')+
@@ -9789,7 +9789,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div></div>'+
         (ccIsDual()?'<div class="sum">🔀 동차: <b>1차 시험 전</b>에는 공부시간을 '+(A.dw==="2"?'1차 1 : 2차 2(3시간 기준)':'1차 2 : 2차 1(3시간 기준)')+'로 나누고, <b>1차 시험 다음 날부터</b>는 2차에 전부 씁니다 · 1차 시험 전 2차는 '+(A.dw==="2"?'핵심이론 · 테마특강까지 · 1차는 강의만(복습 없음)':'핵심이론까지')+'</div>':'')+'</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
-        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+((S.findIndex(function(x){ return x.k==="sd"; })+1)||(S.length+1))+')">← 시험공부 스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button></div>'; return; }
+        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+((S.findIndex(function(x){ return x.k==="sd"; })+1)||(S.length+1))+')">← 시험공부 스타일 다시 정하기</button></div></div>'; return; }
     const st=S[step-1]; let body;
     if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=1;x<=14;x+=1) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const c=(A.wd!=null&&A.we!=null)?{tot:A.wd*5+A.we*2}:null; body='<div class="hrs"><div class="hrow"><div><b>주중(월-금)</b></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말(토-일)</b></div><div>'+hs("we")+' 시간</div></div></div>'+
