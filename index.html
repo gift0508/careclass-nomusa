@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 12:05 현재 나의 시험공부 상태 점검">
+<meta name="cc-build" content="2026-12-11 12:55 점검 바로 밑에 펼침">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9357,7 +9357,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     let c1='<div class="col"><h3>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">시험공부 분량</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();window.__nxPace=!window.__nxPace;nxRender()">현재 나의 시험공부 상태 점검</button>'+(function(){ try{ const L=[]; wk.forEach(function(x){ const v=MN0(ccLecHour(x.t,x.o.si)*60), nm=(ccIsDual()?x.t+' ':'')+CC_STAGES[x.t][x.o.si], k=nm+'|'+v; if(!L.some(function(z){ return z.k===k; })) L.push({k:k,nm:nm,v:v}); });
         if(!L.length) return ''; const one=L.every(function(z){ return z.v===L[0].v; });
         return '<span class="lhchip">1강당 학습시간: <b>'+(one?L[0].v:L.map(function(z){ return z.nm+' '+z.v; }).join(' · '))+'</b></span>'; }catch(e){ return ''; } })()+' <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
-      '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@LECCHIP@@';
+      '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@LECCHIP@@'+'@@PACE@@';
     c1+=wk.length?wk.map(function(x,n){ return itemHTML(itemOf(x.t,x.o),0,n+1,x.a===T?'tdy':(x.a>T?'future':'')); }).join(""):'<div class="empty">이번 주에 들을 강의가 없습니다</div>';
     if(!window.ccViewUid&&!window.ccPreview) c1+='<div class="addlec"><button type="button" onclick="nxAddLec(1)">＋ 수강강의 추가</button></div>';
     c1+='</div>';
@@ -9409,10 +9409,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const RVHOW='<div class="rvr"><span class="rvl">복습대상</span><div><div>1. 플래시카드 → 필수암기문장 → OX풀이 → 5지택일</div><div>2. 복습실행 후 복습필요나 복습불필요버튼을 눌러서 복습여부를 선택</div></div></div>'+
       '<div class="rvr"><span class="rvl">복습생략이용</span><div><div>1. 강의가 밀려서 이번주 강의수강수를 늘려야 하는 경우 또는 실제적으로 복습이 불필요한 경우</div><div>2. 복습생략버튼 누른 후 복습필요나 복습불필요버튼을 눌러서 복습여부를 선택</div></div></div>';
     { let done=false; for(let q=cols.length-1;q>=1;q--){ if(!done&&cols[q].indexOf('@@RVHOW@@')>=0){ cols[q]=cols[q].replace('@@RVHOW@@',RVHOW); done=true; } else cols[q]=cols[q].split('@@RVHOW@@').join(''); } }   /* 복습방법 = 맨 앞 복습 칸의 [복습정보] 안 (2026-11-23) */
+    /* (2026-12-11) 「현재 나의 시험공부 상태 점검」을 누르면 그 단추 바로 밑에 펼침 */
+    { let PH=''; if(window.__nxPace){ try{ PH=paceAll(tracks,PJ); }catch(e){ console.warn(e); } } for(let q=0;q<cols.length;q++) cols[q]=cols[q].split('@@PACE@@').join(PH); }
     /* 복습 먼저 → 오늘 공부 (2026-11-23): 14일 전 → 6일 전 → 2일 전 → 이번 주 수강강의목록 */
     const ord=cols.slice(1).filter(function(x){ return x.indexOf('class="empty"')<0; }).reverse().concat([cols[0]]);   /* 빈 복습 칸은 숨김 (2026-11-23) */
     const gtc=ord.map(function(x,i){ return (i?"24px ":"")+(i===ord.length-1?"1.25fr":"1fr"); }).join(" ");
-    if(window.__nxPace) h+=paceAll(tracks,PJ);   /* (2026-12-11) 「현재 나의 공부상태 점검」을 누르면 강의 목록 위에 펼침 */
     h+='<div class="cols" style="grid-template-columns:'+gtc+'">'+ord.join('<div class="arr">→</div>')+'</div>';
     /* 기타특강 (자율수강) */
     if(tracks.indexOf("1차")>=0){ const ai=ccAutoSI("1차"); if(ai>=0){ let n=0; (CC_LAWS["1차"]||[]).forEach(function(l){ n+=(ccCat("1차",l)[ai]||0); }); } }   /* (2026-12-11) 「📎 특강은 … 선택적으로」 안내 없앰 */
@@ -9472,20 +9473,19 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     let acc=0; const rows=L.map(function(x,k){ const a=ccAddDays(st,Math.floor(acc/perDay)); acc+=x.n; const b=ccAddDays(st,Math.ceil(acc/perDay)-1); const l=pos(a), w=Math.max(1.2,pos(ccAddDays(b,1))-l);
       const lab=x.done?('<b>'+x.done+'</b> / '+x.n+'강'):(x.first&&x.first>ccISO(ccToday())?ccMD(ccParse(x.first))+' 시작':'0 / '+x.n+'강');
       return '<div class="pg"><span>'+E(x.lab||CC_STAGES[t][x.si])+'</span><div class="pk"><div class="pb c'+(k%4)+'" style="left:'+l+'%;width:'+w+'%"><i style="width:'+Math.min(100,x.done/x.n*100)+'%"></i></div></div><small>'+lab+'</small></div>'; }).join("");
-    return '<div class="pgw"><div class="pt" style="left:calc(96px + (100% - 194px) * '+(pos(ccToday())/100)+')"><em>오늘</em></div><div class="pd pex" style="left:calc(96px + (100% - 194px))"><em>시험일 ('+ccMDd(ex)+')</em></div>'+rows+'</div>';
+    return '<div class="pgw"><div class="pt" style="left:calc(96px + (100% - 194px) * '+(pos(ccToday())/100)+')"><em>오늘('+(ccToday().getMonth()+1)+'.'+ccToday().getDate()+')</em></div><div class="pd pex" style="left:calc(96px + (100% - 194px))"><em>시험일 ('+ccMDd(ex)+')</em></div>'+rows+'</div>';
   };
   const paceAll=function(tracks,PJ){
     const T=tracks.filter(function(t){ return PJ[t]; }); if(!T.length) return '';
     const dual=T.length>1, bases=T.map(function(t){ return (dual?t+' ':'')+ccYMD(baseDay(t)); }).join(' · ');
-    let h='<div class="pace"><h2>📈 내 페이스 점검 <small>기준: '+bases+'</small></h2><div class="pbox2">';
+    let h='<div class="pace"><div class="pbox2">';
     T.forEach(function(t){ const p=PJ[t], x=paceData(t,p);
       const st=x.miss>0?'<span class="red">🔴 '+x.miss+'강 밀림</span>':'<span class="grn">🟢 계획대로</span>';
       const over=Math.round((x.end-ccExamDate(t,ccToday()))/864e5)>0;   /* 시험일을 넘기면 조정 안내 (2026-11-21) */
       const en=over?' — <b class="red">시험일 내로 들어오도록 학습시간이나 시험공부 스타일을 조정하세요</b>':'';
-      h+='<div class="pgbox"><div class="pgh">'+(dual?'<span class="ptag'+(t==="2차"?' t2':'')+'">'+t+'</span> ':'')+'🎯 합격 설계 대비 진행 <small>막대 = 합격 설계 기간 · 진한 부분 = 들은 강의 · 빨간 선 = 오늘</small></div>'+gantt(t,p)+'</div>'+
+      h+='<div class="pgbox">'+(dual?'<div class="pgh"><span class="ptag'+(t==="2차"?' t2':'')+'">'+t+'</span></div>':'')+gantt(t,p)+'</div>'+
         '<div class="pcard'+(x.miss>0||over?' warn':'')+'">'+
-        '<div class="pl1">지난주까지 '+st+' <small>(예정 '+x.plan+'강 · 들은 '+(x.act+x.ahead)+'강)</small></div>'+
-        '<div class="pl2">'+(over&&dual&&t==="1차"?'지금 공부시간으로는 1차 시험 전에 필수강의를 끝낼 수 없습니다':'필수강의 완료예정 '+ccYMD(x.end)+' · '+exB(t,x.end))+en+'</div></div>'; });
+        '<div class="pl1">현재 상태 '+(over?'🔴 <b class="red" style="color:rgb(210,0,0)">시험일 전에 필수강의 끝내지 못함</b> — 시험일 내 끝낼 수 있도록 공부시간, 시험공부 스타일 조정':st+' <small>(예정 '+x.plan+'강 · 들은 '+(x.act+x.ahead)+'강)</small>')+'</div></div>'; });   /* (2026-12-11) 완료예정 · 남은 일수 줄 없앰 — 시험일을 넘길 때만 안내 */
     /* 공부시간 · 시험공부 스타일 바꾸기 (접힘) */
     const v=ccProfGet()||{wd:3,we:6,r:"12"}, d=NX2.all||v, sig=function(x){ return JSON.stringify([+x.wd,+x.we,x.dw||"1",x.rm?[x.rm,x.rm==="own"?x.rs:0,x.rm==="own"?x.rv:0]:String(x.r||"12")]); }, same=sig(d)===sig(v);
     const hs=function(k,val){ let o='<select data-k="'+k+'" onchange="nxPick2(\'all\',this)">'; for(const z of (function(v){var a=[];for(var i=0;i<=14;i++)a.push(i);v=+v;if(v&&a.indexOf(v)<0){a.push(v);a.sort(function(p,q){return p-q;});}return a;})(val)) o+='<option value="'+z+'"'+(z===+val?' selected':'')+'>'+(z%1?z.toFixed(1):z)+'</option>'; return o+'</select>'; };
@@ -9499,9 +9499,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
 ''; }
     dg+=(same?'<div class="pcok">✔ 지금 이대로 적용되어 있습니다</div>'
              :'');
-    h+='<details class="pchg"'+(window.__nxPOpen?' open':'')+' ontoggle="window.__nxPOpen=this.open"><summary>⏱ 공부시간 · 시험공부 스타일 바꾸기</summary>'+
-      '<div class="fx2">주중 하루 '+hs("wd",d.wd)+' 시간 · 주말 하루 '+hs("we",d.we)+' 시간'+dws+'<div class="rsw">📚 시험공부 스타일 '+rs+'</div></div>'+dg+'</details>'+
-      (window.ccViewUid||window.ccPreview?'':'<div class="redo2"><button type="button" onclick="nxRedesign()">🔄 학습설계 다시 하기</button><small>들은 강의 · 풀이 기록은 그대로 두고, 남은 강의를 오늘부터 다시 짭니다</small></div>');
+    /* (2026-12-11) 「⏱ 공부시간 · 시험공부 스타일 바꾸기」와 「🔄 학습설계 다시 하기」를 한 줄에 나란히 — 바꾸기 내용은 그 아래 펼침 */
+    h+='<div class="pbtns"><button type="button" class="pbt'+(window.__nxPOpen?' on':'')+'" onclick="window.__nxPOpen=!window.__nxPOpen;nxRender()">⏱ 공부시간 · 시험공부 스타일 바꾸기</button>'+
+      (window.ccViewUid||window.ccPreview?'':'<button type="button" class="pbt" onclick="nxRedesign()">🔄 학습설계 다시 하기</button><small class="pnote">기존 기록은 그대로, 남은 강의만 다시 조정</small>')+'</div>'+
+      (window.__nxPOpen?'<div class="pchg pchgo">'+
+      '<div class="fx2">주중 하루 '+hs("wd",d.wd)+' 시간 · 주말 하루 '+hs("we",d.we)+' 시간'+dws+'<div class="rsw">📚 시험공부 스타일 '+rs+'</div></div>'+dg+'</div>':'');
     return h+'</div></div>';
   };
   window.nxPick2=function(t,sel){ const box=sel.closest(".fx2")||sel.closest(".fx"); const g=function(k){ const e=box.querySelector('[data-k="'+k+'"]'); return e?e.value:""; };
@@ -12057,5 +12059,10 @@ html #nxMine#nxMine#nxMine .otl .opl em{width:18px!important;height:18px!importa
 html #nxMine#nxMine#nxMine .olb{font-size:15px!important}
 html #nxMine#nxMine#nxMine .oth{font-size:15px!important}
 html #nxMine#nxMine#nxMine .otg{font-size:15px!important}
-</style><style>html #nxMine#nxMine .pace{margin:6px 0 18px}</style></body>
+</style><style>html #nxMine#nxMine .pace{margin:6px 0 18px}</style><style>
+html #nxMine#nxMine .pbtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+html #nxMine#nxMine .pbtns .pbt{font:inherit;font-size:15px;font-weight:800;height:34px;padding:0 14px;border-radius:9px;border:1.5px solid #2d5aa0;background:#fff;color:#1f4a8a;cursor:pointer}
+html #nxMine#nxMine .pbtns .pbt.on{background:#2d5aa0;color:#fff}
+html #nxMine#nxMine .pchgo{margin-top:10px;border:1px solid #e6dfcd;border-radius:10px;padding:12px}
+</style><style>html #nxMine#nxMine .pbtns{align-items:center}html #nxMine#nxMine .pbtns .pnote{font-size:15px;font-weight:700;color:#333}</style></body>
 </html>
