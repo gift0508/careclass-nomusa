@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 18:55 2차 최종 합격형 1차 풀이 과정">
+<meta name="cc-build" content="2026-12-11 19:05 요약 동차 안내 삭제">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9820,10 +9820,10 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>수험 종류</span><div>'+pl(tn,["1차","2차","동차(1+2차)"])+'</div>'+
         '<span>수험 형태</span><div>'+pl(A.mode,["전업","직장 병행"])+'</div>'+
         (A.opt?'<span>2차 선택과목</span><div><b>'+E(A.opt)+'</b></div>':'')+
-        (ccIsDual()?'<span>동차 시험공부 스타일</span><div><b>'+CC_DW_NAME[A.dw||"1"]+' · 1차 시험 전 공부시간 1차 : 2차 = '+CC_DR_NAME[(c.v&&c.v.dr)||"21"]+'</b></div>':'')+
+        (ccIsDual()?'<span>동차 시험공부 스타일</span><div><b>'+CC_DW_NAME[A.dw||"1"]+'</b></div>':'')+
         '<span>시험공부 스타일</span><div><b>'+(A.rm==="own"?'내가 정하는 시험공부 스타일':'시대에듀의 추천')+'</b></div>'+
         '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div></div>'+
-        (ccIsDual()?(function(){ const dr=(c.v&&c.v.dr)||"21"; return '<div class="sum">🔀 동차: '+(dr==="10"?'<b>1차 공부를 먼저</b> 끝냅니다 · 1차 시험 전에 여유가 있으면 그때부터 2차 공부를 시작하고, ':'<b>1차 시험 전</b>에는 공부시간을 <b>1차 '+CC_DR_NAME[dr].replace(' : ',' : 2차 ')+'</b>로 나누고, ')+'<b>1차 시험 다음 날부터</b>는 2차에 전부 씁니다 · 한쪽이 먼저 끝나면 남은 시간은 다른 쪽으로</div>'; })():'')+'</div>'+
+        ''/* (2026-12-11) 🔀 동차 안내 줄 삭제 */+'</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
         '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+((S.findIndex(function(x){ return x.k==="sd"; })+1)||(S.length+1))+')">← 시험공부 스타일 다시 정하기</button></div></div>'; return; }
     const st=S[step-1]; let body;
