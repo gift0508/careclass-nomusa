@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 19:15 시험공부 스타일 한 줄">
+<meta name="cc-build" content="2026-12-11 19:25 완료 예정 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9779,8 +9779,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       return '<div class="gr"><div class="lb">'+E(x[1])+'<small class="lbd">'+lab+'</small></div><div class="tr"><div class="bar c'+(i%5)+'" style="left:'+l+'%;width:'+w+'%"></div></div></div>'; }).join("");
     const tk=[]; let m=new Date(start.getFullYear(),start.getMonth()+1,1), lastP=-99; while(m<ex){ if(pos(m)<=80&&pos(m)-lastP>=16&&(lastP=pos(m),1)) tk.push('<span style="left:'+pos(m)+'%">'+(m.getMonth()+1)+'월</span>'); m=new Date(m.getFullYear(),m.getMonth()+1,1); }
     const late=fin?Math.round((fin-dl)/864e5):null;
-    const verd=(fin&&fin<ex)?'<div class="verd ok">✅ 완료 예정 '+ccYMD(fin)+' — <b>시험일 기준 '+Math.round((ex-fin)/864e5)+'일 전에 수강일정이 끝납니다</b></div>'
-      :'<div class="verd no" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div>⚠️ <b>지금 공부시간으로는 시험일 안에 수강일정이 끝나지 않습니다</b><br>공부시간을 늘리거나 시험공부 스타일을 바꿔 보세요</div>'+(cf?'':'<button type="button" class="drbt'+(A.fx===t?' on':'')+'" style="white-space:nowrap" onclick="nxWzFixOpen(\''+t+'\')">공부시간 · 시험공부 스타일 재조정</button>')+'</div>'+((!cf&&A.fx===t)?wzFixHTML(t,v):'');
+    const verd=(fin&&fin<ex)?'<div class="verd ok">✅ 완료 예정 '+ccYMD(fin)+' - <b>시험일('+(ex.getMonth()+1)+'.'+ex.getDate()+'.) '+Math.round((ex-fin)/864e5)+'일 전</b></div>'
+      :'<div class="verd no" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div>⚠️ <b>시험일 안에 시험공부를 마칠 수 없습니다.</b><br>공부시간을 변경하거나 시험공부 스타일을 변경하세요.</div>'+(cf?'':'<button type="button" class="drbt'+(A.fx===t?' on':'')+'" style="white-space:nowrap" onclick="nxWzFixOpen(\''+t+'\')">공부시간 · 시험공부 스타일 재조정</button>')+'</div>'+((!cf&&A.fx===t)?wzFixHTML(t,v):'');
     if(cf){ /* 시험공부 스타일 재확인 화면 (2026-11-23): '+BL+'까지 / 시험일 안 / 시험일 넘김 */
       const gap=fin?Math.round((ex-fin)/864e5):-1;
       const vd=(fin&&fin<ex)?'<div class="verd ok">✅ <b>일정 마감 예정일: '+String(fin.getFullYear()).slice(2)+'.'+(fin.getMonth()+1)+'.'+fin.getDate()+'.</b> &nbsp; ✅ <b>시험일까지 '+gap+'일 남을 예정</b></div>'
@@ -9821,7 +9821,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>수험 형태</span><div>'+pl(A.mode,["전업","직장 병행"])+'</div>'+
         (A.opt?'<span>2차 선택과목</span><div><b>'+E(A.opt)+'</b></div>':'')+
         '<span>시험공부 스타일</span><div><b>'+(ccIsDual()?CC_DW_NAME[A.dw||"1"]+' · ':'')+(A.rm==="own"?'내가 정하는 시험공부 스타일':'시대에듀의 추천')+'</b></div>'+   /* (2026-12-11) 동차 시험공부 스타일과 한 줄로 */
-        '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div></div>'+
+        '</div>'+   /* (2026-12-11) 1주 공부시간 줄 삭제 — 이미 고른 값 */
         ''/* (2026-12-11) 🔀 동차 안내 줄 삭제 */+'</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
         '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button></div></div>'; return; }
