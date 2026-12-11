@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 13:30 학습설계 다시 하기 확인">
+<meta name="cc-build" content="2026-12-11 13:45 상단 메뉴 늘 보이기">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12074,5 +12074,17 @@ html body .pchg.pchg.pchg .pcsec{border:1.5px solid #c9b98a;border-radius:10px;p
 html body .pchg.pchg.pchg .rsw{margin:0!important;padding:0!important}
 html body .pchg.pchg.pchg .rsx{border:1.5px solid #c9b98a!important;border-radius:10px!important;padding:12px 14px!important;margin:0!important;background:#fff}
 html body .pchg.pchg.pchg .pcfmrow{margin-top:10px}
-</style></body>
+</style><style>
+/* (2026-12-11) 상단 메뉴(사이트 이름 · HOME · 나의 학습 · 문제풀이 · 내 공부기록 · 로그아웃)는 어떤 화면이든 늘 보이게 */
+.wrap > .topbar{position:sticky;top:0;z-index:75;background:rgb(246,247,250);padding-top:12px!important;padding-bottom:12px!important}
+.wrap > .topbar::before{content:"";position:absolute;top:0;bottom:0;left:-100vmax;right:-100vmax;background:inherit;z-index:-1;pointer-events:none}
+html[data-theme="dark"] .wrap > .topbar{background:#0d1f3c}
+.engview{top:var(--cctbh,0px)!important}
+</style>
+<script>
+(function(){ const set=function(){ const t=document.querySelector(".wrap > .topbar"); const h=(t&&t.offsetParent!==null)?Math.round(t.getBoundingClientRect().height):0; document.documentElement.style.setProperty("--cctbh",h+"px");
+    try{ let c=getComputedStyle(document.body).backgroundColor; if(!c||/rgba\(0, 0, 0, 0\)|transparent/.test(c)) c=getComputedStyle(document.documentElement).backgroundColor; if(c&&!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) document.documentElement.style.setProperty("--cctbbg",c); }catch(e){} };   /* 메뉴 바탕 = 페이지 바탕색 (밝은 · 어두운 화면 모두) */
+  try{ const t=document.querySelector(".wrap > .topbar"); if(t&&window.ResizeObserver) new ResizeObserver(set).observe(t); }catch(e){}
+  window.addEventListener("resize",set); setInterval(set,1500); set(); })();
+</script></body>
 </html>
