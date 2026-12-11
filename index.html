@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-11 11:45 시험공부 순서 단추 크기">
+<meta name="cc-build" content="2026-12-11 12:05 현재 나의 시험공부 상태 점검">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9354,7 +9354,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     wk.sort(function(x,y){ return (x.a<y.a?-1:x.a>y.a?1:0)||(x.t<y.t?-1:x.t>y.t?1:0)||(x.j-y.j); });
     const wDone=wk.filter(function(x){ return D[dk(0,x.t+"|"+x.o.key)]; }).length;
     const MN0=function(m){ m=Math.round(m); const hh=Math.floor(m/60), mm=m%60; return (hh?hh+'시간':'')+(hh&&mm?' ':'')+(mm||!hh?mm+'분':''); };
-    let c1='<div class="col"><h3>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">시험공부 분량</button>'+(function(){ try{ const L=[]; wk.forEach(function(x){ const v=MN0(ccLecHour(x.t,x.o.si)*60), nm=(ccIsDual()?x.t+' ':'')+CC_STAGES[x.t][x.o.si], k=nm+'|'+v; if(!L.some(function(z){ return z.k===k; })) L.push({k:k,nm:nm,v:v}); });
+    let c1='<div class="col"><h3>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">시험공부 분량</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();window.__nxPace=!window.__nxPace;nxRender()">현재 나의 시험공부 상태 점검</button>'+(function(){ try{ const L=[]; wk.forEach(function(x){ const v=MN0(ccLecHour(x.t,x.o.si)*60), nm=(ccIsDual()?x.t+' ':'')+CC_STAGES[x.t][x.o.si], k=nm+'|'+v; if(!L.some(function(z){ return z.k===k; })) L.push({k:k,nm:nm,v:v}); });
         if(!L.length) return ''; const one=L.every(function(z){ return z.v===L[0].v; });
         return '<span class="lhchip">1강당 학습시간: <b>'+(one?L[0].v:L.map(function(z){ return z.nm+' '+z.v; }).join(' · '))+'</b></span>'; }catch(e){ return ''; } })()+' <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
       '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@LECCHIP@@';
@@ -9412,11 +9412,10 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     /* 복습 먼저 → 오늘 공부 (2026-11-23): 14일 전 → 6일 전 → 2일 전 → 이번 주 수강강의목록 */
     const ord=cols.slice(1).filter(function(x){ return x.indexOf('class="empty"')<0; }).reverse().concat([cols[0]]);   /* 빈 복습 칸은 숨김 (2026-11-23) */
     const gtc=ord.map(function(x,i){ return (i?"24px ":"")+(i===ord.length-1?"1.25fr":"1fr"); }).join(" ");
+    if(window.__nxPace) h+=paceAll(tracks,PJ);   /* (2026-12-11) 「현재 나의 공부상태 점검」을 누르면 강의 목록 위에 펼침 */
     h+='<div class="cols" style="grid-template-columns:'+gtc+'">'+ord.join('<div class="arr">→</div>')+'</div>';
     /* 기타특강 (자율수강) */
-    if(tracks.indexOf("1차")>=0){ const ai=ccAutoSI("1차"); if(ai>=0){ let n=0; (CC_LAWS["1차"]||[]).forEach(function(l){ n+=(ccCat("1차",l)[ai]||0); }); if(n) h+='<div class="xtra">📎 <b>특강</b>은 시험일까지 남은 기간에 선택적으로 수강하시면 됩니다</div>'; } }
-    /* 내 페이스 점검 */
-    h+=paceAll(tracks,PJ);
+    if(tracks.indexOf("1차")>=0){ const ai=ccAutoSI("1차"); if(ai>=0){ let n=0; (CC_LAWS["1차"]||[]).forEach(function(l){ n+=(ccCat("1차",l)[ai]||0); }); } }   /* (2026-12-11) 「📎 특강은 … 선택적으로」 안내 없앰 */
     el.innerHTML=h;
     try{ window.scrollTo(0,sy); }catch(e){}
   };
@@ -9853,7 +9852,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   /* ── 예전 화면으로 가던 길은 모두 지금 화면으로 (2026-11-20)
      · 이번 주에 들어야 할 강의들(예전 미션) · 수강신청 · 강의선택 → 📘 나의 학습
      · 전체학습계획 · 밀린 학습 재조정(페이스 점검) → 📘 나의 학습의 📈 내 페이스 점검 ── */
-  window.nxGoPace=function(){ nxShowMine(); setTimeout(function(){ const p=document.querySelector("#nxMine .pace"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },120); };
+  window.nxGoPace=function(){ window.__nxPace=true; nxShowMine(); setTimeout(function(){ const p=document.querySelector("#nxMine .pace"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },120); };
   /* 로그인 뒤 다른 곳에서 openEngine을 다시 감쌀 수 있으므로, 맨 바깥에 한 번 더 씌움 */
   window.nxWrapOE=function(){ try{ if(window.openEngine&&window.openEngine.__nx) return; const oe=window.openEngine;
     const w=function(k){
@@ -11686,7 +11685,7 @@ function prim(c,dark){ var x=hsl(c); var P=dark?RGBD:RGBL;
   else { if(x.s<0.3||x.l>0.85) return null; }
   if(x.h<25||x.h>330) return P.r; if(x.h>=70&&x.h<=170) return P.g; return P.b; }
 function fixColor(e){ if(W===W.top&&D.documentElement.getAttribute('data-theme')==='dark'&&e.closest&&e.closest('.brand,.gbrand,.gsub')) return;   /* 어두운 화면: 사이트 이름 흰색 · 바른관리|단기합격 금색 (2026-12-09) */
-  var cs=W.getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden') return; var fz=parseFloat(cs.fontSize); if(fz&&fz<13.9) e.style.setProperty('font-size',sz(fz)+'px','important'); var c=rgb(cs.color); if(!c) return; var bg=bgOf(e); if(!bg) return; if(L(c)>0.6&&L(bg)<0.35) return;
+  var cs=W.getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden') return; var fz=parseFloat(cs.fontSize); if(fz&&fz<13.9){ e.style.setProperty('font-size',sz(fz)+'px','important'); doneInl.set(e,e.style.fontSize); } var c=rgb(cs.color); if(!c) return; var bg=bgOf(e); if(!bg) return; if(L(c)>0.6&&L(bg)<0.35) return;
   if(!e.hasAttribute('data-ccem')||e.getAttribute('data-ccem')==='0'){ var lb=L(bg); if(lb<0.35&&lb>0.08) { p=null; } else { var p=(lb>=0.55||lb<=0.08)?prim(c,lb<0.35):null; } if(e.disabled||(e.closest&&e.closest('[disabled]'))) p=null; if(p&&cr(p,bg)>=3.5){ if(!orig.has(e)) orig.set(e,e.style.getPropertyValue('color')+'|'+e.style.getPropertyPriority('color')); e.style.setProperty('color','rgb('+p.r+','+p.g+','+p.b+')','important'); e.setAttribute('data-ccrd','1'); return; } }
   var target=(e.disabled||e.closest&&e.closest('[disabled]'))?3:7; if(cr(c,bg)>=target) return;
   var dark=L(bg)<0.35, k=0, n=c;
@@ -12058,5 +12057,5 @@ html #nxMine#nxMine#nxMine .otl .opl em{width:18px!important;height:18px!importa
 html #nxMine#nxMine#nxMine .olb{font-size:15px!important}
 html #nxMine#nxMine#nxMine .oth{font-size:15px!important}
 html #nxMine#nxMine#nxMine .otg{font-size:15px!important}
-</style></body>
+</style><style>html #nxMine#nxMine .pace{margin:6px 0 18px}</style></body>
 </html>
