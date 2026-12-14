@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 12:25 나의 합격진단">
+<meta name="cc-build" content="2026-12-14 12:53 복습순서 학습화면에 맞춤">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9388,10 +9388,10 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const cols=[c1]; let RVSUM=0; const NRV=RD("cc_nxnorv"), RVE=RD("cc_nxrvend");
     const MN=function(m){ m=Math.round(m); const hh=Math.floor(m/60), mm=m%60; return (hh?hh+'시간':'')+(hh&&mm?' ':'')+(mm||!hh?mm+'분':''); };
     /* (2026-12-11) 복습 칸마다 [복습순서 · 복습생략] — 첫 복습 → 6일 후 · 두 번째 복습 → 14일 후 · 세 번째 복습 → 수강완료 / 차후 재복습 */
-    const nxRvHow=function(d,h1){ const nx=d===2?'6일 후':(d===4?'14일 후':''), so='<div class="rvr"><span class="rvl">복습순서</span><div><div>1. 필수암기카드 → 필수암기문장 → OX풀이 → 5지택일</div>';
-      if(nx) return so+'<div>2. 복습실행 후 복습필요나 복습불필요 버튼을 눌러서 다음 '+nx+' 복습여부 선택</div></div></div>'+
-        '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div><div>3. 복습생략 버튼 누른 후 '+nx+' 복습필요하면 복습필요 버튼, 아예 복습이 필요하지 않으면 복습불필요 버튼을 누른다</div></div></div>';
-      return so+(h1?'<div>2. 복습실행 후 수강완료나 차후 재복습 버튼을 누른다 (차후 재복습: 이 강의의 OX · 5지택일 오답문항이 오답노트에 쌓임)</div>':'')+'</div></div>'+
+    const nxRvHow=function(d,h1){ const nx=d===2?'6일 후':(d===4?'14일 후':''), so='<div class="rvr"><span class="rvl">복습순서</span><div><div>1. 복습생략할 강의는 미리 선택합니다.</div><div>2. 완벽정리암기 → 🔘 틀린 OX만 → 📚 5지택일 · 선다형 풀이</div>';
+      if(nx) return so+'<div>3. 복습필요나 복습불필요 버튼을 누르면 체크박스에 체크가 됩니다.</div><div>4. 복습필요 버튼을 누르면 '+nx+' 한 번 더 복습을 하게 됩니다.</div></div></div>'+
+        '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div><div>3. 복습생략 버튼 + 복습불필요, 복습생략 버튼 + 복습필요하면 '+nx+' 복습을 하게 됩니다.</div></div></div>';
+      return so+(h1?'<div>3. 복습실행 후 수강완료나 차후 재복습 버튼을 누른다 (차후 재복습: 이 강의의 OX · 5지택일 오답문항이 오답노트에 쌓임)</div>':'')+'</div></div>'+
         '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div>'+(h1?'<div>3. 복습생략 버튼 누른 후 수강완료나 차후 재복습 버튼을 누른다</div>':'')+'</div></div>'; };
     RVC.forEach(function(c,ci){ if(ci+1>rn) return;
       const lag=(window.CC_RV_LAG||{})[c[0]]!=null?CC_RV_LAG[c[0]]:c[0], dIso=ccAddDays(ccToday(),-lag);
@@ -9400,9 +9400,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       const SKP=RD("cc_nxrvskip"), dn=its.filter(function(o){ return D[dk(c[0],o.key)]; }).length, nsk=its.filter(function(o){ return SKP[dk(c[0],o.key)]; }).length, rvm=its.reduce(function(a,o,i){ return a+(SKP[dk(c[0],o.key)]?0:c[5]*fac[i]); },0); RVSUM+=rvm;
       const c5=c[5]*(fac[0]||1);
       const rvOpen=!!(window.__nxRvInfo||{})[c[0]];   /* [복습정보] 버튼 안에 (2026-11-23) */
-      cols.push('<div class="col"><h3><i class="'+c[1]+'">'+c[2]+'</i>'+c[3]+'<button type="button" class="ordb wkib'+(rvOpen?' on':'')+'" onclick="event.stopPropagation();window.__nxRvInfo=window.__nxRvInfo||{};window.__nxRvInfo['+c[0]+']=!window.__nxRvInfo['+c[0]+'];nxRender()">복습정보 '+(rvOpen?'▲':'▼')+'</button>'+(its.length?'<span class="lhchip">1강당 복습시간: <b>'+MN(c5)+'</b></span>':'')+' <span class="cnt">'+dn+' / '+its.length+'</span></h3>'+
-        (rvOpen?'<div class="s wkh on rvhow">'+'<div class="rvr"><span class="rvl">복습정보</span><div><div>1. '+c[4]+': '+ccMD(dIso)+'에 들은 강의</div>'+(its.length?'<div>2. 복습 생략할 강의 미리 선택</div><div>3. 복습시간: '+(rvm>0?'<b>'+MN(rvm)+'</b>':'모두 생략')+'</div>':'')+'</div></div>'+(its.length?nxRvHow(c[0],its.some(function(o){ return o.t==="1차"; })):'')+'</div>':'<div class="s wkh"></div>')+
-        (its.length?'<div class="rvtb">⏱ '+(rvm>0?MN(rvm)+' 안에 끝내주세요':'모두 생략')+'</div>':'')+
+      cols.push('<div class="col"><h3><i class="'+c[1]+'">'+c[2]+'</i><span class="rvtt">'+c[3]+'</span><button type="button" class="ordb wkib'+(rvOpen?' on':'')+'" onclick="event.stopPropagation();window.__nxRvInfo=window.__nxRvInfo||{};window.__nxRvInfo['+c[0]+']=!window.__nxRvInfo['+c[0]+'];nxRender()">복습정보 '+(rvOpen?'▲':'▼')+'</button>'+(its.length?'<span class="lhchip">1강당 복습시간: <b>'+MN(c5)+'</b></span>':'')+' <span class="cnt">'+dn+' / '+its.length+'</span></h3>'+
+        (rvOpen?'<div class="s wkh on rvhow">'+'<div class="rvr"><span class="rvl">복습정보</span><div><div>1. '+ccMD(dIso)+'에 들은 강의입니다.</div>'+'</div></div>'+(its.length?nxRvHow(c[0],its.some(function(o){ return o.t==="1차"; })):'')+'</div>':'<div class="s wkh"></div>')+
+        (its.length?'<div class="rvtb">⏱ '+(rvm>0?'복습에 필요한 시간은 '+MN(rvm)+'입니다.':'모두 생략')+'</div>':'')+
         (its.length?its.map(function(o){ return itemHTML(o,c[0],0,''); }).join(""):'<div class="empty">아직 이 간격에\n올라온 강의가 없습니다</div>')+'</div>');
     });
     /* 오늘 공부시간 − 오늘 복습 총량 = 강의에 쓸 시간 → 오늘 강의당 이용가능 시간 (2026-11-22) */
@@ -9434,8 +9434,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     }catch(e){ console.warn(e); cols[0]=cols[0].replace('@@LECCHIP@@','').replace('@@WKAV@@','').replace('@@LECH@@',''); }
     cols[0]=cols[0].replace('@@WKAV@@','').replace('@@LECH@@','');
     h+=HOW;
-    const RVHOW='<div class="rvr"><span class="rvl">복습순서</span><div><div>1. 필수암기카드 → 필수암기문장 → OX풀이 → 5지택일</div><div>2. 복습실행 후 복습필요나 복습불필요 버튼을 눌러서 다음 6일 후 복습여부 선택</div></div></div>'+
-      '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div><div>3. 복습생략 버튼 누른 후 6일 후 복습필요하면 복습필요 버튼, 아예 복습이 필요하지 않으면 복습불필요 버튼을 누른다</div></div></div>';
+    const RVHOW='<div class="rvr"><span class="rvl">복습순서</span><div><div>1. 완벽정리암기 → 🔘 틀린 OX만 → 📚 5지택일 · 선다형 풀이</div><div>2. 복습실행 후 복습필요나 복습불필요 버튼을 눌러서 다음 6일 후 복습여부 선택</div></div></div>'+
+      '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div><div>3. 복습생략 버튼 + 복습불필요, 복습생략 버튼 + 복습필요하면 6일 후 복습을 하게 됩니다.</div></div></div>';
     { let done=false; for(let q=cols.length-1;q>=1;q--){ if(!done&&cols[q].indexOf('@@RVHOW@@')>=0){ cols[q]=cols[q].replace('@@RVHOW@@',RVHOW); done=true; } else cols[q]=cols[q].split('@@RVHOW@@').join(''); } }   /* 복습방법 = 맨 앞 복습 칸의 [복습정보] 안 (2026-11-23) */
     /* (2026-12-11) 「현재 나의 시험공부 상태 점검」을 누르면 그 단추 바로 밑에 펼침 */
     { let PH=''; if(window.__nxPace){ try{ PH=paceAll(tracks,PJ); }catch(e){ console.warn(e); } } for(let q=0;q<cols.length;q++) cols[q]=cols[q].split('@@PACE@@').join(PH); }
@@ -12199,6 +12199,10 @@ html[data-theme="dark"] .wrap > .topbar{background:#0d1f3c}
 (function(){ try{ const c=new CSSStyleSheet(); c.replaceSync(
   'html body #hmMe #hmMeBtn{display:flex;gap:8px;margin:10px 0 2px}'+
   'html body #heroMe #hmMe #hmMeBtn button{flex:1 1 0!important;width:auto!important;margin:0!important;padding:10px 6px!important;font-size:14.5px!important;font-weight:800!important;border-radius:10px!important;border-width:1.5px!important;white-space:nowrap;line-height:1.3!important}');
+  document.adoptedStyleSheets=document.adoptedStyleSheets.concat([c]); }catch(e){} })();
+</script>
+<script>
+(function(){ try{ const c=new CSSStyleSheet(); c.replaceSync('html #nxMine#nxMine .col h3{flex-wrap:wrap;row-gap:6px}html #nxMine#nxMine .col h3 .rvtt{white-space:nowrap}');
   document.adoptedStyleSheets=document.adoptedStyleSheets.concat([c]); }catch(e){} })();
 </script>
 </body>
