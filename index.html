@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 14:45 캐치 시간 초과 → 완성문장 4초">
+<meta name="cc-build" content="2026-12-14 14:50 복습필요·불필요 고르면 체크 · 접힘">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9336,6 +9336,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       }catch(e){} }); })();
   window.nxWrong=function(k){ const r=REG[k]; if(r) try{ run(r.o,r.day,"wrong"); }catch(e){ console.warn(e); } };
   window.nxTog=function(k){ const on=!OPEN[k]; if(on) Object.keys(OPEN).forEach(function(x){ OPEN[x]=false; }); OPEN[k]=on; nxRender(); };   /* (2026-11-24) 한 강의를 열면 다른 강의 칸은 닫힘 */
+  window.nxCloseIt=function(k){ OPEN[k]=false; nxRender(); };   /* (2026-12-14) 복습필요 · 복습불필요를 고르면 칸을 접음 */
   window.nxChk=function(k,on){ if(prev()){ nxRender(); return; } const D=RD("cc_nxdone"); if(on) D[k]=ccISO(ccToday()); else delete D[k]; WR("cc_nxdone",D);
     if(on){ const r=REG[k]; if(r){ const P=RD("cc_nxstep"); P[k]=Math.max(P[k]||0,steps(r.o,r.day).length); WR("cc_nxstep",P); } } nxRender(); };
   const itemHTML=function(o,day,num,cls){
@@ -10883,9 +10884,9 @@ window.nxRedesign=function(ok){
 (function(){ try{ if(CC.syncExact.indexOf("cc_nxnorv")<0) CC.syncExact.push("cc_nxnorv"); }catch(e){} })();
 window.nxNoRv=function(k,on){ if(window.ccPreview){ try{ toast("관리자 미리보기 — 저장하지 않습니다"); }catch(e){} return; }
   try{ const M=JSON.parse(localStorage.getItem("cc_nxnorv")||"{}")||{}; M[k]=on?1:0; localStorage.setItem("cc_nxnorv",JSON.stringify(M)); }catch(e){}   /* 1 = 복습불필요 · 0 = 복습필요(골라 둠) */
-  if(arguments.length>2&&!arguments[2]){ try{ toast(on?"복습불필요로 골라 두었습니다 — 이 강의는 복습에 올라오지 않습니다":"복습필요로 골라 두었습니다"); }catch(e){} try{ nxRender(); }catch(e){} return; }   /* 아직 단계를 다 마치지 않음: 고르기만 */
-  try{ const D=JSON.parse(localStorage.getItem("cc_nxdone")||"{}")||{}; if(!D["0|"+k]){ nxChk("0|"+k,true); return; } }catch(e){}   /* (2026-11-24) 고르면 체크 */
-  try{ nxRender(); }catch(e){} };
+  /* (2026-12-14) 둘 중 하나를 고르면 → 체크박스 체크 + 칸 접힘 (단계를 다 마치지 않았어도) */
+  try{ const D=JSON.parse(localStorage.getItem("cc_nxdone")||"{}")||{}; if(!D["0|"+k]) nxChk("0|"+k,true); }catch(e){}
+  try{ nxCloseIt("0|"+k); }catch(e){ try{ nxRender(); }catch(x){} } };
 window.nxAddLec=function(d,key){
   if(window.ccPreview){ try{ toast("관리자 미리보기 — 저장하지 않습니다"); }catch(e){} return; }
   try{ const T=ccISO(ccToday());
@@ -10920,7 +10921,8 @@ window.nxRvSkip=function(k,day){ if(window.ccPreview){ try{ toast("관리자 미
   try{ nxRender(); }catch(e){} };
 window.nxRvEnd=function(k,day,end){ if(window.ccPreview){ try{ toast("관리자 미리보기 — 저장하지 않습니다"); }catch(e){} return; }
   try{ const M=JSON.parse(localStorage.getItem("cc_nxrvend")||"{}")||{}; if(end) M[k]=day; else if(+M[k]===day) delete M[k]; localStorage.setItem("cc_nxrvend",JSON.stringify(M)); }catch(e){}
-  try{ nxChk(day+"|"+k,true); }catch(e){ try{ nxRender(); }catch(x){} } };
+  try{ nxChk(day+"|"+k,true); }catch(e){ try{ nxRender(); }catch(x){} }
+  try{ nxCloseIt(day+"|"+k); }catch(e){} };   /* (2026-12-14) 고르면 칸 접힘 */
 (function(){ try{ const c=new CSSStyleSheet(); c.replaceSync(
   'html #nxMine#nxMine .rvtb{display:inline-block;background:#fff8ec;border:1px solid #edcf95;color:#7a4b00;font-weight:600;font-size:11.2px;letter-spacing:-.2px;line-height:1.45;border-radius:7px;padding:4px 9px;margin:6px 0 10px}'+
   'html #nxMine#nxMine .rvsel button.nx.on{background:#c66a1d;color:#fff}'+
