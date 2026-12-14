@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 12:00 복습 안내 제목 옆으로">
+<meta name="cc-build" content="2026-12-14 12:10 필요 문제 수 표 ②와 일치">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -5231,7 +5231,7 @@ window.nmOneLine=function(D,G){ try{ if(!D||!D.has) return null;
   const started=function(subj){ try{ const A=(PL&&PL.asg)||{}; return ccFlat("1차",PL).some(function(o){ return o.l===subj&&A[o.key]&&A[o.key]<=T0; }); }catch(e){ return true; } };
   const R=nmGoalPlan(G,D)||D.plans.find(function(p){ return p.rec; }); if(!R) return null;
   const nos=D.S.filter(function(x){ return x.score==null; });
-  const gaps=[]; D.laws.forEach(function(l,i){ const sc=D.S[i].score; if(sc==null) return; const gp=Math.round((R.t[i]-sc)*10)/10; if(gp>=0.5) gaps.push([l,gp]); });
+  const gaps=[]; D.laws.forEach(function(l,i){ const sc=D.S[i].score; if(sc==null) return; const gp=Math.round((R.t[i]-nmdUp(sc))*10)/10; if(gp>0) gaps.push([l,gp]); });   /* (2026-12-14) 표 ②와 같은 계산(현재점수를 2.5점 단위로 올림) */
   let best=null; if(D.S.filter(function(x){ return x.score!=null; }).length>=1){ let bv=1e9; D.plans.forEach(function(p){ const v=p.gain||0; if(v<bv-1e-9){ bv=v; best=p; } }); }
   const mine=function(p){ return !!(G&&p&&(G.key===p.key||(p.alias||[]).indexOf(G.key)>=0)); };
   return {pre:nos.filter(function(x){ return !started(x.subj); }).map(function(x){ return x.subj; }), emp:nos.filter(function(x){ return started(x.subj); }).map(function(x){ return x.subj; }),
@@ -10647,7 +10647,8 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
           const act=z.k==="no"?"mine|"+(tr===1?"diag":"diag2"):(tr===1?"diag":"diag2");   /* 미흡권: 나의 학습 아래 합격 진단 (2026-11-23) */
           out.push({k:"zone",lvl:z.k==="ok"?"ok":"weak",
             adm:tag+N[0]+" <b>"+N[1]+"</b> — 예상 총점 "+z.tot+"점 · 합격선 "+z.line+"점 ("+(z.d>=0?"+":"")+z.d+")"+(z.fail.length?" · 과락 예상 "+z.fail.join(", "):""),
-            stu:tag+N[0]+" "+N[1]+" — "+N[2]+(tr===1?(function(){ try{ const DD=D1||(L?nmDiag(L,(window.NMD&&NMD.W)||{}):nmDiag()); const GG=nmGoalOf(1,DD,L); const t=nmOneLineTxt(nmOneLine(DD,GG)); return t.length?"\n"+t.join("\n"):""; }catch(e){ return ""; } })():""),act:act}); }); }catch(e){}
+            stu:(tr===1?tag+N[0]+" "+N[1]+(function(){ try{ const DD=D1||(L?nmDiag(L,(window.NMD&&NMD.W)||{}):nmDiag()); const GG=nmGoalOf(1,DD,L); const O=nmOneLine(DD,GG); if(!O) return "";   /* (2026-12-14) HOME 오늘의 합격조언 — 1차는 아주 간단히: 결과 · 페이스 · 과목별 더 맞혀야 할 문제 수 */
+              return "\n⚠️ 현재 페이스 유지 — 시험일 "+O.risk+O.gaps.map(function(g){ return "\n🎯 현재 진행 중인 "+g[0]+"에서 "+Math.ceil(g[1]/2.5-1e-9)+"문제 더 맞혀야"; }).join(""); }catch(e){ return ""; } })():tag+N[0]+" "+N[1]+" — "+N[2]),act:act}); }); }catch(e){}
       return out; };
     w.__z=true; window.nmGoalSigs=w;
     try{ NM_ADV_KIND.zone="합격 진단 결과"; try{ window.NM_ADV_KIND=NM_ADV_KIND; }catch(e){} if(!NM_ADV_ACT.mine) NM_ADV_ACT.mine=["📘 나의 학습","nxShowMine()"]; }catch(e){} };
