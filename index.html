@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 15:12 🟢 문장">
+<meta name="cc-build" content="2026-12-14 15:15 과락 조언 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6558,7 +6558,7 @@ window.nmChk=function(o){
   if(D&&D.alerts&&D.alerts.length){ const s=D.alerts.map(function(a){ return a.subj; });
     out.push({k:"fail",lvl:"warn",
       adm:"과락 경보 — <b>"+nmAdvE(s.join(", "))+"</b> ("+nmAdvE(D.alerts.map(function(a){ return a.t; }).join(" · "))+")",
-      stu:ccIga(s.join("·"))+" 과락선(40점) 근처에 있어요. 1차는 한 과목이라도 40점 아래면 총점과 관계없이 불합격이라, 이번 주는 "+s[0]+" 문제풀이와 오답노트 비중을 늘려 주세요.",act:"diag"}); }
+      stu:ccIga(s.join("·"))+" 과락선(40점) 근처에 있어요. 1차는 한 과목이라도 40점 아래면 총점과 관계없이 불합격이라, 이번 주는 "+s[0]+" 문제풀이와 정답암기에 더 많이 신경을 써 주세요.",act:"diag"}); }
   /* 2차 신호 (2026-11-20): 간편 실력점검(과목별실전문제풀이) 기록 cc_case3_v1 · 과목별 합격평균점수(관리자 입력, 없으면 법정 기준 평균 60점) */
   const iga=function(w){ const c=String(w||"").charCodeAt(String(w||"").length-1); if(c>=0xAC00&&c<=0xD7A3) return w+(((c-0xAC00)%28)?"이":"가"); return ccIga(w).slice(String(w).length) ? ccIga(w) : w; };
   if(o.c2){ const P=(o.c2&&o.c2.p)||{}, Q=o.q2||{}, PA=o.pa||{}, now=Date.now(), DAY7=7*86400000, tag=o.dual?"[2차] ":"";
@@ -6600,7 +6600,7 @@ window.nmAdvDraft=function(kind,ex){
   if(kind==="cheer") return "꾸준히 잘 하고 있어요. 지금 리듬 그대로 오늘 할당된 학습을 이어 가세요. 꾸준함이 합격을 만듭니다.";
   if(kind==="consult") return "요즘 학습 리듬에 대해 한번 이야기 나눠 보면 좋겠어요. 편한 시간을 채팅방 귓속말로 알려 주세요.";
   if(kind==="idle") return "며칠 동안 학습 기록이 없었어요. 오늘은 부담 없이 복습 한 묶음만 끝내 보세요. 다시 리듬을 잡는 것이 먼저입니다.";
-  if(kind==="fail") return (ex.w?ccIga(ex.w)+" ":"")+"과락선(40점) 근처에 있어요. 이번 주는 이 과목 문제풀이와 오답노트 비중을 늘려 주세요.";
+  if(kind==="fail") return (ex.w?ccIga(ex.w)+" ":"")+"과락선(40점) 근처에 있어요. 이번 주는 이 과목 문제풀이와 정답암기에 더 많이 신경을 써 주세요.";
   return "";
 };
 function nmAdvActOf(kind){ return {idle:"mission",overdue:"mission",note:"wrong",confuse:"mission",fail:"diag",weak:"wrong",top:"qb",cheer:"mission",report:"plan",low2:"qb",pass2:"qb",rw2:"qb",idle2:"qb"}[kind]||""; }
