@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 10:50 1차 진단 합격조합 표 · 오늘의 한줄 조언">
+<meta name="cc-build" content="2026-12-14 11:25 필요점수 표 표현">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -5169,7 +5169,7 @@ window.nmDiag=function(L,W){
     p.tight=p.t.map(function(t,j){ const need=t-(S[j].score||0); return need>Math.max(5,(2.5*S[j].speed)*wks); }); });
   const okP=plans.filter(function(p){ return p.P>=NMD.GOAL; });
   const rec=(okP.length?okP.sort(function(a,b){ return a.eff-b.eff; })[0]:plans.slice().sort(function(a,b){ return b.P-a.P; })[0]).key;
-  plans.forEach(function(p){ p.rec=(p.key===rec); });
+  plans.forEach(function(p){ p.rec=(p.key==="bal"); });   /* (2026-12-14) 1차 추천 = 균형안 (아직 고르지 않으면 [현재 진행]) */
   return {laws:laws,S:S,has:has,days:days,weeks:wks,cur:cur,curP:curP,curDots:nmdDots(curP),plans:plans,rec:rec,
     alerts:S.filter(function(x){ return x.alert; }).map(function(x){ return {subj:x.subj,t:x.alert.t,k:x.alert.k}; }),
     trend:S.some(function(x){ return x.weeks>=3; }), prev:(function(){ const hd=L.hd||{}, wk=nmdWeek(), ks=Object.keys(hd).filter(function(k){ return k<wk; }).sort(); return ks.length?hd[ks[ks.length-1]]:null; })()};
@@ -5235,18 +5235,19 @@ window.nmOneLine=function(D,G){ try{ if(!D||!D.has) return null;
   let best=null; if(D.S.filter(function(x){ return x.score!=null; }).length>=1){ let bv=1e9; D.plans.forEach(function(p){ const v=p.gain||0; if(v<bv-1e-9){ bv=v; best=p; } }); }
   const mine=function(p){ return !!(G&&p&&(G.key===p.key||(p.alias||[]).indexOf(G.key)>=0)); };
   return {pre:nos.filter(function(x){ return !started(x.subj); }).map(function(x){ return x.subj; }), emp:nos.filter(function(x){ return started(x.subj); }).map(function(x){ return x.subj; }),
-    risk:D.curDots.t, goal:R.name, gaps:gaps, best:best?{name:best.name,mine:mine(best),rec:!!best.rec}:null, hasG:!!G, started:started};
+    nrec:D.S.filter(function(x){ return x.score!=null; }).length, risk:D.curDots.t, goal:R.name, gaps:gaps, best:best?{name:best.name,mine:mine(best),rec:!!best.rec}:null, hasG:!!G, started:started};
   }catch(e){ console.warn("[한줄조언]",e); return null; } };
 /* 필요점수 표: 과목명 | 필요점수 | 필요문항수 (아주 얇은 실선) */
 window.nmGapsHTML=function(s){ return String(s).replace(/@@IND@@/g,'<span class="nmind" style="display:inline-block;width:1.4em"></span>').replace(/@@GAPS:(.*?)@@(<br>)?/g,function(_,b){ const td='padding:3px 10px;border:1px solid #e3e1da;font-size:.84em;text-align:center';
-  return '<table style="border-collapse:collapse;margin:5px 0 2px;min-width:70%"><tr><th style="'+td+';font-weight:700;color:#6b7280">과목명</th><th style="'+td+';font-weight:700;color:#6b7280">필요점수</th><th style="'+td+';font-weight:700;color:#6b7280">필요문항수</th></tr>'+
-    b.split(";").map(function(r){ const c=r.split("|"); return '<tr><td style="'+td+';text-align:left">'+c[0]+'</td><td style="'+td+'">+'+c[1]+'점</td><td style="'+td+'">'+c[2]+'문항</td></tr>'; }).join("")+'</table>'; }); };
+  return '<table style="border-collapse:collapse;margin:5px 0 2px;min-width:70%"><tr><th style="'+td+';font-weight:700;color:#6b7280">과목명</th><th style="'+td+';font-weight:700;color:#6b7280">필요점수</th><th style="'+td+';font-weight:700;color:#6b7280">필요문제수</th></tr>'+
+    b.split(";").map(function(r){ const c=r.split("|"); return '<tr><td style="'+td+';text-align:left">'+c[0]+'</td><td style="'+td+'">'+c[1]+'점이 부족</td><td style="'+td+'">'+c[2]+'문제 더 맞혀야</td></tr>'; }).join("")+'</table>'; }); };
 window.nmOneLineTxt=function(O){ if(!O) return []; const L=[];
-  if(O.pre.length) L.push("📅 "+O.pre.join(" · ")+"은 아직 수강전 — 수강이 시작되면 함께 진단");
+  if(O.pre.length) L.push("📅 "+O.pre.join(" · ")+"은 아직 문제풀이 전 — 문제풀이가 시작되면 진단");
   if(O.emp.length) L.push("📝 "+O.emp.join(" · ")+"은 수강이 시작되었는데 풀이 기록이 없습니다");
   L.push("⚠️ 현재 페이스 유지 — 시험일 "+O.risk);
-  L.push("🎯 "+O.goal+"까지 남은 과목별 필요점수:"+(O.gaps.length?"@@GAPS:"+O.gaps.map(function(g){ return g[0]+"|"+g[1]+"|"+Math.ceil(g[1]/2.5-1e-9); }).join(";")+"@@":"\n모든 과목이 목표선에 도달해 있어요 🎉"));
-  if(O.best) L.push("💡 "+(O.best.mine?"현재까지 선택한 "+O.best.name+"이 가장 효과적":"현재까지 "+O.best.name+"이 가장 효과적\n@@IND@@300점합격조합을 1차합격진단에서 변경가능"));
+  L.push("🎯 현재 진행 중인 "+O.goal+" / 과목별 필요점수:"+(O.gaps.length?"@@GAPS:"+O.gaps.map(function(g){ return g[0]+"|"+g[1]+"|"+Math.ceil(g[1]/2.5-1e-9); }).join(";")+"@@":"\n모든 과목이 목표선에 도달해 있어요 🎉"));
+  /* (2026-12-14) 종합결론 — 문제풀이한 과목이 3과목 미만이면 조합 비교를 보류 · 「300점합격조합을 1차합격진단에서 변경가능」 삭제 */
+  if(O.best) L.push("💡 종합결론: "+((O.nrec||0)<3?"3과목 이상 문제풀이 시 최적의 조합 진단 가능":(O.best.mine?"현재까지 선택한 "+O.best.name+"이 가장 효과적":"현재까지 "+O.best.name+"이 가장 효과적")));
   return L; };
 window.nmDiagOpen=async function(){
   try{ if(typeof ccTracks==="function"&&ccTracks().length&&ccTracks().indexOf("1차")<0){ toast("1차 합격 진단은 노무사 1차 수강생용입니다"); return; } }catch(e){}
@@ -5278,8 +5279,8 @@ window.nmDiagOpen=async function(){
   if(AS.length) TBL+='<div class="nmdsoft">△ <b>주의</b> — '+AS.map(function(x){ return nmdEsc(x.subj); }).join(" · ")+' — 지금은 과락선에 가까운 40점대에 있어요. 아직 기록이 쌓이는 중이라 확정된 것은 아니니 너무 걱정하지 마세요. 기본기를 다지면서 이 과목 문제를 조금 더 자주 풀어 50점선을 넘겨 봐요.</div>';
   const sel=function(p){ if(nmGoalView()) return ''; const mine=!!(G&&(G.key===p.key||(p.alias||[]).indexOf(G.key)>=0)); return mine?'<span class="nmdsel2 on">✓ 선택됨</span>':'<button class="nmdsel2" onclick="nmGoalSet(1,\''+p.key+'\')">선택</button>'; };
   /* (2026-12-14) ① 합격조합 · ② 오늘 기준 합격조합별 상태진단 — 표 두 개로 간결하게 */
-  const isMine=function(p){ return !!(G&&(G.key===p.key||(p.alias||[]).indexOf(G.key)>=0)); };
-  const head=function(p){ return '<th class="'+(p.rec?'rec':'')+'">'+p.name+(p.rec?'<span class="nmdtag">추천</span>':'')+'<br>'+(isMine(p)?'<span class="nmdmine">✓ 나의 합격조합</span>':(nmGoalView()?'':'<button class="nmdsel3" onclick="nmGoalSet(1,\''+p.key+'\')">선택</button>'))+'</th>'; };
+  const isMine=function(p){ const k=G?G.key:'bal'; return p.key===k||(p.alias||[]).indexOf(k)>=0; };   /* 아직 고르지 않았으면 균형안이 [현재 진행] (2026-12-14) */
+  const head=function(p){ return '<th class="'+(p.rec?'rec':'')+'">'+p.name+(p.rec?'<span class="nmdtag">추천</span>':'')+'<br>'+(isMine(p)?'<span class="nmdmine">현재 진행</span>':(nmGoalView()?'':'<button class="nmdsel3" onclick="nmGoalSet(1,\''+p.key+'\')">선택</button>'))+'</th>'; };
   const cg1='<colgroup><col style="width:25%">'+D.plans.map(function(){ return '<col>'; }).join('')+'</colgroup>';
   const cg2='<colgroup><col style="width:15%"><col style="width:10%">'+D.plans.map(function(){ return '<col>'; }).join('')+'</colgroup>';
   let PLN='<div class="nmdh"><span class="nmdno">1</span>합격조합</div>'+
@@ -5298,6 +5299,11 @@ window.nmDiagOpen=async function(){
   const OL=nmOneLine(D,G), OLT=nmOneLineTxt(OL).map(function(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;"); });
   let ADV='<div class="nmdh"><span class="nmdno">3</span>오늘의 한줄 조언</div><div class="nmdadv">'+OLT.filter(function(t){ return nmGoalView()?t.indexOf("💡")!==0:true; }).map(function(t){ return '<div'+(t.indexOf("⚠️")===0?' class="w"':(t.indexOf("💡")===0?' class="b"':''))+'>'+nmGapsHTML(t.replace(/\n/g,'<br>'))+'</div>'; }).join("")+'</div>';   /* (2026-11-23) 과목별 강의 안내 줄 삭제 */
   h+=PLN+ADV;   /* (2026-12-14) ② 진단자료 · ③ 진단결과 삭제 — 내부 계산식 · 표 ②와 중복 */
+  /* (2026-12-14) 안내 3줄 — 맨 아래 박스 */
+  h+='<div class="nmdnote" style="margin-top:14px;border:1.5px solid #bbb;border-radius:10px;padding:10px 14px;background:#fafafa;color:#000;font-size:14px;line-height:1.65;font-weight:700">'+
+    '<div>※ 진단자료를 모두 성실하게 매일 학습으로 풀이를 하여야 진단이 정확해집니다.</div>'+
+    '<div>※ 1차 OX · 객관식(5지택일 · 선다형) 문항풀이 후 「찍어정답」을 누르면 그 문항은 실력에 절반만 반영되어 진단이 더 정확해집니다.</div>'+
+    '<div>※ 「시험일 예상 점수」는 주별 기록이 3주 이상 쌓인 과목부터 시험일까지 지속적으로 계산합니다.</div></div>';
   /* (2026-11-21) 시험장 시간 배분 삭제 */
   /* (2026-11-23) [진단방법] 버튼 삭제 — 내용은 ② 진단자료 · ③ 진단결과의 ※ 문구로 */
   h+='</div>';
