@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 09:15 잠김 안내는 눌렀을 때만">
+<meta name="cc-build" content="2026-12-14 09:20 문제풀이에서 HOME">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9550,11 +9550,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
 
   /* ── 상단 메뉴 ── */
   const NAVF=function(){ const tr=(typeof user!=="undefined"&&user&&user.track)||"1차";
-    return '<button class="mini nxtab" data-nx="home" onclick="nxHome()" style="font-family:\'Noto Sans KR\',sans-serif;letter-spacing:.02em">HOME</button>'+
-    '<button class="mini nxtab" data-nx="mine" data-rec="0" onclick="nxShowMine()">📘 나의 학습</button>'+
+    return '<button class="mini nxtab" data-nx="home" onclick="nxNavClose();nxHome()" style="font-family:\'Noto Sans KR\',sans-serif;letter-spacing:.02em">HOME</button>'+
+    '<button class="mini nxtab" data-nx="mine" data-rec="0" onclick="nxNavClose();nxShowMine()">📘 나의 학습</button>'+
     (tr!=="2차"?'<button class="mini nxtab" data-nx="qb1" onclick="nxQB(this,1)">📝 1차 문제풀이 ▾</button><button class="mini nxtab" data-nx="sp1" onclick="nxSP(this)">📎 1차 특강 ▾</button>':'')+
     (tr!=="1차"?'<button class="mini nxtab" data-nx="qb2" onclick="nxQBGo(2,\'\')">📝 2차 문제풀이(간편 실력점검)</button><button class="mini nxtab" data-nx="qb3" onclick="nxQBGo(3,\'\')">📝 2차 문제풀이(정밀 실력진단)</button>':'')+
-    '<button class="mini nxtab" data-nx="rec" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button>'+
+    '<button class="mini nxtab" data-nx="rec" data-rec="1" onclick="nxNavClose();ccOpenRecords()">📂 내 공부기록</button>'+
         '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
   const setNav=function(){ const em=document.getElementById("engmenu"); if(!em) return; if(em.getAttribute("data-nxnav")==="1"&&em.querySelector(".nxtab")) return;
@@ -9603,6 +9603,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(kind===3) setTimeout(function(){ try{ toast("답안을 쓴 뒤 「✍️ 이 답안 정밀 실력진단 받기」를 누르면 선생님 첨삭을 받습니다 (이용권 3장)"); }catch(e){} },400);
   };
   window.nxScore=function(){ try{ if(TRACK!=="2차"&&ccIsDual()) ccSwitchTrack("2차"); }catch(e){} openEngine("score"); };
+  /* (2026-12-14) 문제풀이 · 완벽정리암기 등을 연 채로 상단 메뉴(HOME · 나의 학습 · 내 공부기록)를 누르면 그 화면을 닫고 이동 */
+  window.nxNavClose=function(){ try{ const ev=document.getElementById("engview"); if(ev&&ev.classList.contains("open")) closeEngine(); }catch(e){} try{ const m=document.getElementById("nxQBm"); if(m) m.remove(); }catch(e){} };
   window.nxHome=function(){ const h=document.getElementById("homeHero"); if(h) h.classList.add("nxh"); showHome(); };
   try{ const hh=document.getElementById("homeHero"); if(hh) hh.classList.add("nxh"); }catch(e){}
   /* 홈 합격 진단 버튼: 1차생 = 300점 · 2차생 = 270점 · 동차생 = 두 개 모두 (수험 종류는 계정 기준) */
