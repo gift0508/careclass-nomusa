@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 18:14 지난주 비교 삭제">
+<meta name="cc-build" content="2026-12-14 18:35 시험유형에 맞는 합격조언">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6859,11 +6859,16 @@ window.nmAdvPopup=async function(mode){
   const unread=adv.filter(function(a){ return !a.read_at; });
   let seen=""; try{ seen=localStorage.getItem("nm_adv_day")||""; }catch(e){}
   if(!view&&!menu&&!unread.length&&(seen===T||!S.length)){ nmAdvBadgeUpd(); return; }
-  let tch=unread.slice(0,2); if(!tch.length&&(menu||view)) tch=adv.filter(nmAdvRecent).slice(0,2);
-  const items=tch.map(function(a){ return {who:"t",a:a,txt:a.msg,act:a.act}; });
+  /* (2026-12-14) 자동 진단(zone) 선생님 조언은 오늘 기준 진단이 있을 때만 — 시험유형이 맞지 않는 옛 진단(예: 2차 수강생에게 1차 진단)은 숨김 */
+  const zOK=function(a){ return !(a&&a.kind==="zone"&&!S.some(function(z){ return z.k==="zone"; })); };
+  let tch=unread.filter(zOK).slice(0,2); if(!tch.length&&(menu||view)) tch=adv.filter(nmAdvRecent).filter(zOK).slice(0,2);
+  /* (2026-12-14) 선생님 조언 중 자동 진단에서 나온 것(같은 종류의 오늘 조언이 있음)은 오늘 기준 문구로 보여 줌 — 「나의 합격조언」과 같은 표현 */
+  const fresh=function(a){ const x=a&&a.kind?S.find(function(z){ return z.k===a.kind; }):null; return x?{txt:x.stu,act:x.act}:null; };
+  const items=tch.map(function(a){ const f=fresh(a); return {who:"t",a:a,txt:f?f.txt:a.msg,act:f?f.act:a.act}; });
+  for(let i=items.length-1;i>0;i--){ if(items.slice(0,i).some(function(x){ return x.txt===items[i].txt; })) items.splice(i,1); }   /* 같은 문구는 한 번만 */
   S.filter(function(s){ return !tch.some(function(a){ return a.kind===s.k; }); }).slice(0,Math.max(1,3-items.length)).forEach(function(s){ items.push({who:"a",txt:s.stu,act:s.act}); });
   const shown=tch.map(function(a){ return a.id; });
-  const past=adv.filter(function(a){ return shown.indexOf(a.id)<0; }).slice(0,3);
+  const past=adv.filter(function(a){ return shown.indexOf(a.id)<0&&zOK(a); }).slice(0,3);
   window.__nmAdvIds=view?[]:tch.filter(function(a){ return !a.read_at; }).map(function(a){ return a.id; });
   const close="document.getElementById('nmAdvPop').classList.remove('on');nmAdvRead();";
   const btn=function(a){ return String(a||"").split("|").map(function(k){ const A=NM_ADV_ACT[k]; return A?'<button class="mini" style="margin:14px 12px 0 0" onclick="'+close+A[1]+'">'+A[0]+' →</button>':''; }).join(""); };
@@ -6873,7 +6878,7 @@ window.nmAdvPopup=async function(mode){
     (items.length?items.map(function(it){ return '<div style="margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid '+(it.who==="t"?'var(--gold)':'var(--line)')+';background:'+(it.who==="t"?'rgba(232,185,60,.08)':'transparent')+'">'+
       (it.who==="t"?'<div style="font-size:.74rem;font-weight:700;color:var(--gold);margin-bottom:4px">📌 선생님 조언 · '+nmAdvDate(it.a.created_at)+'</div>':'')+
       '<div style="font-size:.92rem;line-height:1.65">'+(window.nmGapsHTML?nmGapsHTML(nmAdvE(it.txt).replace(/\n/g,'<br>')):nmAdvE(it.txt).replace(/\n/g,'<br>'))+'</div>'+(it.who==="a"&&String(it.txt||"").indexOf("@@IND@@")>=0?'<div style="padding-left:1.4em">'+btn(it.act)+'</div>':btn(it.act))+(it.who==="t"?nmAdvDoneBtn(it.a,view,"pop"):'')+'</div>'; }).join(""):'<div class="tksub">오늘은 따로 드릴 조언이 없습니다 · 지금 리듬대로 이어 가세요</div>')+
-    (past.length?'<details style="margin-top:8px"><summary style="cursor:pointer;font-size:.8rem;color:var(--mute)">지난 조언 다시 보기</summary>'+past.map(function(a){ return '<div style="padding:6px 0;border-top:1px dashed var(--line);font-size:.82rem"><small style="color:var(--mute)">'+nmAdvDate(a.created_at)+'</small> '+nmAdvE(a.msg)+'</div>'; }).join("")+'</details>':'')+
+    (past.length?'<details style="margin-top:8px"><summary style="cursor:pointer;font-size:.8rem;color:var(--mute)">지난 조언 다시 보기</summary>'+past.map(function(a){ return '<div style="padding:6px 0;border-top:1px dashed var(--line);font-size:.82rem"><small style="color:var(--mute)">'+nmAdvDate(a.created_at)+'</small> '+(function(){ const f=fresh(a), t=nmAdvE(f?f.txt:a.msg).replace(/\n/g,'<br>'); return window.nmGapsHTML?nmGapsHTML(t):t; })()+'</div>'; }).join("")+'</details>':'')+
     '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="mini" onclick="'+close+'ccOpenRecords(\'advice\')">💬 선생님조언 전체</button><button class="mini" style="background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700" onclick="'+close+'">확인</button></div></div>';
   m.classList.add("on");
 };
@@ -10756,14 +10761,16 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const hookAdv=function(){ const og=window.nmGoalSigs; if(!og||og.__z) return;
     const w=function(L,D1){ const out=og.apply(this,arguments);
       try{ const Z=[];
-        try{ let D=D1; if(!D&&L) D=nmDiag(L,(window.NMD&&NMD.W)||{}); const z=zone(false,D); if(z) Z.push([1,z]); }catch(e){}
-        try{ if(L&&L.s&&Object.keys(L.s).some(function(k){ return (L.s[k]||{}).scn; })){ const z=zone(true,nmDiag2(L)); if(z) Z.push([2,z]); } }catch(e){}
+        /* (2026-12-14) 그 수강생의 시험(1차 · 2차)에 맞는 진단만 — 2차 수강생에게 1차 조언이 나오지 않게 */
+        let TRS=["1차","2차"]; try{ const vu=window.ccViewUid; if(vu&&window.nmAdvPf){ const pf=nmAdvPf(vu); if(pf&&pf.track) TRS=String(pf.track).indexOf("1")>=0&&String(pf.track).indexOf("2")>=0?["1차","2차"]:(String(pf.track).indexOf("2")>=0?["2차"]:["1차"]); } else if(typeof ccTracks==="function"&&ccTracks().length) TRS=ccTracks(); }catch(e){}
+        if(TRS.indexOf("1차")>=0) try{ let D=D1; if(!D&&L) D=nmDiag(L,(window.NMD&&NMD.W)||{}); const z=zone(false,D); if(z) Z.push([1,z]); }catch(e){}
+        if(TRS.indexOf("2차")>=0) try{ if(L&&L.s&&Object.keys(L.s).some(function(k){ return (L.s[k]||{}).scn; })){ const z=zone(true,nmDiag2(L)); if(z) Z.push([2,z]); } }catch(e){}
         Z.forEach(function(q){ const tr=q[0], z=q[1], N=NM[z.k], tag=Z.length>1?(tr===1?"1차 ":"2차 "):"";
           const act=z.k==="no"?"mine":(tr===1?"diag":"diag2");   /* (2026-12-14) 미흡: [📘 나의 학습]만 (합격 진단 버튼 삭제) */   /* 미흡권: 나의 학습 아래 합격 진단 (2026-11-23) */
           out.push({k:"zone",lvl:z.k==="ok"?"ok":"weak",
             adm:tag+N[0]+" <b>"+N[1]+"</b> — 예상 총점 "+z.tot+"점 · 합격선 "+z.line+"점 ("+(z.d>=0?"+":"")+z.d+")"+(z.fail.length?" · 과락 예상 "+z.fail.join(", "):""),
             stu:(tr===1?tag+N[0]+" "+N[1]+(function(){ try{ const DD=D1||(L?nmDiag(L,(window.NMD&&NMD.W)||{}):nmDiag()); const GG=nmGoalOf(1,DD,L); const O=nmOneLine(DD,GG); if(!O) return "";   /* (2026-12-14) HOME 오늘의 합격조언 — 1차는 아주 간단히: 결과 · 페이스 · 과목별 더 맞혀야 할 문제 수 */
-              return "\n⚠️ 현재 페이스 유지 — 시험일 "+O.risk+O.gaps.map(function(g){ return "\n🎯 현재 진행 중인 "+g[0]+"에서 "+Math.ceil(g[1]/2.5-1e-9)+"문제 더 맞혀야"; }).join(""); }catch(e){ return ""; } })():tag+N[0]+" "+N[1]+" — "+N[2]),act:act}); }); }catch(e){}
+              return "\n⚠️ 현재 페이스 유지 — 시험일 "+O.risk+O.gaps.map(function(g){ return "\n🎯 현재 진행 중인 "+g[0]+"에서 "+Math.ceil(g[1]/2.5-1e-9)+"문제 더 맞혀야"; }).join(""); }catch(e){ return ""; } })():tag+N[0]+" "+N[1]+"\n"+({no:"시험일 예상점수가 합격선에 미치지 못합니다. 지금 진행 중인 과목부터 답안작성에 열심을 내시기 바랍니다.",mid:"시험일 예상점수가 합격선에 간신히 걸쳐져 있습니다. 조금 더 점수를 올려서 안정적 합격선이 되게 하세요.",ok:"시험일 예상점수가 합격선을 초과할 것으로 보입니다. 현재 상태를 시험일까지 유지하세요."})[z.k]),act:act}); }); }catch(e){}   /* (2026-12-14) 2차 조언 = 2차 진단 문장 */
       return out; };
     w.__z=true; window.nmGoalSigs=w;
     try{ NM_ADV_KIND.zone="합격 진단 결과"; try{ window.NM_ADV_KIND=NM_ADV_KIND; }catch(e){} if(!NM_ADV_ACT.mine) NM_ADV_ACT.mine=["📘 나의 학습","nxShowMine()"]; }catch(e){} };
