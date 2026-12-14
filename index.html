@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 20:00 관리자 관제실 입장 화면 가림 수정">
+<meta name="cc-build" content="2026-12-14 20:30 2차 문제풀이 학습도구 (목차 암기 · 목차와 키워드 캐치)">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -7023,13 +7023,14 @@ window.nmAdvBand=function(){
 <script>
 /* ═══ 2차 문제풀이 강의: 📖 답안해설 (읽기 전용) — 답안 쓰기는 과목별실전문제풀이에서 (2026-11-02)
    흐름: ① 완벽정리 암기(설문 · 필수조문 · 필수판례 · 이론요약 → 필수암기카드) → ② OX풀이 → 📖 답안해설 ═══ */
-window.nmAnsView=async function(subj,stage,lec){
+window.nmAnsView=async function(subj,stage,lec,rep){   /* rep = 2차 문제풀이 나의 학습: 대표 문제 하나만 · 「📖 해설답안 필독」 */
   const m=nmRvBox(); m.classList.add("on"); NM_RVR=null;
   const body=document.getElementById("nmRvBody"); body.innerHTML='<div class="tksub">불러오는 중…</div>';
   let rows=[]; try{ rows=await ccQBLoad("2차"); }catch(e){ body.innerHTML='<h3>📖 답안해설</h3><div class="tksub">문제를 불러오지 못했습니다 — '+nmRvEsc(ccErr(e))+'</div>'; return; }
   stage=stage||"문제풀이";
   const L=(rows||[]).filter(function(q){ return q.subject===subj&&q.stage===stage&&+q.lec===+lec&&q.qtype==="주관식"; })
-    .sort(function(a,b){ return (a.sort||0)-(b.sort||0); });
+    .sort(function(a,b){ return (a.sort||0)-(b.sort||0)||(a.id-b.id); });
+  if(rep&&L.length>1) L.splice(1);
   const E=nmRvEsc;
   let ttl=""; try{ ttl=window.ccLecTitle?ccLecTitle("2차",subj,CC_STAGES["2차"].indexOf(stage),lec-1):""; }catch(e){}
   const fmt=function(t){ return E(t||"").split("\n").map(function(x){ return /^\s*(Ⅰ|Ⅱ|Ⅲ|Ⅳ|Ⅴ|Ⅵ|Ⅶ|Ⅷ|Ⅸ|Ⅹ)\./.test(x)?'<b style="display:block;margin-top:10px;color:#0D1F3C">'+x+'</b>':(/^\s*(\d+\.|\(\d+\)|\d+\))\s/.test(x)?'<b>'+x+'</b>':x); }).join("<br>"); };
@@ -7047,6 +7048,8 @@ window.nmAnsView=async function(subj,stage,lec){
       '<div class="nmrvmeta" style="margin-top:10px">📖 답안해설 (교재 예시답안)</div><div style="font-size:14.5px;line-height:1.85">'+fmt(q.model_answer)+'</div></details>';
   }).join("");
   h+='<div class="nmrvnav"><button class="nmrvnext" onclick="nmRvClose()">닫기</button></div>';
+  if(rep){ h=h.replace('<h3>📖 답안해설 <small','<h3>📖 해설답안 필독 <small').replace(/<div class="tksub" style="margin-bottom:8px">교재 기출문제의[\s\S]*?<\/button><\/div>/,'<div class="tksub" style="margin-bottom:8px;font-size:15px;color:#000;font-weight:700">오늘 작성할 답안을 먼저 한 번 읽습니다.</div>')
+      .replace('<div class="nmrvnav"><button class="nmrvnext" onclick="nmRvClose()">닫기</button></div>','<div class="nmrvnav"><button class="nmrvnext" onclick="nmRvClose()">닫기</button><button class="nmrvnext" style="background:#C9A227;color:#0D1F3C;border-color:#C9A227;font-weight:800" onclick="nmRvClose();nxStepFinish()">✅ 해설답안 필독 완료 →</button></div>'); }
   body.innerHTML=h;
 };
 
@@ -9262,12 +9265,14 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(two&&st==="핵심이론") return day>0?(function(){ /* (2026-12-14) 2차 핵심이론 복습: +2 = 필수암기문장 → 필수암기카드 → 틀린 OX만 → 필수암기문장 암기 → 주관식 사례형풀이 · +6 · +14 = 필수암기카드 빠짐 (필수정리노트 · 필수개념지도 생략) */ const A=[["📝","필수암기문장","sumf"]]; if(day===2) A.push(["🃏","필수암기카드","sumc"]); A.push(["🔘","틀린 OX만","oxw"]); if(nxHasMemo(o)) A.push(["🧩","필수암기문장 암기","memo"]); A.push(["📚","주관식 사례형풀이","case"]); return A; })():[["①","완벽정리 암기","sum"],["②","OX풀이","ox"],["🧩","필수암기문장 암기","memo"],["📖","사례형 답안 미리보기","casev"]];
     if(!two&&st==="기본이론"&&day===0) return [["①","완벽정리 암기","sum"],["②","OX풀이","ox"],["🧩","필수암기문장 암기","memo"],["📚",MCL(),"lec"]];
     if(!two&&st==="기출특강"&&day===0) return [["📚","기출문제풀이","lec"]];   /* (2026-12-14) 기출특강 수강 날: 강의 + 기출문제풀이 → 복습여부 선택 (완벽정리 자료 없음) */
-    /* (2026-12-14) 2차 문제풀이: OX 없음 · 주관식 사례형 답안에 쓸 법률조문 · 판례 키워드 암기 — 필수암기문장은 강의 진행에 따라 모범답안에서 뽑아 넣으며, 넣은 강의부터 📝 · 🧩 칸이 나타남
-       수강 날 = 완벽정리 암기 → 필수암기문장 암기 → 답안해설 · 복습 날 = 필수암기문장 → 필수암기카드 → 필수암기문장 암기 → 답안해설 */
+    /* (2026-12-14) 2차 문제풀이 — 강의에서 다룬 대표 문제 하나로: 해설답안 필독 → 완벽정리 암기 → 목차 암기 → 필수암기문장 암기 → 목차와 목차 내 필수키워드 캐치 → 답안작성하러가기
+       복습 날 = 목차 암기(보지 않고 바로 떠올리기) → 해설답안 필독 → 필수암기문장 → 필수암기카드 → 필수암기문장 암기 → 목차와 목차 내 필수키워드 캐치 → 답안작성하러가기
+       필수암기문장은 강의 진행에 따라 모범답안에서 뽑아 넣으며, 넣은 강의부터 📝 · 🧩 칸이 나타남 */
     if(two&&st==="문제풀이"){ const hm=nxHasMemo(o), A=[];
-      if(day>0){ if(hm) A.push(["📝","필수암기문장","sumf"]); A.push(["🃏","필수암기카드","sumc"]); }
-      else A.push(["①","완벽정리 암기","sum"]);
-      if(hm) A.push(["🧩","필수암기문장 암기","memo"]); A.push(["📖","답안해설","ans"]); return A; }
+      if(day>0){ A.push(["🗂","목차 암기","tocm"],["📖","해설답안 필독","ans"]); if(hm) A.push(["📝","필수암기문장","sumf"]); A.push(["🃏","필수암기카드","sumc"]); }
+      else A.push(["📖","해설답안 필독","ans"],["①","완벽정리 암기","sum"],["🗂","목차 암기","tocm"]);
+      if(hm) A.push(["🧩","필수암기문장 암기","memo"]);
+      A.push(["📑","목차와 목차 내 필수키워드 캐치","toc"],["✍️","답안작성하러가기","go"]); return A; }
     if(two) return [["①","완벽정리 암기","sum"],["②","OX풀이","ox"],st==="문제풀이"?["📖","답안해설","ans"]:["📚","주관식 사례형풀이","case"]];
     return [["①","완벽정리 암기","sum"],["②","OX풀이","ox"],["📚",MCL(),"lec"]];
   };
@@ -9290,7 +9295,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(act==="acc"){ window.qbAccIds=nxAccIds(o); return ccOpenQB(q,s,n,"acc",o.t); }
     if(act==="ox"||act==="oxw"||act==="lec"||act==="mcw"||act==="bmcw") return ccOpenQB(q,s,n,act,o.t);
     if(act==="case") return ccOpenQB(q,s,n,null,o.t);
-    if(act==="ans") return nmAnsView(q,s,n);
+    if(act==="ans") return nmAnsView(q,s,n,o.t==="2차"&&s==="문제풀이");
+    if(act==="tocm"||act==="toc") return window.nmTocOpen&&nmTocOpen(o,act,day);
+    if(act==="go"){ const rp=window.nmRepQ?nmRepQ(o):null; ccOpenQB(q,s,n,null,"2차"); try{ if(rp&&window.qbJump) window.qbJump.qid=rp.id; }catch(e){} return; }   /* (2026-12-14) 대표 문제의 답안작성 화면(2차 문제풀이 · 간편 실력점검)으로 */
     if(act==="memo") return window.nmMemoOpen&&nmMemoOpen(o);
     if(act==="casev") return window.nmCaseView&&nmCaseView(o);
     if(act==="due") return nmRvStart("due");
@@ -12370,6 +12377,105 @@ window.nd2Tab=function(k){ try{ document.querySelectorAll('#nmdModal .nd2tab').f
   'html .nmdbox .nd2tab small{display:block;font-size:12px;font-weight:700;opacity:.85}'+
   'html .nmdbox .nd2go{display:block;margin:10px auto 4px;border:1.5px solid #2d5aa0;background:#fff;color:#2d5aa0;border-radius:9px;padding:7px 16px;font-size:14px;font-weight:800;cursor:pointer}html .nmdbox .nd2go.dis{border-color:#bbb;color:#666;cursor:default;width:max-content}');
   document.adoptedStyleSheets=document.adoptedStyleSheets.concat([c]); }catch(e){} })();
+</script>
+<script>
+/* ═══ (2026-12-14) 2차 문제풀이 학습도구 — 대표 문제 · 🗂 목차 암기 · 📑 목차와 목차 내 필수키워드 캐치 ═══
+   자료 = 대표 문제의 채점기준표(grid: 목차 | 제목 | 구분 | 필수키워드 / … | 배점) · 필수암기문장 [[빈칸]]
+   왼쪽: 목차 · 키워드 · 자리가 없는 단어가 섞여 위에서 떨어짐 · 잡으면 순서와 상관없이 제자리(답안 뼈대)로 들어감 */
+(function(){
+  const E=function(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  /* 나의 학습: 이 칸 완료 → 다음 칸 열기 */
+  window.nxStepFinish=function(){ const L=window.__nxLast; let nx=null;
+    try{ if(window.__nxPending&&L){ nxStepDone(L.k,L.idx,true); window.__nxPending=false; nx={k:L.k,i:L.idx+1}; } }catch(e){}
+    try{ nxRender(); }catch(e){}
+    if(nx) setTimeout(function(){ try{ nxGo(nx.k,nx.i); }catch(e){} },120); };
+  /* 강의에서 다룬 대표 문제 = 그 강의 주관식 중 첫 문제 */
+  window.nmRepQ=function(o){ const Q=CC_QB["2차"]||[]; return Q.filter(function(q){ return q.qtype==="주관식"&&q.subject===o.qsubj&&q.stage===o.stage&&+q.lec===+o.lecNo; })
+    .sort(function(a,b){ return (a.sort||0)-(b.sort||0)||(a.id-b.id); })[0]||null; };
+  const parseGrid=function(g){ const T=[]; String(g||"").split(/\r?\n/).forEach(function(x){ if(!/\|/.test(x)) return; const c=x.split("|").map(function(v){ return v.trim(); });
+      if(c.length<4||!c[1]) return; T.push({n:c[0],t:c[1],kw:String(c[3]||"").split(/\s*\/\s*/).map(function(w){ return w.trim(); }).filter(Boolean)}); }); return T; };
+  const css=new CSSStyleSheet();
+  css.replaceSync('#nmToc{position:fixed;inset:0;z-index:96;background:rgba(13,31,60,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}'+
+    '#nmToc .tw{background:#fff;color:#000;border-radius:16px;width:min(1040px,100%);padding:18px 20px;font-weight:600;font-size:15px}'+
+    '#nmToc .th{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px;font-weight:900}'+
+    '#nmToc .tx{font:inherit;font-size:18px;border:none;background:none;cursor:pointer}'+
+    '#nmToc .tm{color:rgb(210,0,0);font-weight:900;font-size:15px}'+
+    '#nmToc .bar{height:7px;background:#eee;border-radius:9px;margin:8px 0 12px}#nmToc .bar i{display:block;height:100%;background:#C9A227;border-radius:9px;width:0}'+
+    '#nmToc .sp{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){#nmToc .sp{grid-template-columns:1fr}}'+
+    '#nmToc .fall{position:relative;border:1px solid #d9dde5;border-radius:12px;overflow:hidden;background:#eef1f6}'+
+    '#nmToc .w{position:absolute;padding:6px 12px;border:1.5px solid #2d5aa0;border-radius:999px;background:#fff;font-size:14.5px;font-weight:800;cursor:pointer;max-width:92%;line-height:1.45;user-select:none;color:#000}'+
+    '#nmToc .w.no{animation:nmTs .3s;border-color:rgb(210,0,0)}@keyframes nmTs{0%,100%{transform:none}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}'+
+    '#nmToc .tn{margin:0 0 8px;line-height:1.9}#nmToc .tk{padding-left:22px;display:flex;flex-wrap:wrap;gap:2px 8px}'+
+    '#nmToc .bl{display:inline-block;min-width:150px;border-bottom:2.5px solid rgb(0,70,210);margin:0 3px;padding:0 4px;text-align:center;color:rgb(0,70,210)}'+
+    '#nmToc .bl.f{color:rgb(0,140,40);border-color:rgb(0,140,40)}#nmToc .bl.r{color:rgb(210,0,0);border-color:rgb(210,0,0)}'+
+    '#nmToc .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}'+
+    '#nmToc .go{font:inherit;font-size:15px;font-weight:800;padding:9px 16px;border-radius:10px;border:none;background:#C9A227;color:#0D1F3C;cursor:pointer}'+
+    '#nmToc .sub{font:inherit;font-size:15px;font-weight:800;padding:9px 16px;border-radius:10px;border:1.5px solid #c5cbd6;background:#fff;color:#000;cursor:pointer}'+
+    '#nmToc .empty{padding:30px 10px;text-align:center;line-height:1.8}');
+  try{ document.adoptedStyleSheets=document.adoptedStyleSheets.concat([css]); }catch(e){}
+  let TM=null; const stop=function(){ if(TM){ clearInterval(TM); TM=null; } };
+  const close=function(){ stop(); const el=document.getElementById("nmToc"); if(el) el.remove(); };
+  window.nmTocOpen=function(o,kind,day){
+    close();
+    const ttl=kind==="tocm"?"🗂 목차 암기":"📑 목차와 목차 내 필수키워드 캐치";
+    const box=document.createElement("div"); box.id="nmToc"; box.innerHTML='<div class="tw"><div class="th"><span>'+ttl+'</span><button class="tx">✕</button></div><div class="empty">불러오는 중…</div></div>';
+    document.body.appendChild(box); box.querySelector(".tx").onclick=close;
+    const W=box.querySelector(".tw");
+    Promise.resolve(ccQBLoad("2차")).then(function(rows){
+      const rq=nmRepQ(o), T=rq?parseGrid(rq.grid):[];
+      if(!T.length){ W.innerHTML='<div class="th"><span>'+ttl+'</span><button class="tx">✕</button></div><div class="empty">이 강의 대표 문제의 목차가 아직 등록되지 않았습니다.<br>[✅ 완료 →]를 누르고 다음 칸으로 넘어가세요.</div><div class="row"><span></span><button class="go">✅ 완료 →</button></div>';
+        W.querySelector(".tx").onclick=close; W.querySelector(".go").onclick=function(){ close(); nxStepFinish(); }; return; }
+      const SL=[]; T.forEach(function(t,i){ SL.push({id:"t"+i,t:t.t,toc:true}); if(kind==="toc") t.kw.forEach(function(w,j){ SL.push({id:"k"+i+"_"+j,t:w}); }); });
+      let DEC=[]; const has=function(w){ return SL.some(function(z){ return z.t===w; })||DEC.indexOf(w)>=0; };
+      if(kind==="tocm") T.forEach(function(t){ if(t.kw[0]&&!has(t.kw[0])) DEC.push(t.kw[0]); });
+      else{ (rows||[]).forEach(function(q){ if(q.qtype==="필수암기"&&q.subject===o.qsubj&&q.stage===o.stage&&+q.lec===+o.lecNo) String(q.model_answer||"").replace(/\[\[(.+?)\]\]/g,function(_,w){ w=String(w).trim(); if(w&&!has(w)) DEC.push(w); return _; }); });
+        if(DEC.length<4) (rows||[]).filter(function(q){ return q.qtype==="주관식"&&q.subject===o.qsubj&&q.stage===o.stage&&+q.lec===+o.lecNo&&q.id!==rq.id; }).forEach(function(q){ parseGrid(q.grid).forEach(function(t){ t.kw.forEach(function(w){ if(DEC.length<6&&!has(w)) DEC.push(w); }); }); }); }
+      const rev=+day>0, SEE=kind==="tocm"?(rev?0:8):15, CATCH=kind==="tocm"?20:Math.max(40,SL.length*2), H=kind==="tocm"?360:520;
+      const src=String(rq.question||"").split(/\r?\n/)[0];
+      let got={}, words=[], tick=0, sec=SEE, cl=CATCH, ph="see";
+      W.innerHTML='<div class="th"><span>'+ttl+(kind==="tocm"&&rev?' <span style="font-size:14px;color:rgb(0,70,210)">— 복습 날: 보지 않고 바로 떠올리기</span>':'')+'</span><span style="display:flex;gap:12px;align-items:center"><span class="tm" id="tcTm"></span><button class="tx">✕</button></span></div>'+
+        '<div style="margin-top:4px">'+E(o.qsubj)+' 문제풀이 '+(+o.lecNo)+'강 · 대표 문제 '+E(src)+'</div>'+
+        '<div class="bar"><i id="tcPg"></i></div>'+
+        '<div class="sp"><div><div style="margin-bottom:6px">떨어지는 '+(kind==="tocm"?'목차':'목차 · 키워드')+'를 잡으면 제자리로 들어갑니다 · 남은 칸 <b id="tcLeft"></b>개</div><div class="fall" id="tcFall" style="height:'+H+'px"></div></div>'+
+        '<div><div style="margin-bottom:6px">답안 뼈대</div><div id="tcTree"></div></div></div>'+
+        '<div class="row"><span id="tcMsg"></span><span style="display:flex;gap:8px"><button class="sub" id="tcRe" style="display:none">다시 하기</button><button class="go" id="tcFin" style="display:none">✅ 완료 →</button></span></div>';
+      W.querySelector(".tx").onclick=close;
+      const fall=W.querySelector("#tcFall"), tree=W.querySelector("#tcTree"), tm=W.querySelector("#tcTm"), msg=W.querySelector("#tcMsg");
+      W.querySelector("#tcRe").onclick=function(){ nmTocOpen(o,kind,day); };
+      W.querySelector("#tcFin").onclick=function(){ close(); nxStepFinish(); };
+      const cell=function(z,show){ const f=got[z.id], c=f?"f":(show?"r":""); return '<span class="bl '+c+'" style="'+(z.toc?'min-width:240px;text-align:left':'')+'">'+((f||show)?E(z.t):'　')+'</span>'; };
+      const dr=function(show){ tree.innerHTML=T.map(function(t,i){ const tz=SL.filter(function(z){ return z.id==="t"+i; })[0];
+          return '<div class="tn"><b>'+E(t.n)+'.</b> '+cell(tz,show)+(kind==="toc"?'<div class="tk">'+SL.filter(function(z){ return z.id.indexOf("k"+i+"_")===0; }).map(function(z){ return cell(z,show); }).join("")+'</div>':'')+'</div>'; }).join("");
+        let n=0; SL.forEach(function(z){ if(got[z.id]) n++; }); W.querySelector("#tcLeft").textContent=SL.length-n; W.querySelector("#tcPg").style.width=Math.round(n/SL.length*100)+"%"; return n; };
+      const spawn=function(){ const pool=SL.filter(function(z){ return !got[z.id]; }).map(function(z){ return {id:z.id,t:z.t}; }).concat(DEC.map(function(w,i){ return {id:"d"+i,t:w}; }));
+        const rest=pool.filter(function(q){ return !words.some(function(w){ return w.id===q.id; }); }); if(!rest.length) return;
+        const q=rest[Math.floor(Math.random()*rest.length)];
+        const el=document.createElement("div"); el.className="w"; el.textContent=q.t; fall.appendChild(el);
+        const Wd=el.offsetWidth, x=6+Math.random()*Math.max(0,fall.clientWidth-Wd-12); el.style.left=x+"px"; el.style.top="-40px";
+        const w={el:el,id:q.id,y:-40};
+        el.onclick=function(){ if(ph!=="go") return;
+          if(w.id.charAt(0)!=="d"){ got[w.id]=1; el.remove(); words=words.filter(function(z){ return z!==w; });
+            if(dr()>=SL.length){ ph="ok"; stop(); words.forEach(function(z){ z.el.remove(); }); words=[]; tm.textContent=""; msg.innerHTML='<span style="color:rgb(0,140,40);font-weight:900">✅ 답안 뼈대 완성</span>'; W.querySelector("#tcFin").style.display=""; } }
+          else{ el.classList.remove("no"); void el.offsetWidth; el.classList.add("no"); } };
+        words.push(w); };
+      SL.forEach(function(z){ got[z.id]=1; }); dr(); got={};
+      if(SEE>0){ tm.textContent="👀 보기 "+sec+"초"; msg.textContent="답안 뼈대를 눈에 담으세요"; }
+      TM=setInterval(function(){
+        if(!document.body.contains(W)){ stop(); return; }
+        if(ph==="see"){ tick++; if(tick%50===0){ sec--; if(sec>0) tm.textContent="👀 보기 "+sec+"초"; } if(sec>0) return;
+          ph="go"; tick=0; dr(); tm.textContent="⏱ 캐치 "+cl+"초"; msg.textContent="떨어지는 것을 잡으세요 — 순서는 상관없습니다"; spawn(); return; }
+        if(ph!=="go") return;
+        if(tick%50===49){ cl--; tm.textContent="⏱ 캐치 "+cl+"초";
+          if(cl<=0){ ph="show"; stop(); words.forEach(function(z){ z.el.remove(); }); words=[]; dr(true); tm.textContent="";
+            msg.innerHTML='<span style="color:rgb(210,0,0);font-weight:900">⏱ 캐치 시간 초과 — 빨간 칸이 못 잡은 곳입니다</span>'; W.querySelector("#tcRe").style.display=""; W.querySelector("#tcFin").style.display=""; return; } }
+        words.forEach(function(z){ z.y+=0.9; z.el.style.top=z.y+"px"; });
+        words.filter(function(z){ return z.y>H; }).forEach(function(z){ z.el.remove(); });
+        words=words.filter(function(z){ return z.y<=H; });
+        tick++; if(!words.some(function(z){ return z.y<60; })) spawn();
+      },20);
+    }).catch(function(e){ W.innerHTML='<div class="th"><span>'+ttl+'</span><button class="tx">✕</button></div><div class="empty">문제를 불러오지 못했습니다 — 새로고침해 주세요</div>'; W.querySelector(".tx").onclick=close; });
+  };
+})();
 </script>
 </body>
 </html>
