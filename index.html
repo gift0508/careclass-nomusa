@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 11:40 아슬아슬 단계 파란색">
+<meta name="cc-build" content="2026-12-14 12:00 복습 안내 제목 옆으로">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9330,7 +9330,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const tracks=ccTracks(), PJ={}; let any=false;
     tracks.forEach(function(t){ try{ ccPlanSync(t); }catch(e){} PJ[t]=project(t); if(PJ[t]) any=true; });
     const rn=ccRvN();
-    let h='<div class="top"><h2>✅ 이번 주에 들어야 할 강의들 <button type="button" class="ordb'+(window.__nxOrd?' on':'')+'" onclick="window.__nxOrd=!window.__nxOrd;nxRender()">시험공부 순서</button><button type="button" class="ordb'+(window.__nxHow?' on':'')+'" onclick="window.__nxHow=!window.__nxHow;nxRender()">시험공부 시간</button></h2></div>';
+    let h='<div class="top"><h2>✅ 이번 주에 들어야 할 강의들 <button type="button" class="ordb'+(window.__nxOrd?' on':'')+'" onclick="window.__nxOrd=!window.__nxOrd;nxRender()">시험공부 순서</button><button type="button" class="ordb'+(window.__nxHow?' on':'')+'" onclick="window.__nxHow=!window.__nxHow;nxRender()">시험공부 시간</button><span class="rvtip" style="display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:10px;font-size:13.5px;line-height:1.45;font-weight:800;color:#000"><span>· 복습을 먼저 마친 후 오늘 공부를 합니다.</span><span>· 복습량에 따라 오늘 수강할 강의 수가 정해집니다.</span></span></h2></div>';
     /* 학습순서 (2026-11-20) — 제목 옆 [학습순서] 버튼을 누르면 아래로 펼침 */
     if(window.__nxOrd){ const has2=tracks.indexOf("2차")>=0, has1=tracks.indexOf("1차")>=0;   /* 내 응시시험에 맞는 것만 (2026-11-23) */
       const row=function(n,t){ const S=nxReq(t).map(function(si){ return CC_STAGES[t][si]; });
@@ -9355,7 +9355,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       const row4='<div class="oi ocard"><div class="oth"><span class="otg">규칙</span>학습규칙 — 1강당 시간</div>'+
         (has1?rule("1차",[["기본이론","1시간"],["문제풀이","1시간 30분"],["기출특강","1시간 30분"]]):'')+
         (!has2?'':rule("2차",[["핵심이론","1시간 30분"],["답안작성특강","1시간 30분"],["문제풀이","2시간"],["테마특강","1시간"]]))+'</div>';
-      h+='<div class="ordr">'+(has1?row(1,"1차"):'')+(has2?row(2,"2차"):'')+   /* (2026-12-11) 동차도 1단 1차 시험공부 순서 · 2단 2차 시험공부 순서만 */ ''+'<div class="mu" style="font-size:12px;margin:2px 2px 0">단계마다 과목 순서대로 한 과목씩 차례로 배정됩니다. 다만 회사사정으로 인하여 과목순서가 변경될 수 있습니다.</div></div>'; }
+      h+='<div class="ordr">'+(has1?row(1,"1차"):'')+(has2?row(2,"2차"):'')+   /* (2026-12-11) 동차도 1단 1차 시험공부 순서 · 2단 2차 시험공부 순서만 */ ''+'<div class="mu" style="font-size:12px;margin:2px 2px 0">· 단계마다 과목 순서대로 한 과목씩 차례로 배정됩니다.</div><div class="mu" style="font-size:12px;margin:2px 2px 0">· 다만 회사사정으로 인하여 과목순서가 변경될 수 있습니다.</div></div>'; }
     if(!any){ el.innerHTML=h+'<div class="need">1주 공부시간과 시험공부 스타일을 정하면 이번 주에 들을 강의가 여기에 나옵니다.<br><button onclick="nxWizOpen(true)">당신의 합격 설계 시작하기 →</button></div>'; return; }
     /* 적응기 (처음 2주) — 날마다 한 줄 안내 (2026-11-20) */
     window.__nxAdpPh=null;
@@ -9373,7 +9373,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     wk.sort(function(x,y){ return (x.a<y.a?-1:x.a>y.a?1:0)||(x.t<y.t?-1:x.t>y.t?1:0)||(x.j-y.j); });
     const wDone=wk.filter(function(x){ return D[dk(0,x.t+"|"+x.o.key)]; }).length;
     const MN0=function(m){ m=Math.round(m); const hh=Math.floor(m/60), mm=m%60; return (hh?hh+'시간':'')+(hh&&mm?' ':'')+(mm||!hh?mm+'분':''); };
-    let c1='<div class="col"><h3>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">시험공부 분량</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();window.__nxPace=!window.__nxPace;nxRender()">현재 나의 시험공부 상태 점검</button>'+(function(){ try{ const L=[]; wk.forEach(function(x){ const v=MN0(ccLecHour(x.t,x.o.si)*60), nm=(ccIsDual()?x.t+' ':'')+CC_STAGES[x.t][x.o.si], k=nm+'|'+v; if(!L.some(function(z){ return z.k===k; })) L.push({k:k,nm:nm,v:v}); });
+    let c1='<div class="col"><h3>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">총 공부시간/총 강의 수</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();window.__nxPace=!window.__nxPace;nxRender()">현재 나의 시험공부 상태 점검</button>'+(function(){ try{ const L=[]; wk.forEach(function(x){ const v=MN0(ccLecHour(x.t,x.o.si)*60), nm=(ccIsDual()?x.t+' ':'')+CC_STAGES[x.t][x.o.si], k=nm+'|'+v; if(!L.some(function(z){ return z.k===k; })) L.push({k:k,nm:nm,v:v}); });
         if(!L.length) return ''; const one=L.every(function(z){ return z.v===L[0].v; });
         return '<span class="lhchip">1강당 학습시간: <b>'+(one?L[0].v:L.map(function(z){ return z.nm+' '+z.v; }).join(' · '))+'</b></span>'; }catch(e){ return ''; } })()+' <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
       '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@LECCHIP@@'+'@@PACE@@';
@@ -9427,7 +9427,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       let chip=''; if(wkH&&wk.length&&wkL<=0) chip='<div class="rvchip over">⚠ 이번 주는 복습이 공부시간을 넘습니다 — 복습부터</div>';
       cols[0]=cols[0].replace('@@LECCHIP@@',chip);
       if(window.__nxHow) HOW='<div class="ordr nxhow">'+
-        '<div class="oi"><div>· 공부시간: 첫 날 1강-60분</div><div>· 복습시간: 2일째 1강-40분/6일째 1강-20분/14일째 1강-10분</div><div>· 복습 횟수와 복습 강의 수에 따라 오늘 수강할 강의 수가 증가하거나 감소합니다.</div></div></div>';
+        '<div class="oi"><div>· 공부시간: 첫 날 1강-60분</div><div>· 복습시간: 2일째 1강-40분/6일째 1강-20분/14일째 1강-10분</div></div></div>';   /* (2026-12-14) 「복습 횟수와 …」 줄은 시험공부 순서 밑으로 */
     }catch(e){ console.warn(e); cols[0]=cols[0].replace('@@LECCHIP@@','').replace('@@WKAV@@','').replace('@@LECH@@',''); }
     cols[0]=cols[0].replace('@@WKAV@@','').replace('@@LECH@@','');
     h+=HOW;
