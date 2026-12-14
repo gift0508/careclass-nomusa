@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 11:30 진단 안내 박스 문구">
+<meta name="cc-build" content="2026-12-14 11:38 합격 진단 결과 문구 3종">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10635,7 +10635,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
       const line=two?270:300, d=r1(tot-line);
       const k=fail.length||d<0?"no":(d>=10?"ok":"mid");
       return {k:k,tot:r1(tot),line:line,d:d,fail:fail}; }catch(e){ console.warn("[합격 진단 결과]",e); return null; } };
-  const NM={ok:["🟢","합격안정권","지금 페이스유지"],mid:["🟡","합격아슬아슬권","몇 문항만 더 올리면 안정권진입"],no:["🔴","합격미흡권","지금 진행중인 과목부터 신중하게 학습"]};
+  const NM={ok:["🟢","합격이 가능합니다. 현재 상태를 시험일까지 유지하세요.","지금 페이스유지"],mid:["🟡","안정적인 합격을 위하여 조금만 더 힘내세요.","몇 문항만 더 올리면 안정권진입"],no:["🔴","합격을 하려면 더 많은 점수가 필요합니다.","지금 진행중인 과목부터 신중하게 학습"]};
   window.nmZoneOf=zone; window.NM_ZONE=NM;
   /* 💬 오늘의 합격조언: 합격 진단 결과(안정권 · 아슬아슬권 · 미흡권)에 따라 한 줄 */
   const hookAdv=function(){ const og=window.nmGoalSigs; if(!og||og.__z) return;
