@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 11:38 합격 진단 결과 문구 3종">
+<meta name="cc-build" content="2026-12-14 11:40 아슬아슬 단계 파란색">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10635,7 +10635,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
       const line=two?270:300, d=r1(tot-line);
       const k=fail.length||d<0?"no":(d>=10?"ok":"mid");
       return {k:k,tot:r1(tot),line:line,d:d,fail:fail}; }catch(e){ console.warn("[합격 진단 결과]",e); return null; } };
-  const NM={ok:["🟢","합격이 가능합니다. 현재 상태를 시험일까지 유지하세요.","지금 페이스유지"],mid:["🟡","안정적인 합격을 위하여 조금만 더 힘내세요.","몇 문항만 더 올리면 안정권진입"],no:["🔴","합격을 하려면 더 많은 점수가 필요합니다.","지금 진행중인 과목부터 신중하게 학습"]};
+  const NM={ok:["🟢","합격이 가능합니다. 현재 상태를 시험일까지 유지하세요.","지금 페이스유지"],mid:["🔵","안정적인 합격을 위하여 조금만 더 힘내세요.","몇 문항만 더 올리면 안정권진입"],no:["🔴","합격을 하려면 더 많은 점수가 필요합니다.","지금 진행중인 과목부터 신중하게 학습"]};
   window.nmZoneOf=zone; window.NM_ZONE=NM;
   /* 💬 오늘의 합격조언: 합격 진단 결과(안정권 · 아슬아슬권 · 미흡권)에 따라 한 줄 */
   const hookAdv=function(){ const og=window.nmGoalSigs; if(!og||og.__z) return;
@@ -10678,7 +10678,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   try{ new MutationObserver(function(){ fix(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   try{ const c=new CSSStyleSheet(); c.replaceSync(
     'html .nmdbox .nmzone{margin:12px 0 10px;border-radius:14px;padding:16px 18px;border:2px solid;text-align:center}'+
-    'html .nmdbox .nmzone.ok{background:#eaf6ee;border-color:#2f7d4f;color:#1e5a37}html .nmdbox .nmzone.mid{background:#fff6dc;border-color:#C9A227;color:#6B5312}html .nmdbox .nmzone.no{background:#fdeceb;border-color:#c4453f;color:#8a2a24}'+
+    'html .nmdbox .nmzone.ok{background:#eaf6ee;border-color:#2f7d4f;color:#1e5a37}html .nmdbox .nmzone.mid{background:#eaf1fb;border-color:rgb(0,70,210);color:rgb(0,70,210)}html .nmdbox .nmzone.no{background:#fdeceb;border-color:#c4453f;color:#8a2a24}'+
     'html .nmdbox .nmzone .nzt{font-size:24px;font-weight:900}html body #nmdModal#nmdModal .nmdsel2.on{background:#2d5aa0!important;border-color:#2d5aa0!important;color:#fff!important}html .nmdbox .nmzone .nzt{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}html .nmdbox .nzmv{border:1.5px solid;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:800;background:#fff}html .nmdbox .nzmv.up{border-color:#2f7d4f;color:#2f7d4f}html .nmdbox .nzmv.dn{border-color:#c62828;color:#c62828}html .nmdbox .nzmv.eq{border-color:#6b7280;color:#4b5563}html .nmdbox .nmzone.nzinfo{margin-top:0;padding:10px 14px;border-width:1.5px}html .nmdbox .nmzone .nzs{font-size:14px;color:#1d2433}html .nmdbox .nmzone .nzf{font-size:13px;font-weight:800;color:#b0391f;margin-top:6px}html .nmdbox .nmzone .nzm{font-size:13px;margin-top:6px}'+
     'html .nmdbox details.nmzdet>summary{list-style:none;cursor:pointer;display:block;width:100%;max-width:320px;margin:4px auto 0;box-sizing:border-box;text-align:center;padding:10px 14px;border-radius:10px;border:1.5px solid #2d5aa0;background:#fff;color:#1f4a8a;font-weight:800;font-size:14px}'+
     'html .nmdbox details.nmzdet>summary::-webkit-details-marker{display:none}html .nmdbox details.nmzdet[open] .nza{display:inline-block;transform:rotate(180deg)}html .nmdbox .nmzbody{margin-top:12px}');
