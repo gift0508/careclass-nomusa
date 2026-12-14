@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 12:10 필요 문제 수 표 ②와 일치">
+<meta name="cc-build" content="2026-12-14 12:25 나의 합격진단">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -5545,7 +5545,7 @@ window.nmDiag2Open=function(){
 (function(){
   try{ const st=document.createElement("style"); st.textContent='.nmdt.nmdsc td:first-child{white-space:nowrap}'; document.head.appendChild(st); }catch(e){}
   window.nmDiagBtnSync=function(){ const b=document.getElementById("nmdBtn"); if(!b) return; const two=(typeof TRACK!=="undefined"&&TRACK==="2차");
-    b.textContent=two?"🎯 2차 합격 진단":"🎯 1차 합격 진단"; b.onclick=two?nmDiag2Open:nmDiagOpen; };
+    const dl=(typeof user!=="undefined"&&user&&user.track==="1+2차"); b.textContent=dl?(two?"🎯 나의 2차 합격진단":"🎯 나의 1차 합격진단"):"🎯 나의 합격진단"; b.onclick=two?nmDiag2Open:nmDiagOpen; };   /* (2026-12-14) 나의 합격진단 */
   const t=function(){ try{ nmDiagBtnSync(); }catch(e){} };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(t,0); }); else setTimeout(t,0);
   try{ const oi=window.initTrack; if(typeof oi==="function") window.initTrack=initTrack=function(){ const r=oi.apply(this,arguments); t(); return r; }; }catch(e){}
@@ -8134,7 +8134,10 @@ body.qd-on #qaDock{display:flex}
     /* 윗줄: 💬 오늘의 합격조언 · 🎯 1차 합격 진단 — 같은 크기로 나란히 */
     /* 순서 (2026-11-23): 🎯 합격 진단 → 💬 오늘의 합격조언 */
     var adv=document.getElementById("nmAdvHero"), d=document.getElementById("nmdBtn");
-    if(d&&(d.parentNode!==top||top.firstChild!==d)) top.insertBefore(d,top.firstChild);
+    var slot=document.getElementById("hmMeBtn");   /* (2026-12-14) 🎯 합격 진단은 [합격을 향해 가는 나] 박스 안으로 */
+    if(slot){ if(d&&d.parentNode!==slot) slot.insertBefore(d,slot.firstChild); var x2=document.getElementById("nxD2"); if(x2&&x2.parentNode!==slot) slot.appendChild(x2); }
+    else if(d&&(d.parentNode!==top||top.firstChild!==d)) top.insertBefore(d,top.firstChild);
+    if(d&&d.parentNode!==top) d=null;
     if(adv){ var ref=d?(document.getElementById("nxD2")&&document.getElementById("nxD2").parentNode===top?document.getElementById("nxD2").nextSibling:d.nextSibling):top.firstChild; if(adv.parentNode!==top||adv.previousSibling!==(ref?ref.previousSibling:top.lastChild)) top.insertBefore(adv,ref); }
     /* 로그아웃 — 🎯 1차 합격 진단 바로 옆 (2026-11-18) */
     var lo=document.getElementById("hmOut");
@@ -9628,9 +9631,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   (function(){
     const sync=function(){ const b=document.getElementById("nmdBtn"); if(!b||typeof user==="undefined"||!user) return;
       const tr=user.track||"1차", two=tr==="2차", dual=tr==="1+2차";
-      const l1=two?"🎯 2차 합격 진단":"🎯 1차 합격 진단"; if(b.textContent!==l1) b.textContent=l1; b.onclick=two?nmDiag2Open:nmDiagOpen;
+      const l1=dual?"🎯 나의 1차 합격진단":"🎯 나의 합격진단";   /* (2026-12-14) 시험유형이 위에 나오므로 */ if(b.textContent!==l1) b.textContent=l1; b.onclick=two?nmDiag2Open:nmDiagOpen;
       let x=document.getElementById("nxD2");
-      if(dual){ if(!x){ x=document.createElement("button"); x.id="nxD2"; x.type="button"; x.className=b.className; x.style.cssText=b.style.cssText; if(b.hasAttribute("data-ccrd")) x.style.removeProperty("color"); x.textContent="🎯 2차 합격 진단"; x.onclick=function(){ nmDiag2Open(); }; }
+      if(dual){ if(!x){ x=document.createElement("button"); x.id="nxD2"; x.type="button"; x.className=b.className; x.style.cssText=b.style.cssText; if(b.hasAttribute("data-ccrd")) x.style.removeProperty("color"); x.textContent="🎯 나의 2차 합격진단"; x.onclick=function(){ nmDiag2Open(); }; }
         if(x.previousSibling!==b) b.parentNode.insertBefore(x,b.nextSibling); }
       else if(x) x.remove(); };
     window.nmDiagBtnSync=sync; setInterval(sync,700);
@@ -10914,11 +10917,14 @@ window.nxRvEnd=function(k,day,end){ if(window.ccPreview){ try{ toast("관리자 
     const ex=function(v){ return v==="응시해 봄"?"재시":(v==="합격·면제"?"면제":"초시"); };
     const kind=dual?("동차 "+ex(user.exp1)):(tr==="2차"?"2차 "+ex(user.exp2):"1차 "+ex(user.exp1));
     const dl=dual?("1차 D-"+dd("1차")+" · 2차 D-"+dd("2차")):("D-"+dd(t));
+    /* (2026-12-14) 수강 · 시험일 줄 삭제 → 그 자리에 🎯 합격 진단 버튼 (버튼은 다시 그릴 때도 그대로 옮겨 둠) */
+    const keep=[document.getElementById("nmdBtn"),document.getElementById("nxD2")].filter(function(x){ return !!x; });
+    keep.forEach(function(x){ if(b.contains(x)) x.remove(); });
     b.innerHTML='<div class="mt">[합격을 향해 가는 나]</div>'+
       '<div>- 닉네임: <b>'+E(window.__ccNick||user.name||user.login_id||"")+'</b></div>'+
-      '<div>- 유형: '+E(kind)+'</div>'+
-      '<div>- 수강: '+E(lec(t))+'</div>'+
-      '<div>- 시험일: '+E(dl)+'</div>';
+      '<div>- 시험유형: '+E(kind)+'</div>'+
+      '<div id="hmMeBtn"></div>';
+    const sl=document.getElementById("hmMeBtn"); keep.forEach(function(x){ sl.appendChild(x); });
   }catch(e){ console.warn("[합격을 향해 가는 나]",e); } };
   setInterval(go,800); setTimeout(go,300);
 })();
@@ -12187,6 +12193,12 @@ html[data-theme="dark"] .wrap > .topbar{background:#0d1f3c}
   'html .nmdbox table.nmdtb b.bl{color:rgb(0,70,210)!important;-webkit-text-fill-color:rgb(0,70,210)!important}html .nmdbox table.nmdtb b.rd{color:rgb(210,0,0)!important}html .nmdbox table.nmdtb b.gr{color:rgb(0,140,40)!important}html .nmdbox table.nmdtb .mu{color:#666!important;-webkit-text-fill-color:#666!important;font-size:13px;font-weight:600}'+
   'html .nmdbox table.nmdtb td.pick{cursor:pointer}html .nmdbox table.nmdtb td.pick:hover{background:#eaf1fb}'+
   '@media(max-width:520px){html .nmdbox table.nmdtb{font-size:12.5px}html .nmdbox table.nmdtb th,html .nmdbox table.nmdtb td{padding:5px 2px}}');
+  document.adoptedStyleSheets=document.adoptedStyleSheets.concat([c]); }catch(e){} })();
+</script>
+<script>
+(function(){ try{ const c=new CSSStyleSheet(); c.replaceSync(
+  'html body #hmMe #hmMeBtn{display:flex;gap:8px;margin:10px 0 2px}'+
+  'html body #heroMe #hmMe #hmMeBtn button{flex:1 1 0!important;width:auto!important;margin:0!important;padding:10px 6px!important;font-size:14.5px!important;font-weight:800!important;border-radius:10px!important;border-width:1.5px!important;white-space:nowrap;line-height:1.3!important}');
   document.adoptedStyleSheets=document.adoptedStyleSheets.concat([c]); }catch(e){} })();
 </script>
 </body>
