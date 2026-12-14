@@ -16,7 +16,7 @@
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 12:58 복습순서 5번">
+<meta name="cc-build" content="2026-12-14 13:02 복습순서 1번 문구">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9388,9 +9388,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const cols=[c1]; let RVSUM=0; const NRV=RD("cc_nxnorv"), RVE=RD("cc_nxrvend");
     const MN=function(m){ m=Math.round(m); const hh=Math.floor(m/60), mm=m%60; return (hh?hh+'시간':'')+(hh&&mm?' ':'')+(mm||!hh?mm+'분':''); };
     /* (2026-12-11) 복습 칸마다 [복습순서 · 복습생략] — 첫 복습 → 6일 후 · 두 번째 복습 → 14일 후 · 세 번째 복습 → 수강완료 / 차후 재복습 */
-    const nxRvHow=function(d,h1){ const nx=d===2?'6일 후':(d===4?'14일 후':''), so='<div class="rvr"><span class="rvl">복습순서</span><div><div>1. 복습생략할 강의는 미리 선택합니다.</div><div>2. 완벽정리암기 → 🔘 틀린 OX만 → 📚 5지택일 · 선다형 풀이</div>';
+    const nxRvHow=function(d,h1){ const nx=d===2?'6일 후':(d===4?'14일 후':''), so='<div class="rvr"><span class="rvl">복습순서</span><div><div>1. 복습생략할 강의는 미리 선택합니다. 복습에 필요한 시간이 달라집니다.</div><div>2. 완벽정리암기 → 🔘 틀린 OX만 → 📚 5지택일 · 선다형 풀이</div>';
       if(nx) return so+'<div>3. 복습필요나 복습불필요 버튼을 누르면 체크박스에 체크가 됩니다.</div><div>4. 복습필요 버튼을 누르면 '+nx+' 한 번 더 복습을 하게 됩니다.</div><div>5. 복습불필요 버튼을 누르면 복습이 종료됩니다.</div></div></div>'+
-        '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div><div>3. 복습생략 버튼 + 복습불필요하면 복습이 종료됩니다.</div><div>4. 복습생략 버튼 + 복습필요하면 '+nx+' 복습을 하게 됩니다.</div></div></div>';
+        '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div><div>3. 복습생략 버튼 + 복습필요하면 '+nx+' 복습을 하게 됩니다.</div><div>4. 복습생략 버튼 + 복습불필요하면 복습이 종료됩니다.</div></div></div>';
       return so+(h1?'<div>3. 복습실행 후 수강완료나 차후 재복습 버튼을 누른다 (차후 재복습: 이 강의의 OX · 5지택일 오답문항이 오답노트에 쌓임)</div>':'')+'</div></div>'+
         '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div>'+(h1?'<div>3. 복습생략 버튼 누른 후 수강완료나 차후 재복습 버튼을 누른다</div>':'')+'</div></div>'; };
     RVC.forEach(function(c,ci){ if(ci+1>rn) return;
@@ -9435,7 +9435,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     cols[0]=cols[0].replace('@@WKAV@@','').replace('@@LECH@@','');
     h+=HOW;
     const RVHOW='<div class="rvr"><span class="rvl">복습순서</span><div><div>1. 완벽정리암기 → 🔘 틀린 OX만 → 📚 5지택일 · 선다형 풀이</div><div>2. 복습실행 후 복습필요나 복습불필요 버튼을 눌러서 다음 6일 후 복습여부 선택</div></div></div>'+
-      '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div><div>3. 복습생략 버튼 + 복습불필요하면 복습이 종료됩니다.</div><div>4. 복습생략 버튼 + 복습필요하면 6일 후 복습을 하게 됩니다.</div></div></div>';
+      '<div class="rvr"><span class="rvl">복습생략</span><div><div>1. 강의가 밀려서 생략하는 경우</div><div>2. 공부가 다 되어 생략하는 경우</div><div>3. 복습생략 버튼 + 복습필요하면 6일 후 복습을 하게 됩니다.</div><div>4. 복습생략 버튼 + 복습불필요하면 복습이 종료됩니다.</div></div></div>';
     { let done=false; for(let q=cols.length-1;q>=1;q--){ if(!done&&cols[q].indexOf('@@RVHOW@@')>=0){ cols[q]=cols[q].replace('@@RVHOW@@',RVHOW); done=true; } else cols[q]=cols[q].split('@@RVHOW@@').join(''); } }   /* 복습방법 = 맨 앞 복습 칸의 [복습정보] 안 (2026-11-23) */
     /* (2026-12-11) 「현재 나의 시험공부 상태 점검」을 누르면 그 단추 바로 밑에 펼침 */
     { let PH=''; if(window.__nxPace){ try{ PH=paceAll(tracks,PJ); }catch(e){ console.warn(e); } } for(let q=0;q<cols.length;q++) cols[q]=cols[q].split('@@PACE@@').join(PH); }
