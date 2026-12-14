@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 19:40 내 공부기록 선생님조언 = 오늘의 합격조언 문구">
+<meta name="cc-build" content="2026-12-14 19:45 2차 진단 안내 2단 문장">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10811,7 +10811,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     if(two&&z.k==="no"){   /* (2026-12-14) 2차 미흡: 한 문장 */
       const nm=z.fail.map(E), jg=function(w){ const c=w.charCodeAt(w.length-1); return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?"과":"와"; };
       const names=nm.length?nm.slice(0,-1).map(function(w){ return w+jg(w)+" "; }).join("")+nm[nm.length-1]:"";
-      info.innerHTML='<div class="nzm">'+(names?'시험일 예상점수보다 '+names+'의 점수가 미치지 못합니다. ':'시험일 예상점수가 합격선에 미치지 못합니다. ')+'지금 진행 중인 과목부터 답안작성에 열심을 내시기 바랍니다.</div>'; }
+      info.innerHTML='<div class="nzm">'+(names?'시험일 예상점수보다 '+names+'의 점수가 미치지 못합니다.':'시험일 예상점수가 합격선에 미치지 못합니다.')+'<br>지금 진행 중인 과목부터 답안작성에 열심을 내시기 바랍니다.</div>'; }
     if(!two){   /* (2026-12-14) 1차: 진단내용 첫 줄 표현 — 합격점수 · 시험일 예상점수 · 조언 */
       info.className="nmzone nzinfo nztop "+z.k;
       info.innerHTML='<div class="nzm">'+({no:'시험일 예상점수가 합격선에 미치지 못합니다. 지금 진행 중인 과목부터 신중하게 학습하세요.',
