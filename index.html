@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-14 18:08 참고용으로만 보세요">
+<meta name="cc-build" content="2026-12-14 18:14 지난주 비교 삭제">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -5249,7 +5249,7 @@ window.nmOneLineTxt=function(O){ if(!O) return []; const L=[];
   L.push("⚠️ 현재 페이스 유지 — 시험일 "+O.risk);
   L.push("🎯 현재 진행 중인 "+O.goal+" / 과목별 필요점수:"+(O.gaps.length?"@@GAPS:"+O.gaps.map(function(g){ return g[0]+"|"+g[1]+"|"+Math.ceil(g[1]/2.5-1e-9); }).join(";")+"@@":"\n모든 과목이 목표선에 도달해 있어요 🎉"));
   /* (2026-12-14) 종합결론 — 문제풀이한 과목이 3과목 미만이면 조합 비교를 보류 · 「300점합격조합을 1차합격진단에서 변경가능」 삭제 */
-  if(O.best) L.push("💡 종합결론: "+((O.nrec||0)<3?"3과목 이상 문제풀이 시 최적의 조합 진단 가능":(O.best.mine?"현재까지 선택한 "+ccIga(O.best.name)+" 가장 효과적":"현재까지 "+ccIga(O.best.name)+" 가장 효과적")));
+  if(O.best) L.push("💡 종합결론: "+((O.nrec||0)<3?"3과목 이상 문제풀이 시 최적의 조합 추천 가능":(O.best.mine?"현재까지 선택한 "+ccIga(O.best.name)+" 가장 효과적":"현재까지 "+ccIga(O.best.name)+" 가장 효과적")));
   return L; };
 window.nmDiagOpen=async function(){
   try{ if(typeof ccTracks==="function"&&ccTracks().length&&ccTracks().indexOf("1차")<0){ toast("1차 합격 진단은 노무사 1차 수강생용입니다"); return; } }catch(e){}
@@ -5550,7 +5550,7 @@ window.nmDiag2Open=function(){
       const rows=D.laws.map(function(l,i){ const b=Math.round(p.pts[i]), c=curPt(i); if(c!=null){ sc+=c; any=true; }
         return '<tr><td class="sj">'+nmdEsc(l)+'</td><td>'+b+'</td><td>'+(c==null?'<span class="mu">—</span>':'<b class="bl">'+c+'</b>')+'</td><td>'+(c==null?'<span class="mu">—</span>':sgn(c-b))+'</td><td>'+(c==null?'<span class="mu">기록 없음</span>':stt(c>=b))+'</td></tr>'; }).join('');
       return '<div class="nd2pane" data-k="'+k+'"'+(k===k0?'':' style="display:none"')+'><table class="nmdtb"><colgroup><col style="width:24%"><col><col><col><col style="width:26%"></colgroup>'+
-        '<tr><th>과목</th><th>합격기준점수</th><th>현재채점점수</th><th>기준점수와의 차이</th><th>상태진단</th></tr>'+rows+
+        '<tr><th>과목</th><th>합격기준점수</th><th>현재채점점수</th><th>점수차이</th><th>상태진단</th></tr>'+rows+
         '<tr class="sm"><td class="sj">총점</td><td>'+p.sum+'</td><td>'+(any?sc:'—')+'</td><td>'+(any?sgn(sc-ND2.TARGET):'—')+'</td><td>'+(any?stt(sc>=ND2.TARGET):'—')+'</td></tr></table>'+
         (view?'':(mine(p)?'<div class="nd2go dis">현재 진행 중인 조합입니다</div>':'<button type="button" class="nd2go" onclick="nmGoalSet(2,\''+p.key+'\')">이 조합으로 진행</button>'))+'</div>'; }).join('');
   const R0=D.plans.find(mine)||D.plans[1]||D.plans[0], R=Object.assign({},R0,{pts:AJ[D.plans.indexOf(R0)].T}), nrec=D.S.filter(function(x){ return x.score!=null; }).length;
@@ -5563,7 +5563,7 @@ window.nmDiag2Open=function(){
   h+='<div class="nmdh"><span class="nmdno">2</span>오늘의 한줄 조언</div><div class="nmdadv">'+
     '<div class="w">⚠️ 현재 페이스 유지 — 시험일 '+D.curDots.t+'</div>'+
     '<div>🎯 현재 진행 중인 '+R.name+' / 과목별 필요점수:'+(nrec&&nrec<3?' 3과목 이하이므로 참고용으로만 보세요.':'')+(gaps.length?'<table style="border-collapse:collapse;margin:5px 0 2px;min-width:60%"><tr><th style="'+td+';font-weight:700;color:#6b7280">과목명</th><th style="'+td+';font-weight:700;color:#6b7280">필요점수</th></tr>'+gaps.map(function(g){ return '<tr><td style="'+td+'">'+nmdEsc(g[0])+'</td><td style="'+td+'">'+g[1]+'점이 부족</td></tr>'; }).join('')+'</table>':'<br>모든 과목이 목표선에 도달해 있어요 🎉')+'</div>'+
-    (nrec?'<div class="b">💡 종합결론: '+(nrec<3?'3과목 이상 문제풀이 시 최적의 조합 진단 가능':(mine(best)?'현재까지 선택한 '+ccIga(best.name)+' 가장 효과적':'현재까지 '+ccIga(best.name)+' 가장 효과적'))+'</div>':'')+'</div>';
+    (nrec?'<div class="b">💡 종합결론: '+(nrec<3?'3과목 이상 문제풀이 시 최적의 조합 추천 가능':(mine(best)?'현재까지 선택한 '+ccIga(best.name)+' 가장 효과적':'현재까지 '+ccIga(best.name)+' 가장 효과적'))+'</div>':'')+'</div>';
   h+='<div class="nmdnote" style="margin-top:14px;border:1.5px solid #bbb;border-radius:10px;padding:10px 14px;background:#fafafa;color:#000;font-size:14px;line-height:1.65;font-weight:700"><div>※ 진단자료는 2차 문제풀이(간편실력점검)와 2차 문제풀이(정밀실력진단)입니다.</div><div>※ 진단자료가 풍부할수록 진단이 더 정확해집니다.</div></div></div>';
   m.innerHTML=h; m.classList.add("on");
 };
@@ -10775,7 +10775,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     const card=document.createElement("div"); card.className="nmzone "+z.k;
     let mv=''; try{ const DD=two?nmDiag2():((window.NMD&&NMD.last)||nmDiag()), GG=nmGoalOf(two?2:1,DD);   /* 지난주 대비 목표까지 (2026-11-23) */
       if(GG&&GG.move!=null){ const m=GG.move; mv=m>=0.5?'<span class="nzmv up">지난주 비교: +'+nmGF(m)+'점(상승)</span>':(m<=-0.5?'<span class="nzmv dn">지난주 비교: -'+nmGF(-m)+'점(하락)</span>':'<span class="nzmv eq">지난주 비교: +0(유지)</span>');   /* 표기 (2026-11-23) */ } }catch(e){}
-    card.innerHTML='<div class="nzt">'+N[0]+' '+N[1]+mv+'</div>';
+    card.innerHTML='<div class="nzt">'+N[0]+' '+N[1]+'</div>';   /* (2026-12-14) 「지난주 비교」 표시 삭제 */
     const info=document.createElement("div"); info.className="nmzone nzinfo "+z.k;
     info.innerHTML='<div class="nzs">시험일 예상 총점 <b>'+z.tot+'점</b> · 예상합격선 '+z.line+'점 <b>('+(z.d>=0?'+':'')+z.d+'점)</b></div>'+
       (z.fail.length?'<div class="nzf">⚠ 과락 예상 — '+z.fail.map(E).join(" · ")+' (한 과목이라도 40% 아래면 총점과 관계없이 불합격)</div>':'')+
@@ -10784,7 +10784,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     if(two&&z.k==="no"){   /* (2026-12-14) 2차 미흡: 한 문장 */
       const nm=z.fail.map(E), jg=function(w){ const c=w.charCodeAt(w.length-1); return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?"과":"와"; };
       const names=nm.length?nm.slice(0,-1).map(function(w){ return w+jg(w)+" "; }).join("")+nm[nm.length-1]:"";
-      info.innerHTML='<div class="nzm">'+(names?'시험일 예상점수보다 '+names+'의 점수가 미치지 못합니다. ':'시험일 예상점수가 합격선에 미치지 못합니다. ')+'지금 진행 중인 과목부터 신중하게 학습하세요.</div>'; }
+      info.innerHTML='<div class="nzm">'+(names?'시험일 예상점수보다 '+names+'의 점수가 미치지 못합니다. ':'시험일 예상점수가 합격선에 미치지 못합니다. ')+'지금 진행 중인 과목부터 답안작성에 열심을 내시기 바랍니다.</div>'; }
     if(!two){   /* (2026-12-14) 1차: 진단내용 첫 줄 표현 — 합격점수 · 시험일 예상점수 · 조언 */
       info.className="nmzone nzinfo nztop "+z.k;
       info.innerHTML='<div class="nzm">'+({no:'시험일 예상점수가 합격선에 미치지 못합니다. 지금 진행 중인 과목부터 신중하게 학습하세요.',
