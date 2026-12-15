@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 12:10 합격진단 단추 박스 안으로">
+<meta name="cc-build" content="2026-12-15 12:20 2차 내 목표 이름 · 점수 지금 조합으로">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -8227,7 +8227,9 @@ window.nmGoalView=function(){ return !!(window.ccViewUid||window.ccPreview); };
 function nmGJ(w,a,b){ const z=String(w||""), e=z.charAt(z.length-1); if(/[Ⅰ13678０]/.test(e)) return a; if(/[Ⅱ2459]/.test(e)) return b; const c=z.charCodeAt(z.length-1); return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b; }
 function nmGF(v){ return String(Math.round(v*10)/10); }
 window.nmGoalOf=function(tr,D,L){
-  L=L||nmdLL(); const g=L&&L["goal"+tr]; if(!g||!g.t||!D||!D.laws) return null;
+  L=L||nmdLL(); let g=L&&L["goal"+tr]; if(!g||!g.t||!D||!D.laws) return null;
+  /* (2026-12-15) 2차 합격조합은 이름 · 점수가 고정(합격조합1 · 2 · 3) — 예전에 저장된 목표(최소노력안 등)도 지금 조합의 이름과 점수로 */
+  if(tr===2&&D.plans){ const P=D.plans.find(function(x){ return x.key===g.key; }); if(P){ const pp={}; D.laws.forEach(function(l,i){ pp[l]=P.pts?P.pts[i]:(g.p&&g.p[l]); }); g=Object.assign({},g,{name:P.name,sum:P.sum,p:pp}); } }
   const rows=D.laws.map(function(l,i){ const x=D.S[i]; let tg=tr===1?g.t[l]:(g.p?g.p[l]:null); if(tg==null) tg=tr===1?50:nd2Pt(50,l);
     const cur=x.score==null?null:(tr===1?x.score:nd2Pt(x.score,l));
     const pv=D.prev&&D.prev.s?D.prev.s[l]:null;
