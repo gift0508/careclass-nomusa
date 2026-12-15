@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 17:25 전범위모의고사 보기(ㄱ·ㄴ·ㄷ) 표시">
+<meta name="cc-build" content="2026-12-15 17:35 전범위모의고사 답안지 1~40번 한눈에 · 따라 내려옴">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12599,22 +12599,22 @@ window.nmMemoEndUI=function(nxb,close,finish){
   let BANK=null, OPENR={}, OPENALL=false, CUR=null, TMR=null;   /* (2026-12-15) 처음엔 제목줄만 · 제목줄을 누르면 회차 · 회차를 누르면 과목 · 응시를 누르면 그 아래 문제지 */
   const css=document.createElement("style"); css.textContent=
    'html body #mk1{position:fixed;inset:0;z-index:95;background:#f4f1e8!important;overflow:auto;display:none;color:#000!important;font-size:15px;word-break:keep-all}html body #mk1.on{display:block}'+
-   'html body #mk1 .scr{max-width:1100px;margin:18px auto 30px;background:#fff!important;border:1px solid #ddd5bf!important;border-radius:14px;overflow:hidden}'+
-   'html body #mk1 .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#0D1F3C!important;color:#fff!important;padding:12px 20px}html body #mk1 .bar b{font-size:17px}html body #mk1 .bar .sub{font-weight:700;opacity:.9}'+
+   'html body #mk1 .scr{max-width:1100px;margin:18px auto 30px;background:#fff!important;border:1px solid #ddd5bf!important;border-radius:14px;overflow:visible}'+
+   'html body #mk1 .bar{border-radius:14px 14px 0 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#0D1F3C!important;color:#fff!important;padding:12px 20px}html body #mk1 .bar b{font-size:17px}html body #mk1 .bar .sub{font-weight:700;opacity:.9}'+
    'html body #mk1 .bar .x{margin-left:auto;font:inherit;font-weight:900;font-size:18px;background:transparent!important;border:0!important;color:#fff!important;cursor:pointer}'+
    'html body #mk1 .bar .tm{margin-left:auto;background:#fff!important;color:rgb(210,0,0)!important;font-weight:900;font-size:18px;border-radius:10px;padding:5px 14px}'+
    'html body #mk1 .res{padding:22px 26px}'+
    'html body #mk1 table{width:100%;border-collapse:collapse;font-weight:700}html body #mk1 th,html body #mk1 td{border:1px solid #d9d3c2!important;padding:8px 10px;text-align:center}html body #mk1 th{background:#f3f0e6!important;font-weight:900}'+
    'html body #mk1 .lst tr.hd th{cursor:pointer}html body #mk1 .lst tr.rh td{text-align:left;font-weight:900;font-size:16px;background:#f7f4ea!important;cursor:pointer;padding:10px 14px}html body #mk1 .lst tr.rh.on td{background:#0D1F3C!important;color:#fff!important}html body #mk1 .lst td.sj{text-align:left;font-weight:800;padding-left:34px}'+
    'html body #mk1 .lst button{font:inherit;font-weight:900;padding:6px 16px;border-radius:9px;cursor:pointer;border:0!important}html body #mk1 .lst .b1{background:#C9A227!important;color:#0D1F3C!important}html body #mk1 .lst .b2{background:#0D1F3C!important;color:#fff!important}html body #mk1 .mu{color:#777!important;font-weight:800}'+
-   'html body #mk1 .wrap{display:grid;grid-template-columns:1fr 270px}html body #mk1 .paper{padding:22px 26px;border-right:1px solid #e6e0cf;min-width:0}'+
+   'html body #mk1 .wrap{display:grid;grid-template-columns:1fr 400px}html body #mk1 .paper{padding:22px 26px;border-right:1px solid #e6e0cf;min-width:0}'+
    'html body #mk1 .q{padding:14px 0;border-bottom:1px dashed #d8d2c0}html body #mk1 .q .t{font-weight:700;line-height:1.7;white-space:pre-wrap}html body #mk1 .q .n{font-weight:900}'+
    'html body #mk1 .q .ct{margin:8px 0 0;padding:10px 14px;border:1.5px solid #cfc8b4!important;border-radius:8px;white-space:pre-wrap;font-weight:700;line-height:1.7;background:#fbfaf6!important}html body #mk1 .q ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}html body #mk1 .q li{font-weight:700;padding:5px 10px;border-radius:8px;border:1.5px solid transparent!important;cursor:pointer;line-height:1.6}'+
    'html body #mk1 .q li.sel{border-color:rgb(0,70,210)!important;background:#eef3ff!important;color:rgb(0,70,210)!important}html body #mk1.lock .q li,html body #mk1.lock .omrt .c{cursor:default}'+
-   'html body #mk1 .omr{padding:18px 16px;background:#fbfaf6!important}html body #mk1 .omr .in{position:sticky;top:10px}html body #mk1 .omr h4{margin:0 0 10px;font-size:15px;font-weight:900}'+
-   'html body #mk1 .omrt th,html body #mk1 .omrt td{padding:4px 6px}html body #mk1 .omrt th{width:44px;cursor:pointer}html body #mk1 .omrt td{display:flex;justify-content:space-between;gap:2px;border-left:0}'+
-   'html body #mk1 .omrt .c{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;border:1.5px solid #9a937f!important;font-weight:800;font-size:15px;cursor:pointer;color:#000!important}html body #mk1 .omrt .c.on{background:#eef3ff!important;color:rgb(0,70,210)!important;border:2.5px solid rgb(0,70,210)!important;-webkit-text-fill-color:rgb(0,70,210)!important;font-weight:900}'+
-   'html body #mk1 .omrbox{max-height:calc(100vh - 140px);overflow:auto}'+
+   'html body #mk1 .omr{padding:18px 16px;background:#fbfaf6!important}html body #mk1 .omr .in{position:sticky;top:8px}html body #mk1 .omr h4{margin:0 0 10px;font-size:15px;font-weight:900}'+
+   'html body #mk1 .omrt th,html body #mk1 .omrt td{padding:2px 4px;font-size:13.5px}html body #mk1 .omrt th{width:30px;cursor:pointer}html body #mk1 .omrt td{display:flex;justify-content:space-between;gap:2px;border-left:0}'+
+   'html body #mk1 .omrt .c{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #9a937f!important;font-weight:800;font-size:13.5px;cursor:pointer;color:#000!important}html body #mk1 .omrt .c.on{background:#eef3ff!important;color:rgb(0,70,210)!important;border:2.5px solid rgb(0,70,210)!important;-webkit-text-fill-color:rgb(0,70,210)!important;font-weight:900}'+
+   'html body #mk1 .omrbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}'+
    'html body #mk1 .sum{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}html body #mk1 .sum div{flex:1 1 180px;border:1.5px solid #e1dac6!important;border-radius:12px;padding:12px 16px;font-weight:800}html body #mk1 .sum big{display:block;font-size:26px;font-weight:900;margin-top:4px}'+
    'html body #mk1 .g{color:rgb(0,140,40)!important;-webkit-text-fill-color:rgb(0,140,40)!important}html body #mk1 .r{color:rgb(210,0,0)!important;-webkit-text-fill-color:rgb(210,0,0)!important}html body #mk1 .bl{color:rgb(0,70,210)!important;-webkit-text-fill-color:rgb(0,70,210)!important}'+
    'html body #mk1 .tabs{display:flex;gap:8px;margin:4px 0 12px}html body #mk1 .tabs button{font:inherit;font-weight:800;padding:6px 14px;border-radius:9px;border:1.5px solid #cfc8b4!important;background:#fff!important;cursor:pointer}html body #mk1 .tabs button.on{background:#eef3ff!important;color:rgb(0,70,210)!important;border-color:rgb(0,70,210)!important}'+
@@ -12669,17 +12669,17 @@ window.nmMemoEndUI=function(nxb,close,finish){
   /* ── 문제지 ── */
   const paper=function(r,s){ const Q=qs(r,s), st=rd(), x=((st.a||{})[k(r,s)])||{}, cur=x.cur||{st:Date.now(),ans:{}};
     CUR={r:r,s:s,Q:Q,cur:cur}; const m=box(); m.classList.remove("lock"); list();
-    let P='', O='';
+    let P='', O='', O2='', HALF=Math.ceil(Q.length/2);
     Q.forEach(function(q,i){ const a=cur.ans[q.id];
       P+='<div class="q" id="mk1q'+i+'"><div class="t"><span class="n">'+(i+1)+'.</span> '+E(q.question)+'</div>'+(q.case_text?'<div class="ct">'+E(q.case_text)+'</div>':'')+'<ol>'+chs(q).map(function(c,j){ return '<li class="'+(a===j+1?'sel':'')+'" onclick="ccMock1Pick('+i+','+(j+1)+')">'+E(/^[①-⑧]/.test(String(c))?c:(CIR[j]+' '+c))+'</li>'; }).join("")+'</ol></div>';
-      O+='<tr><th onclick="document.getElementById(\'mk1q'+i+'\').scrollIntoView({block:\'start\',behavior:\'smooth\'})">'+(i+1)+'</th><td>'+[1,2,3,4,5].map(function(n){ return '<span class="c'+(a===n?' on':'')+'" onclick="ccMock1Pick('+i+','+n+')">'+n+'</span>'; }).join("")+'</td></tr>'; });
+      const row='<tr id="mk1o'+i+'"><th onclick="document.getElementById(\'mk1q'+i+'\').scrollIntoView({block:\'start\',behavior:\'smooth\'})">'+(i+1)+'</th><td>'+[1,2,3,4,5].map(function(n){ return '<span class="c'+(a===n?' on':'')+'" onclick="ccMock1Pick('+i+','+n+')">'+n+'</span>'; }).join("")+'</td></tr>'; if(i<HALF) O+=row; else O2+=row; });
     const SC=sec('<div class="scr"><div class="bar"><b>1차 전범위모의고사 제'+r+'회</b><span class="sub">'+E(s)+' · '+Q.length+'문항 · '+MIN+'분</span><span class="tm" id="mk1tm"></span></div>'+
-      '<div class="wrap"><div class="paper">'+P+'</div><div class="omr"><div class="in"><h4>답안지</h4><div class="omrbox"><table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O+'</table></div></div></div></div></div>');
+      '<div class="wrap"><div class="paper">'+P+'</div><div class="omr"><div class="in"><h4>답안지</h4><div class="omrbox"><table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O+'</table>'+(O2?'<table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O2+'</table>':'')+'</div></div></div></div></div>');
     m.classList.add("on"); try{ m.scrollTop=SC.offsetTop-8; }catch(e){} tick(); stop(); TMR=setInterval(tick,1000); };
   window.ccMock1Pick=function(i,n){ if(!CUR||box().classList.contains("lock")) return; const q=CUR.Q[i]; if(!q) return;
     CUR.cur.ans[q.id]=n; const st=rd(); st.a=st.a||{}; const x=st.a[k(CUR.r,CUR.s)]=st.a[k(CUR.r,CUR.s)]||{}; x.cur=CUR.cur; wr(st);
     const qe=document.getElementById("mk1q"+i); if(qe) qe.querySelectorAll("li").forEach(function(li,j){ li.classList.toggle("sel",j+1===n); });
-    const tr=box().querySelectorAll(".omrt tr")[i+1]; if(tr) tr.querySelectorAll(".c").forEach(function(c,j){ c.classList.toggle("on",j+1===n); }); };
+    const tr=document.getElementById("mk1o"+i); if(tr) tr.querySelectorAll(".c").forEach(function(c,j){ c.classList.toggle("on",j+1===n); }); };
   const tick=function(){ if(!CUR) return; const left=Math.max(0,CUR.cur.st+MIN*60000-Date.now()), el=document.getElementById("mk1tm");
     if(el) el.textContent="남은 시간 "+String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");
     if(left<=0){ stop(); timeUp(); } };
