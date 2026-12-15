@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 17:10 문제은행 남은 수/전체 수">
+<meta name="cc-build" content="2026-12-15 17:15 전범위모의고사 5회">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12587,7 +12587,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
    · 처음 응시한 결과만 「나의 1차 합격 진단」에 반영 (cc_learnlog 과목 기록에 문항 수 · 정답 수를 더함)
    · 문제: cc_questions track '1차' · stage '전범위모의고사' · lec = 회차 · sort = 문항 번호 ═══ */
 (function(){
-  const KEY="cc_mock1_v1", ROUNDS=10, MIN=40, STG="전범위모의고사";
+  const KEY="cc_mock1_v1", ROUNDS=5, MIN=40, STG="전범위모의고사";
   const SUBJ=["노동법Ⅰ","노동법Ⅱ","민법","경영학개론","사회보험법"];
   const OPENMSG="1차 전범위모의고사는 매년 1월 말에 오픈합니다. 이용권을 많이 수집하세요.";
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
