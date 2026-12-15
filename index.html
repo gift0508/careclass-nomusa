@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 12:20 2차 내 목표 이름 · 점수 지금 조합으로">
+<meta name="cc-build" content="2026-12-15 12:30 완벽정리 암기 안내를 강의 보러 가기 옆으로">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -766,6 +766,7 @@ window.ccStu=function(){ try{ return !(window.adminAuthed||window.ccViewUid||win
 <style>details.qfold>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}details.qfold>summary::-webkit-details-marker{display:none}details.qfold>summary::after{content:'▼';position:absolute;right:4px;top:2px;font-size:13px;color:#8a6a12}details.qfold[open]>summary::after{content:'▲'}details.qfold>summary .qsum{margin-top:4px}details.qfold[open]>summary .qsum{display:none}</style>
 <style>.tkfold>summary.tkh{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}.tkfold>summary.tkh::-webkit-details-marker{display:none}.tkfold>summary.tkh:before{content:"▸";font-size:.9em}.tkfold[open]>summary.tkh:before{content:"▾"}.tkfold>summary.tkh small{font-weight:600;opacity:.8}</style><style>#nmRvBody h3:has(.recclose){display:flex;align-items:center;gap:8px;flex-wrap:wrap}#nmRvBody h3 .recclose{margin-left:10px;font-size:14px;font-weight:800;padding:5px 16px;border-radius:9px;flex:0 0 auto;background:#C9A227!important;border:1px solid #C9A227!important;color:#0D1F3C!important;cursor:pointer}</style><style>/* (2026-12-10) 없앤 기능(오답집·전체문제수록집 받기·과목 열기 이용권·안내 문구)의 관리자 설정 줄 숨김 — 이용권 사용처는 정밀 실력진단만 */
 #ccWBPanel .wbrow:has(#wbCost),#ccWBPanel .wbrow:has(#wbNote){display:none!important}</style><style id="ccKeepAll">/* (2026-12-15) 화면 점검: 한글 낱말 중간 줄바꿈 막기 · 너무 긴 낱말만 칸 안에서 나눔 */html body{word-break:keep-all;overflow-wrap:break-word}
+html body #nxMine#nxMine .flow .st.mynote{display:flex;align-items:center;gap:14px;flex-wrap:wrap}html body #nxMine#nxMine .flow .st.mynote .lgtip{flex:1 1 300px;font-size:14px;font-weight:700;color:#000;line-height:1.55;text-align:left}
 /* ① ② 합격진단 표: 휴대폰에서 칸 폭을 글자에 맞춤 (겹침 방지) */
 @media(max-width:520px){html .nmdbox table.nmdtb{table-layout:auto}}
 /* ③ 내 공부기록 버튼: 글자가 잘리지 않고 두 줄로 */
@@ -9471,8 +9472,10 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       if(!last) rvRow='<div class="rvsel rv2 wkin"><button type="button" class="nx'+(done&&!en?' on':'')+'" onclick="nxRvEnd(\''+J(o.key)+'\','+day+',false)">복습필요</button><button type="button" class="'+(done&&en?'on':'')+'" onclick="nxRvEnd(\''+J(o.key)+'\','+day+',true)">복습불필요</button>'+'</div>'+(done?'':'<span class="rvmust">※ 둘 중 반드시 선택</span>'); }
     if(day===0&&!done&&!window.ccViewUid){ try{ const pl=ccPlanOf(o.t), T=ccISO(ccToday()); if((pl.xadd||{})[o.key]===T) h+='<div class="rvsel xs"><button type="button" onclick="nxAddLec(-1,\''+J(o.key)+'\')">− 이 강의 빼기 (추가한 강의)</button></div>'; }catch(e){} }
     if(op){
-      h+='<div class="flow">'+(window.ccMyNoteRow?ccMyNoteRow(o):'')+S.map(function(x,i){ if(i>s) return ''; const ok=i<s;
-        return '<div class="st'+(ok?' ok':'')+'"><span class="nn">'+(ok?'✓':(i+1))+'</span><b>'+x[0]+' '+E(x[1])+'</b>'+((day===0&&!ok&&x[2]==="sum"&&S.length>1)?'<span class="sumtip">※ 완벽정리 암기시작으로 들어가서 하단의 완벽정리 암기 완료버튼을 누르면 학습을 생략할 수 있습니다.단, ox풀이'+(S.some(function(z){ return z[2]==="memo"; })?'·필수암기문장 암기':'')+(S.some(function(z){ return z[2]==="lec"; })?'와 5지택일풀이는':'는')+' 필수입니다.</span>':'')+(ok?'<span class="dn">완료</span><button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">재학습</button>':(STARTED[k]===i?'<button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">다시 열기</button><button class="okb" onclick="event.stopPropagation();nxStepDone(\''+J(k)+'\','+i+')">✅ 완료</button>':'<button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">시작 →</button>'))+'</div>'; }).join("")+
+      /* (2026-12-15) 완벽정리 암기 안내를 「▶ 강의 보러 가기」 옆에 두 줄로 */
+      const si0=S.findIndex(function(z){ return z[2]==="sum"; }), TIP=(day===0&&si0>=0&&si0>=s&&S.length>1)?'<span class="lgtip">※ 완벽정리 암기 시작으로 들어가서 하단의 완벽정리 암기 완료 버튼을 누르면 학습을 생략할 수 있습니다.<br>단, OX풀이'+(S.some(function(z){ return z[2]==="memo"; })?'·필수암기문장 암기':'')+(S.some(function(z){ return z[2]==="lec"; })?'와 5지택일풀이는':'는')+' 필수입니다.</span>':'';
+      h+='<div class="flow">'+(window.ccMyNoteRow?ccMyNoteRow(o,TIP):'')+S.map(function(x,i){ if(i>s) return ''; const ok=i<s;
+        return '<div class="st'+(ok?' ok':'')+'"><span class="nn">'+(ok?'✓':(i+1))+'</span><b>'+x[0]+' '+E(x[1])+'</b>'+(ok?'<span class="dn">완료</span><button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">재학습</button>':(STARTED[k]===i?'<button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">다시 열기</button><button class="okb" onclick="event.stopPropagation();nxStepDone(\''+J(k)+'\','+i+')">✅ 완료</button>':'<button onclick="event.stopPropagation();nxGo(\''+J(k)+'\','+i+')">시작 →</button>'))+'</div>'; }).join("")+
         (rvRow?('<div class="st fin fwk rvst"><span class="nn">'+(Math.min(s+1,S.length)+1)+'</span><b>복습여부 선택</b>'+rvRow+'</div>'+rvLtn):((s<S.length?(s<S.length-1?'':''/* (2026-12-14) 「마지막 단계입니다 …」 삭제 — 복습여부 선택 버튼으로 체크됨 */):(wkRv?'':'<div class="st fin">✅ 이 강의 학습 완료 — 체크되었습니다</div>'))+(wkRv?'<div class="st fin fwk rvst"><span class="nn">'+(Math.min(s+1,S.length)+1)+'</span><b>복습여부 선택</b>'+wkRv+'</div>':'')))+
         ((o.t==="1차"&&o.stage==="문제풀이"&&day===0)?'<div class="st ex"><button onclick="event.stopPropagation();nxWrong(\''+J(k)+'\')">'+(noteHas("오답|"+o.key)?'📒 나만의 오답노트 보기 ✓':'📒 나만의 오답노트 업로드')+'</button></div>':'')+
         '</div>';
@@ -12057,8 +12060,8 @@ window.CC_MYCLASS_URL="https://www.sdedu.co.kr/cp/?cat_id=001092";   /* 시대�
 (function(){
   const live=function(){ return typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid&&!window.ccPreview&&!window.ccViewUid; };
   const J=function(x){ return String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); };
-  window.ccMyNoteRow=function(o){ if(!o||!o.key||window.ccViewUid) return '';
-    return '<div class="st mynote" onclick="event.stopPropagation()"><button type="button" class="lgo" onclick="ccLecGo(\''+J(o.key)+'\')">▶ 강의 보러 가기</button></div>'; };
+  window.ccMyNoteRow=function(o,tip){ if(!o||!o.key||window.ccViewUid) return tip?'<div class="st mynote" onclick="event.stopPropagation()">'+tip+'</div>':'';
+    return '<div class="st mynote" onclick="event.stopPropagation()"><button type="button" class="lgo" onclick="ccLecGo(\''+J(o.key)+'\')">▶ 강의 보러 가기</button>'+(tip||'')+'</div>'; };
   window.ccLecGo=function(key){ try{ const _a=document.createElement("a"); _a.href=window.CC_MYCLASS_URL; _a.target="_blank"; _a.rel="noopener noreferrer"; _a.referrerPolicy="no-referrer"; document.body.appendChild(_a); _a.click(); _a.remove(); }catch(e){ try{ window.open(window.CC_MYCLASS_URL,"_blank","noopener,noreferrer"); }catch(e2){} }   /* (2026-12-10) 우리 사이트에서 왔다는 정보를 보내지 않음 — 시대에듀가 다른 사이트에서 온 방문을 popkon으로 넘김 */
     if(live()){ try{ sb.rpc("cc_lec_go",{p_key:"0|"+key}).then(function(r){ if(r&&r.error) console.warn("[강의 보러 가기]",r.error); }); }catch(e){} } };
   const lenOf=function(k){ try{ const lk=k.slice(2), t=lk.split("|")[0]; const T=(t==="1차"||t==="2차")?t:TRACK;
