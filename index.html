@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 17:35 전범위모의고사 답안지 1~40번 한눈에 · 따라 내려옴">
+<meta name="cc-build" content="2026-12-15 17:50 전범위모의고사 답안지 화면 높이 맞춤 · 남은 시간 답안지 옆">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12611,7 +12611,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
    'html body #mk1 .q{padding:14px 0;border-bottom:1px dashed #d8d2c0}html body #mk1 .q .t{font-weight:700;line-height:1.7;white-space:pre-wrap}html body #mk1 .q .n{font-weight:900}'+
    'html body #mk1 .q .ct{margin:8px 0 0;padding:10px 14px;border:1.5px solid #cfc8b4!important;border-radius:8px;white-space:pre-wrap;font-weight:700;line-height:1.7;background:#fbfaf6!important}html body #mk1 .q ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}html body #mk1 .q li{font-weight:700;padding:5px 10px;border-radius:8px;border:1.5px solid transparent!important;cursor:pointer;line-height:1.6}'+
    'html body #mk1 .q li.sel{border-color:rgb(0,70,210)!important;background:#eef3ff!important;color:rgb(0,70,210)!important}html body #mk1.lock .q li,html body #mk1.lock .omrt .c{cursor:default}'+
-   'html body #mk1 .omr{padding:18px 16px;background:#fbfaf6!important}html body #mk1 .omr .in{position:sticky;top:8px}html body #mk1 .omr h4{margin:0 0 10px;font-size:15px;font-weight:900}'+
+   'html body #mk1 .omr{padding:18px 16px;background:#fbfaf6!important}html body #mk1 .omr .in{position:sticky;top:12px}html body #mk1 .omr h4{margin:0 0 10px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px}html body #mk1 .omr h4 .tm{color:rgb(210,0,0)!important;-webkit-text-fill-color:rgb(210,0,0)!important;font-weight:900;font-size:17px;background:#fff!important;border:1.5px solid rgb(210,0,0)!important;border-radius:10px;padding:3px 12px}'+
    'html body #mk1 .omrt th,html body #mk1 .omrt td{padding:2px 4px;font-size:13.5px}html body #mk1 .omrt th{width:30px;cursor:pointer}html body #mk1 .omrt td{display:flex;justify-content:space-between;gap:2px;border-left:0}'+
    'html body #mk1 .omrt .c{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #9a937f!important;font-weight:800;font-size:13.5px;cursor:pointer;color:#000!important}html body #mk1 .omrt .c.on{background:#eef3ff!important;color:rgb(0,70,210)!important;border:2.5px solid rgb(0,70,210)!important;-webkit-text-fill-color:rgb(0,70,210)!important;font-weight:900}'+
    'html body #mk1 .omrbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}'+
@@ -12673,13 +12673,18 @@ window.nmMemoEndUI=function(nxb,close,finish){
     Q.forEach(function(q,i){ const a=cur.ans[q.id];
       P+='<div class="q" id="mk1q'+i+'"><div class="t"><span class="n">'+(i+1)+'.</span> '+E(q.question)+'</div>'+(q.case_text?'<div class="ct">'+E(q.case_text)+'</div>':'')+'<ol>'+chs(q).map(function(c,j){ return '<li class="'+(a===j+1?'sel':'')+'" onclick="ccMock1Pick('+i+','+(j+1)+')">'+E(/^[①-⑧]/.test(String(c))?c:(CIR[j]+' '+c))+'</li>'; }).join("")+'</ol></div>';
       const row='<tr id="mk1o'+i+'"><th onclick="document.getElementById(\'mk1q'+i+'\').scrollIntoView({block:\'start\',behavior:\'smooth\'})">'+(i+1)+'</th><td>'+[1,2,3,4,5].map(function(n){ return '<span class="c'+(a===n?' on':'')+'" onclick="ccMock1Pick('+i+','+n+')">'+n+'</span>'; }).join("")+'</td></tr>'; if(i<HALF) O+=row; else O2+=row; });
-    const SC=sec('<div class="scr"><div class="bar"><b>1차 전범위모의고사 제'+r+'회</b><span class="sub">'+E(s)+' · '+Q.length+'문항 · '+MIN+'분</span><span class="tm" id="mk1tm"></span></div>'+
-      '<div class="wrap"><div class="paper">'+P+'</div><div class="omr"><div class="in"><h4>답안지</h4><div class="omrbox"><table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O+'</table>'+(O2?'<table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O2+'</table>':'')+'</div></div></div></div></div>');
-    m.classList.add("on"); try{ m.scrollTop=SC.offsetTop-8; }catch(e){} tick(); stop(); TMR=setInterval(tick,1000); };
+    const SC=sec('<div class="scr"><div class="bar"><b>1차 전범위모의고사 제'+r+'회</b><span class="sub">'+E(s)+' · '+Q.length+'문항 · '+MIN+'분</span></div>'+
+      '<div class="wrap"><div class="paper">'+P+'</div><div class="omr"><div class="in"><h4><span>답안지</span><span class="tm" id="mk1tm"></span></h4><div class="omrbox"><table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O+'</table>'+(O2?'<table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O2+'</table>':'')+'</div></div></div></div></div>');
+    m.classList.add("on"); try{ m.scrollTop=SC.offsetTop-8; }catch(e){} fit(); tick(); stop(); TMR=setInterval(tick,1000); };
   window.ccMock1Pick=function(i,n){ if(!CUR||box().classList.contains("lock")) return; const q=CUR.Q[i]; if(!q) return;
     CUR.cur.ans[q.id]=n; const st=rd(); st.a=st.a||{}; const x=st.a[k(CUR.r,CUR.s)]=st.a[k(CUR.r,CUR.s)]||{}; x.cur=CUR.cur; wr(st);
     const qe=document.getElementById("mk1q"+i); if(qe) qe.querySelectorAll("li").forEach(function(li,j){ li.classList.toggle("sel",j+1===n); });
     const tr=document.getElementById("mk1o"+i); if(tr) tr.querySelectorAll(".c").forEach(function(c,j){ c.classList.toggle("on",j+1===n); }); };
+  /* (2026-12-15) 답안지 전체(1~40번)가 화면 안에 위아래 여백을 두고 들어가게 — 화면이 낮으면 답안지를 줄여서 */
+  const fit=function(){ try{ const m=box(), el=m.querySelector(".omr .in"); if(!el) return; el.style.zoom=""; if(window.innerWidth<=760) return;
+      const room=m.clientHeight-32; if(room<200) return; let z=1;
+      for(let k=0;k<4;k++){ const h=el.offsetHeight*z; if(h<=room) break; z=Math.max(0.5,Math.floor(z*room/h*100)/100); el.style.zoom=String(z); } }catch(e){} };
+  window.addEventListener("resize",function(){ if(CUR) fit(); });
   const tick=function(){ if(!CUR) return; const left=Math.max(0,CUR.cur.st+MIN*60000-Date.now()), el=document.getElementById("mk1tm");
     if(el) el.textContent="남은 시간 "+String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");
     if(left<=0){ stop(); timeUp(); } };
