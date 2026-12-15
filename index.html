@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 13:00 강의 보러 가기 옆 안내 (1차 · 2차)">
+<meta name="cc-build" content="2026-12-15 13:15 학습화면 위 틈 · 뒤 화면 움직임 수정">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12367,10 +12367,11 @@ html body .pchg.pchg.pchg .pcfmrow{margin-top:10px}
 .wrap > .topbar::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - var(--ccvw,100%) / 2);width:var(--ccvw,100%);background:inherit;z-index:-1;pointer-events:none}
 html[data-theme="dark"] .wrap > .topbar{background:#0d1f3c}
 .engview{top:var(--cctbh,0px)!important}
+html:has(#engview.open){overflow:hidden!important}   /* (2026-12-15) 학습화면이 열려 있는 동안 뒤 화면은 움직이지 않게 */
 #gate{z-index:100!important}.smodal{z-index:90!important}.upmodal{z-index:91!important}   /* (2026-12-11) 로그인 화면 · 작은 창은 상단 메뉴(75)보다 위 */
 </style>
 <script>
-(function(){ const set=function(){ const t=document.querySelector(".wrap > .topbar"); const h=(t&&t.offsetParent!==null)?Math.round(t.getBoundingClientRect().height):0; document.documentElement.style.setProperty("--cctbh",h+"px"); document.documentElement.style.setProperty("--ccvw",(document.documentElement.clientWidth/((window.ccZ&&ccZ())||1))+"px");
+(function(){ const set=function(){ const t=document.querySelector(".wrap > .topbar"); const z=(window.ccZ&&ccZ())||1, h=(t&&t.offsetParent!==null)?Math.floor(t.getBoundingClientRect().height/z):0; document.documentElement.style.setProperty("--cctbh",h+"px");   /* (2026-12-15) 화면 확대(zoom) 비율로 나눠 학습화면이 메뉴 바로 밑에 붙게 — 틈으로 뒤 화면이 보이던 문제 */ document.documentElement.style.setProperty("--ccvw",(document.documentElement.clientWidth/((window.ccZ&&ccZ())||1))+"px");
     try{ let c=getComputedStyle(document.body).backgroundColor; if(!c||/rgba\(0, 0, 0, 0\)|transparent/.test(c)) c=getComputedStyle(document.documentElement).backgroundColor; if(c&&!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) document.documentElement.style.setProperty("--cctbbg",c); }catch(e){} };   /* 메뉴 바탕 = 페이지 바탕색 (밝은 · 어두운 화면 모두) */
   try{ const t=document.querySelector(".wrap > .topbar"); if(t&&window.ResizeObserver) new ResizeObserver(set).observe(t); }catch(e){}
   window.addEventListener("resize",set); setInterval(set,1500); set(); })();
