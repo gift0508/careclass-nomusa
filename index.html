@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 17:15 전범위모의고사 5회">
+<meta name="cc-build" content="2026-12-15 17:25 전범위모의고사 보기(ㄱ·ㄴ·ㄷ) 표시">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12609,7 +12609,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
    'html body #mk1 .lst button{font:inherit;font-weight:900;padding:6px 16px;border-radius:9px;cursor:pointer;border:0!important}html body #mk1 .lst .b1{background:#C9A227!important;color:#0D1F3C!important}html body #mk1 .lst .b2{background:#0D1F3C!important;color:#fff!important}html body #mk1 .mu{color:#777!important;font-weight:800}'+
    'html body #mk1 .wrap{display:grid;grid-template-columns:1fr 270px}html body #mk1 .paper{padding:22px 26px;border-right:1px solid #e6e0cf;min-width:0}'+
    'html body #mk1 .q{padding:14px 0;border-bottom:1px dashed #d8d2c0}html body #mk1 .q .t{font-weight:700;line-height:1.7;white-space:pre-wrap}html body #mk1 .q .n{font-weight:900}'+
-   'html body #mk1 .q ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}html body #mk1 .q li{font-weight:700;padding:5px 10px;border-radius:8px;border:1.5px solid transparent!important;cursor:pointer;line-height:1.6}'+
+   'html body #mk1 .q .ct{margin:8px 0 0;padding:10px 14px;border:1.5px solid #cfc8b4!important;border-radius:8px;white-space:pre-wrap;font-weight:700;line-height:1.7;background:#fbfaf6!important}html body #mk1 .q ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}html body #mk1 .q li{font-weight:700;padding:5px 10px;border-radius:8px;border:1.5px solid transparent!important;cursor:pointer;line-height:1.6}'+
    'html body #mk1 .q li.sel{border-color:rgb(0,70,210)!important;background:#eef3ff!important;color:rgb(0,70,210)!important}html body #mk1.lock .q li,html body #mk1.lock .omrt .c{cursor:default}'+
    'html body #mk1 .omr{padding:18px 16px;background:#fbfaf6!important}html body #mk1 .omr .in{position:sticky;top:10px}html body #mk1 .omr h4{margin:0 0 10px;font-size:15px;font-weight:900}'+
    'html body #mk1 .omrt th,html body #mk1 .omrt td{padding:4px 6px}html body #mk1 .omrt th{width:44px;cursor:pointer}html body #mk1 .omrt td{display:flex;justify-content:space-between;gap:2px;border-left:0}'+
@@ -12671,7 +12671,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
     CUR={r:r,s:s,Q:Q,cur:cur}; const m=box(); m.classList.remove("lock"); list();
     let P='', O='';
     Q.forEach(function(q,i){ const a=cur.ans[q.id];
-      P+='<div class="q" id="mk1q'+i+'"><div class="t"><span class="n">'+(i+1)+'.</span> '+E(q.question)+'</div><ol>'+chs(q).map(function(c,j){ return '<li class="'+(a===j+1?'sel':'')+'" onclick="ccMock1Pick('+i+','+(j+1)+')">'+E(/^[①-⑧]/.test(String(c))?c:(CIR[j]+' '+c))+'</li>'; }).join("")+'</ol></div>';
+      P+='<div class="q" id="mk1q'+i+'"><div class="t"><span class="n">'+(i+1)+'.</span> '+E(q.question)+'</div>'+(q.case_text?'<div class="ct">'+E(q.case_text)+'</div>':'')+'<ol>'+chs(q).map(function(c,j){ return '<li class="'+(a===j+1?'sel':'')+'" onclick="ccMock1Pick('+i+','+(j+1)+')">'+E(/^[①-⑧]/.test(String(c))?c:(CIR[j]+' '+c))+'</li>'; }).join("")+'</ol></div>';
       O+='<tr><th onclick="document.getElementById(\'mk1q'+i+'\').scrollIntoView({block:\'start\',behavior:\'smooth\'})">'+(i+1)+'</th><td>'+[1,2,3,4,5].map(function(n){ return '<span class="c'+(a===n?' on':'')+'" onclick="ccMock1Pick('+i+','+n+')">'+n+'</span>'; }).join("")+'</td></tr>'; });
     const SC=sec('<div class="scr"><div class="bar"><b>1차 전범위모의고사 제'+r+'회</b><span class="sub">'+E(s)+' · '+Q.length+'문항 · '+MIN+'분</span><span class="tm" id="mk1tm"></span></div>'+
       '<div class="wrap"><div class="paper">'+P+'</div><div class="omr"><div class="in"><h4>답안지</h4><div class="omrbox"><table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O+'</table></div></div></div></div></div>');
