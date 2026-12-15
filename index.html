@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 18:40 전범위모의고사 이용권 안내 문구">
+<meta name="cc-build" content="2026-12-15 18:45 전범위모의고사 시험중 표시 · 이용권 1장 소진 안내">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12642,8 +12642,9 @@ window.nmMemoEndUI=function(nxb,close,finish){
   const close=function(){ stop(); const p=document.getElementById("mk1pop"); if(p) p.remove(); box().classList.remove("on","lock"); CUR=null; navOn(false); };
   window.ccMock1Close=close;
   /* (2026-12-15) 모의고사 화면 위에 뜨는 안내 창 (이용권이 모자랄 때 등) — 알림이 모의고사 화면에 가려 안 보이던 것 */
-  const msg=function(t){ const o=document.getElementById("mk1pop"); if(o) o.remove(); const p=document.createElement("div"); p.id="mk1pop";
-    p.innerHTML='<div class="pop">'+E(t)+'<div class="btns"><button onclick="document.getElementById(\'mk1pop\').remove()">확인</button></div></div>'; document.body.appendChild(p); };
+  const msg=function(t,cb){ const o=document.getElementById("mk1pop"); if(o) o.remove(); const p=document.createElement("div"); p.id="mk1pop";
+    p.innerHTML='<div class="pop">'+E(t)+'<div class="btns"><button>확인</button></div></div>'; document.body.appendChild(p);
+    p.querySelector("button").onclick=function(){ p.remove(); if(cb) cb(); }; };
 
   /* ── 회차 · 과목 목록 ── */
   const list=function(){ const m=box(); const S=rd().a||{};
@@ -12651,7 +12652,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
     for(let r=1;r<=(OPENALL?ROUNDS:0);r++){ const on=!!OPENR[r];
       h+='<tr class="rh'+(on?' on':'')+'" onclick="ccMock1Tog('+r+')"><td colspan="3">제'+r+'회</td></tr>';
       if(on) SUBJ.forEach(function(s){ const x=S[k(r,s)]||{}, done=!!(x.res&&x.res.length);
-        h+='<tr><td class="sj">'+E(s)+'</td><td><button class="b1" onclick="ccMock1Go('+r+',\''+s+'\')">'+(done?'재응시':'응시')+'</button></td><td>'+(done?'<button class="b2" onclick="ccMock1Res('+r+',\''+s+'\')">채점결과</button>':'<span class="mu">—</span>')+'</td></tr>'; }); }
+        h+='<tr><td class="sj">'+E(s)+'</td><td><button class="b1" onclick="ccMock1Go('+r+',\''+s+'\')">'+((x.cur&&(x.cur.st||x.cur.wait)&&!x.cur.sub)?'시험중':(done?'재응시':'응시'))+'</button></td><td>'+(done?'<button class="b2" onclick="ccMock1Res('+r+',\''+s+'\')">채점결과</button>':'<span class="mu">—</span>')+'</td></tr>'; }); }
     document.getElementById("mk1L").innerHTML=h+'</table></div></div>'; m.classList.add("on"); };
   window.ccMock1Tog=function(r){ OPENR[r]=!OPENR[r]; list(); };
   window.ccMock1All=function(){ OPENALL=!OPENALL; list(); };
@@ -12665,12 +12666,16 @@ window.nmMemoEndUI=function(nxb,close,finish){
     const st=rd(); st.a=st.a||{}; const x=st.a[k(r,s)]=st.a[k(r,s)]||{};
     const re=!!(x.res&&x.res.length);
     const live=x.cur&&x.cur.st&&!x.cur.sub;
+    let used=0;
     if(!re&&!live&&!(window.ccPreview&&!window.ccViewUid)){
       try{ const v=await window.ccMock1Rpc(r,s); if(v.error) throw new Error(window.ccErr?ccErr(v.error):v.error.message);
-        if(v.data&&typeof v.data.left==="number") try{ ccTkSet(v.data.left); }catch(e){} }
+        if(v.data&&typeof v.data.left==="number") try{ ccTkSet(v.data.left); }catch(e){}
+        used=(v.data&&+v.data.used)||0; }
       catch(e){ const em=String(e.message||e); msg(/이용권/.test(em)?"모의고사 응시에는 이용권이 필요합니다.":em); return; } }
-    if(!live) x.cur={st:Date.now(),ans:{}};
-    wr(st); paper(r,s); };
+    /* (2026-12-15) 처음 응시해 이용권을 쓰면 「이용권 1장이 소진됩니다.」 — [확인]을 누르면 문제지가 열리고 시간이 흐름 */
+    const go=function(){ const st2=rd(); st2.a=st2.a||{}; const x2=st2.a[k(r,s)]=st2.a[k(r,s)]||{}; if(!(x2.cur&&x2.cur.st&&!x2.cur.sub)) x2.cur={st:Date.now(),ans:{}}; wr(st2); paper(r,s); };
+    if(used>0){ x.cur={st:0,ans:{},wait:1}; wr(st); list(); msg("이용권 1장이 소진됩니다.",function(){ const st3=rd(); const x3=(st3.a||{})[k(r,s)]; if(x3&&x3.cur&&x3.cur.wait){ delete x3.cur; wr(st3); } go(); }); return; }
+    go(); };
 
   /* ── 문제지 ── */
   const paper=function(r,s){ const Q=qs(r,s), st=rd(), x=((st.a||{})[k(r,s)])||{}, cur=x.cur||{st:Date.now(),ans:{}};
