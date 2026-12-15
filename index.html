@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 19:10 채점 내컴에 저장 — 맨 위 안내 · 문제 빼기">
+<meta name="cc-build" content="2026-12-15 19:20 전범위모의고사 응시 확인 창 취소 | 확인">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12621,7 +12621,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
    'html body #mk1 td.ex{text-align:left;font-weight:600;line-height:1.6;white-space:pre-wrap}html body #mk1 .note{font-size:13.5px;font-weight:700;margin-top:8px}'+
    'html body #mk1 .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}html body #mk1 .btns button{font:inherit;font-weight:900;padding:9px 18px;border-radius:10px;border:0!important;background:#C9A227!important;color:#0D1F3C!important;cursor:pointer}'+
    'html body #mk1pop{position:fixed;inset:0;z-index:96;background:rgba(13,31,60,.45)!important;display:flex;align-items:center;justify-content:center;padding:16px}html body #mk1pop .pop{max-width:520px;background:#fff!important;border:2px solid #0D1F3C!important;border-radius:14px;padding:20px 22px;font-weight:700;line-height:1.8;color:#000!important;font-size:15px}'+
-   'html body #mk1pop .btns{display:flex;justify-content:flex-end;margin-top:12px}html body #mk1pop button{font:inherit;font-weight:900;padding:9px 20px;border-radius:10px;border:0!important;background:#C9A227!important;color:#0D1F3C!important;cursor:pointer}'+
+   'html body #mk1pop .btns{display:flex;justify-content:flex-end;margin-top:12px}html body #mk1pop .btns{gap:8px}html body #mk1pop button.no{background:#fff!important;border:1.5px solid #C9A227!important}html body #mk1pop button{font:inherit;font-weight:900;padding:9px 20px;border-radius:10px;border:0!important;background:#C9A227!important;color:#0D1F3C!important;cursor:pointer}'+
    '@media(max-width:760px){html body #mk1 .wrap{grid-template-columns:1fr}html body #mk1 .paper{border-right:0;padding:14px}html body #mk1 .omr .in{position:static}html body #mk1 .omrbox{max-height:none}html body #mk1 .res{padding:14px}html body #mk1 .lst td.sj{padding-left:16px}html body #mk1 .lst button{padding:6px 10px}}';
   document.head.appendChild(css);
   const box=function(){ let m=document.getElementById("mk1"); if(!m){ m=document.createElement("div"); m.id="mk1"; m.innerHTML='<div id="mk1L"></div><div id="mk1S"></div>'; document.body.appendChild(m); } return m; };
@@ -12643,8 +12643,9 @@ window.nmMemoEndUI=function(nxb,close,finish){
   window.ccMock1Close=close;
   /* (2026-12-15) 모의고사 화면 위에 뜨는 안내 창 (이용권이 모자랄 때 등) — 알림이 모의고사 화면에 가려 안 보이던 것 */
   const msg=function(t,cb,esc){ const o=document.getElementById("mk1pop"); if(o) o.remove(); const p=document.createElement("div"); p.id="mk1pop";
-    p.innerHTML='<div class="pop">'+E(t)+'<div class="btns"><button>확인</button></div></div>'; document.body.appendChild(p);
-    p.querySelector("button").onclick=function(){ p.remove(); if(cb) cb(); };
+    p.innerHTML='<div class="pop">'+E(t)+'<div class="btns">'+(esc?'<button class="no">취소</button>':'')+'<button class="ok">확인</button></div></div>'; document.body.appendChild(p);
+    p.querySelector("button.ok").onclick=function(){ p.remove(); if(cb) cb(); };
+    const nb=p.querySelector("button.no"); if(nb) nb.onclick=function(){ p.remove(); };   /* (2026-12-15) [취소] — 이용권을 쓰지 않고 나감 */
     if(esc){ p.dataset.esc=1; p.onclick=function(ev){ if(ev.target===p) p.remove(); }; } };
   document.addEventListener("keydown",function(e){ if(e.key!=="Escape") return; const p=document.getElementById("mk1pop"); if(p&&p.dataset.esc){ e.preventDefault(); p.remove(); } });
 
