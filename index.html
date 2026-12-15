@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 </style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 14:25 끝 화면 버튼 이름 그대로 (1차 · 2차)">
+<meta name="cc-build" content="2026-12-15 14:45 OX 끝 화면 다음 버튼 하나만">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9436,7 +9436,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
             /* 다음 칸이 🧩 필수암기문장 암기이면 끝 화면 버튼 이름도 그것으로 */
             if(mi>=0&&S[mi][2]==="memo"){ try{ const d2=f.contentDocument, fx=function(){ d2.querySelectorAll('button[onclick="goNext()"]').forEach(function(b){ if(b.textContent.indexOf("필수암기문장 암기")<0) b.textContent="🧩 필수암기문장 암기시작";
                   /* (2026-11-26) 2차: 바로 옆에 [📖 필수암기문장이 쓰인 답안미리보기] — 보기만 (칸 완료 없음) */
-                  if(S.some(function(z){ return z[2]==="casev"; })&&!(b.nextElementSibling&&b.nextElementSibling.dataset&&b.nextElementSibling.dataset.cv)){ const c=d2.createElement("button"); c.dataset.cv=1; c.className="pri"; c.style.margin="0 0 0 8px"; c.textContent="📖 필수암기문장이 쓰인 답안미리보기"; c.onclick=function(){ try{ window.nmCaseView(r.o,{peek:true}); }catch(e){} }; b.after(c); } });
+                  /* (2026-12-15) 「📖 필수암기문장이 쓰인 답안미리보기」 버튼 삭제 — 「🧩 필수암기문장 암기시작」만 */ });
                 /* OX 안내 줄의 「다음은 …」도 지금 흐름대로 */
                 try{ const tw=d2.createTreeWalker(d2.body,NodeFilter.SHOW_TEXT); let nd; while((nd=tw.nextNode())){ const v=nd.nodeValue; if(v.indexOf("풀이로 점수 올리기")>=0&&v.indexOf("필수암기문장 암기")<0){ nd.nodeValue=v.replace(/📚\s*주관식 사례형풀이로 점수 올리기/,"🧩 필수암기문장 암기시작 답안 문장 굳히기").replace(/📚\s*([^·]*?) 풀이로 점수 올리기/,"🧩 필수암기문장 암기 → 📚 $1 풀이로 점수 올리기"); } } }catch(e){}
                 d2.querySelectorAll("#play .done div").forEach(function(x){ if(/문항이 없습니다/.test(x.textContent)&&!x.dataset.mm){ x.dataset.mm=1; x.innerHTML='<button class="pri" style="margin:0" onclick="goNext()">🧩 필수암기문장 암기시작</button>'; } });
