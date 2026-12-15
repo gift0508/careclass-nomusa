@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 18:50 전범위모의고사 문제풀이완료 버튼">
+<meta name="cc-build" content="2026-12-15 19:10 채점 내컴에 저장 — 맨 위 안내 · 문제 빼기">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12642,9 +12642,11 @@ window.nmMemoEndUI=function(nxb,close,finish){
   const close=function(){ stop(); const p=document.getElementById("mk1pop"); if(p) p.remove(); box().classList.remove("on","lock"); CUR=null; navOn(false); };
   window.ccMock1Close=close;
   /* (2026-12-15) 모의고사 화면 위에 뜨는 안내 창 (이용권이 모자랄 때 등) — 알림이 모의고사 화면에 가려 안 보이던 것 */
-  const msg=function(t,cb){ const o=document.getElementById("mk1pop"); if(o) o.remove(); const p=document.createElement("div"); p.id="mk1pop";
+  const msg=function(t,cb,esc){ const o=document.getElementById("mk1pop"); if(o) o.remove(); const p=document.createElement("div"); p.id="mk1pop";
     p.innerHTML='<div class="pop">'+E(t)+'<div class="btns"><button>확인</button></div></div>'; document.body.appendChild(p);
-    p.querySelector("button").onclick=function(){ p.remove(); if(cb) cb(); }; };
+    p.querySelector("button").onclick=function(){ p.remove(); if(cb) cb(); };
+    if(esc){ p.dataset.esc=1; p.onclick=function(ev){ if(ev.target===p) p.remove(); }; } };
+  document.addEventListener("keydown",function(e){ if(e.key!=="Escape") return; const p=document.getElementById("mk1pop"); if(p&&p.dataset.esc){ e.preventDefault(); p.remove(); } });
 
   /* ── 회차 · 과목 목록 ── */
   const list=function(){ const m=box(); const S=rd().a||{};
@@ -12666,15 +12668,15 @@ window.nmMemoEndUI=function(nxb,close,finish){
     const st=rd(); st.a=st.a||{}; const x=st.a[k(r,s)]=st.a[k(r,s)]||{};
     const re=!!(x.res&&x.res.length);
     const live=x.cur&&x.cur.st&&!x.cur.sub;
-    let used=0;
-    if(!re&&!live&&!(window.ccPreview&&!window.ccViewUid)){
-      try{ const v=await window.ccMock1Rpc(r,s); if(v.error) throw new Error(window.ccErr?ccErr(v.error):v.error.message);
-        if(v.data&&typeof v.data.left==="number") try{ ccTkSet(v.data.left); }catch(e){}
-        used=(v.data&&+v.data.used)||0; }
-      catch(e){ const em=String(e.message||e); msg(/이용권/.test(em)?"모의고사 응시에는 이용권이 필요합니다.":em); return; } }
-    /* (2026-12-15) 처음 응시해 이용권을 쓰면 「이용권 1장이 소진됩니다.」 — [확인]을 누르면 문제지가 열리고 시간이 흐름 */
+    /* (2026-12-15) 처음 응시: 「이용권 1장이 소진됩니다.」 — [확인]을 눌러야 이용권을 쓰고 문제지가 열림 · Esc(또는 창 바깥)를 누르면 이용권을 쓰지 않고 그대로 나감 */
     const go=function(){ const st2=rd(); st2.a=st2.a||{}; const x2=st2.a[k(r,s)]=st2.a[k(r,s)]||{}; if(!(x2.cur&&x2.cur.st&&!x2.cur.sub)) x2.cur={st:Date.now(),ans:{}}; wr(st2); paper(r,s); };
-    if(used>0){ x.cur={st:0,ans:{},wait:1}; wr(st); list(); msg("이용권 1장이 소진됩니다.",function(){ const st3=rd(); const x3=(st3.a||{})[k(r,s)]; if(x3&&x3.cur&&x3.cur.wait){ delete x3.cur; wr(st3); } go(); }); return; }
+    if(!re&&!live&&!(window.ccPreview&&!window.ccViewUid)){
+      msg("이용권 1장이 소진됩니다.",async function(){
+        try{ const v=await window.ccMock1Rpc(r,s); if(v.error) throw new Error(window.ccErr?ccErr(v.error):v.error.message);
+          if(v.data&&typeof v.data.left==="number") try{ ccTkSet(v.data.left); }catch(e){} }
+        catch(e){ const em=String(e.message||e); msg(/이용권/.test(em)?"모의고사 응시에는 이용권이 필요합니다.":em); return; }
+        go(); },true);
+      return; }
     go(); };
 
   /* ── 문제지 ── */
@@ -12732,9 +12734,22 @@ window.nmMemoEndUI=function(nxb,close,finish){
       '<div class="sum"><div>점수<big class="bl">'+(R.ok?sc+'점':'—')+'</big></div><div>맞힌 문항<big class="g">'+R.ok+' / '+R.n+'</big></div><div>틀린 문항<big class="r">'+wrong+'</big></div><div>안 푼 문항<big>'+un+'</big></div></div>'+
       '<div class="tabs"><button class="'+(RT==="w"?'on':'')+'" onclick="ccMock1Res('+r+',\''+s+'\',\'w\')">틀린 문항만</button><button class="'+(RT==="a"?'on':'')+'" onclick="ccMock1Res('+r+',\''+s+'\',\'a\')">전체 문항</button></div>'+
       '<table><tr><th style="width:60px">번호</th><th style="width:80px">내 답</th><th style="width:80px">정답</th><th>해설</th></tr>'+rows+'</table>'+
-      '<div class="note">이 점수는 「나의 1차 합격 진단」에 반영됩니다.</div><div class="btns"><button onclick="ccMock1Go('+r+',\''+s+'\')">재응시</button></div></div></div>');
+      '<div class="btns"><button onclick="ccMock1Go('+r+',\''+s+'\')">재응시</button><button onclick="ccMock1Save('+r+',\''+s+'\')">채점 내컴에 저장</button></div></div></div>');
     m.classList.add("on"); try{ m.scrollTop=SC.offsetTop-8; }catch(e){} }); };
   window.ccMock1Sec=function(){ sec(""); };
+  /* (2026-12-15) [채점 내컴에 저장] — 지금 보고 있는 채점결과(틀린 문항만 / 전체 문항)를 문제 · 보기 · 내 답 · 정답 · 해설과 함께 텍스트 파일로 */
+  window.ccMock1Save=function(r,s){ try{ const x=((rd().a||{})[k(r,s)])||{}, R=(x.res||[])[(x.res||[]).length-1]; if(!R) return;
+    const Q={}; qs(r,s).forEach(function(q){ Q[q.id]=q; }); const d=new Date(R.at), C=function(n){ return n?CIR[n-1]:"—"; };
+    const wrong=R.items.filter(function(i){ return i.a&&i.a!==i.c; }).length, un=R.items.filter(function(i){ return !i.a; }).length;
+    const L=["문제는 모의고사 회차문제를 찾아가 응시를 누르면 확인이 가능합니다. 일단 한번 응시한 문제는 응시할 때 이용권소진이 되지 않습니다.","","시대에듀 노무사 · 바로합격반 · 1차 전범위모의고사 제"+r+"회 · "+s+" 채점결과", (d.getMonth()+1)+"월 "+d.getDate()+"일 제출",
+      "점수 "+(R.ok?Math.round(R.ok/Math.max(1,R.n)*1000)/10+"점":"—")+" · 맞힌 문항 "+R.ok+" / "+R.n+" · 틀린 문항 "+wrong+" · 안 푼 문항 "+un,
+      (RT==="a"?"[전체 문항]":"[틀린 문항만]"),""];
+    R.items.forEach(function(it,i){ if(RT!=="a"&&it.a===it.c) return; const q=Q[it.id]||{};
+      /* (2026-12-15) 문제 · 보기는 넣지 않음 — 문제는 모의고사 회차에서 다시 확인 */
+      L.push("━━━━━━━━━━━━━━━━━━━━", (i+1)+"번   내 답: "+C(it.a)+"   정답: "+C(it.c)); if(q.explanation) L.push("해설: "+String(q.explanation).replace(/\r/g,"")); L.push(""); });
+    const b=new Blob([L.join("\n")],{type:"text/plain;charset=utf-8"}), a=document.createElement("a");
+    a.href=URL.createObjectURL(b); a.download="바로합격반_1차전범위모의고사_제"+r+"회_"+s+"_채점결과.txt"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+  }catch(e){ msg("파일을 만들지 못했습니다 — 다시 눌러 주세요"); } };
 })();
 </script>
 <script>
