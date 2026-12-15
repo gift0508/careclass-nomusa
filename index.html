@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 18:45 전범위모의고사 시험중 표시 · 이용권 1장 소진 안내">
+<meta name="cc-build" content="2026-12-15 18:50 전범위모의고사 문제풀이완료 버튼">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12614,7 +12614,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
    'html body #mk1 .omr{padding:18px 16px;background:#fbfaf6!important}html body #mk1 .omr .in{position:sticky;top:12px}html body #mk1 .omr h4{margin:0 0 10px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px}html body #mk1 .omr h4 .tm{color:rgb(210,0,0)!important;-webkit-text-fill-color:rgb(210,0,0)!important;font-weight:900;font-size:17px;background:#fff!important;border:1.5px solid rgb(210,0,0)!important;border-radius:10px;padding:3px 12px}'+
    'html body #mk1 .omrt th,html body #mk1 .omrt td{padding:2px 4px;font-size:13.5px}html body #mk1 .omrt th{width:30px;cursor:pointer}html body #mk1 .omrt td{display:flex;justify-content:space-between;gap:2px;border-left:0}'+
    'html body #mk1 .omrt .c{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #9a937f!important;font-weight:800;font-size:13.5px;cursor:pointer;color:#000!important}html body #mk1 .omrt .c.on{background:#eef3ff!important;color:rgb(0,70,210)!important;border:2.5px solid rgb(0,70,210)!important;-webkit-text-fill-color:rgb(0,70,210)!important;font-weight:900}'+
-   'html body #mk1 .omrbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}'+
+   'html body #mk1 .donebar{margin-top:12px;text-align:center}html body #mk1 .donebar button{font:inherit;font-weight:900;font-size:15.5px;padding:9px 22px;border-radius:10px;border:0;background:#C9A227!important;color:#0D1F3C!important;cursor:pointer}html body #mk1 .omrbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}'+
    'html body #mk1 .sum{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}html body #mk1 .sum div{flex:1 1 180px;border:1.5px solid #e1dac6!important;border-radius:12px;padding:12px 16px;font-weight:800}html body #mk1 .sum big{display:block;font-size:26px;font-weight:900;margin-top:4px}'+
    'html body #mk1 .g{color:rgb(0,140,40)!important;-webkit-text-fill-color:rgb(0,140,40)!important}html body #mk1 .r{color:rgb(210,0,0)!important;-webkit-text-fill-color:rgb(210,0,0)!important}html body #mk1 .bl{color:rgb(0,70,210)!important;-webkit-text-fill-color:rgb(0,70,210)!important}'+
    'html body #mk1 .tabs{display:flex;gap:8px;margin:4px 0 12px}html body #mk1 .tabs button{font:inherit;font-weight:800;padding:6px 14px;border-radius:9px;border:1.5px solid #cfc8b4!important;background:#fff!important;cursor:pointer}html body #mk1 .tabs button.on{background:#eef3ff!important;color:rgb(0,70,210)!important;border-color:rgb(0,70,210)!important}'+
@@ -12685,7 +12685,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
       P+='<div class="q" id="mk1q'+i+'"><div class="t"><span class="n">'+(i+1)+'.</span> '+E(q.question)+'</div>'+(q.case_text?'<div class="ct">'+E(q.case_text)+'</div>':'')+'<ol>'+chs(q).map(function(c,j){ return '<li class="'+(a===j+1?'sel':'')+'" onclick="ccMock1Pick('+i+','+(j+1)+')">'+E(/^[①-⑧]/.test(String(c))?c:(CIR[j]+' '+c))+'</li>'; }).join("")+'</ol></div>';
       const row='<tr id="mk1o'+i+'"><th onclick="document.getElementById(\'mk1q'+i+'\').scrollIntoView({block:\'start\',behavior:\'smooth\'})">'+(i+1)+'</th><td>'+[1,2,3,4,5].map(function(n){ return '<span class="c'+(a===n?' on':'')+'" onclick="ccMock1Pick('+i+','+n+')">'+n+'</span>'; }).join("")+'</td></tr>'; if(i<HALF) O+=row; else O2+=row; });
     const SC=sec('<div class="scr"><div class="bar"><b>1차 전범위모의고사 제'+r+'회</b><span class="sub">'+E(s)+' · '+Q.length+'문항 · '+MIN+'분</span></div>'+
-      '<div class="wrap"><div class="paper">'+P+'</div><div class="omr"><div class="in"><h4><span>답안지</span><span class="tm" id="mk1tm"></span></h4><div class="omrbox"><table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O+'</table>'+(O2?'<table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O2+'</table>':'')+'</div></div></div></div></div>');
+      '<div class="wrap"><div class="paper">'+P+'</div><div class="omr"><div class="in"><h4><span>답안지</span><span class="tm" id="mk1tm"></span></h4><div class="omrbox"><table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O+'</table>'+(O2?'<table class="omrt"><tr><th>문제</th><th>답</th></tr>'+O2+'</table>':'')+'</div><div class="donebar"><button onclick="ccMock1Done()">문제풀이완료</button></div></div></div></div></div>');
     m.classList.add("on"); try{ m.scrollTop=SC.offsetTop-8; }catch(e){} fit(); tick(); stop(); TMR=setInterval(tick,1000); };
   window.ccMock1Pick=function(i,n){ if(!CUR||box().classList.contains("lock")) return; const q=CUR.Q[i]; if(!q) return;
     CUR.cur.ans[q.id]=n; const st=rd(); st.a=st.a||{}; const x=st.a[k(CUR.r,CUR.s)]=st.a[k(CUR.r,CUR.s)]||{}; x.cur=CUR.cur; wr(st);
@@ -12705,6 +12705,8 @@ window.nmMemoEndUI=function(nxb,close,finish){
     document.body.appendChild(p); };
 
   /* ── 제출 · 채점 ── */
+  /* (2026-12-15) 시간 안에 다 푼 사람: 답안지 아래 [문제풀이완료] — 누르면 바로 채점하고 채점결과를 보여 줌 */
+  window.ccMock1Done=function(){ if(!CUR||box().classList.contains("lock")) return; const r=CUR.r, s=CUR.s; ccMock1Submit(); ccMock1Res(r,s); };
   window.ccMock1Submit=function(){ if(!CUR) return; const r=CUR.r, s=CUR.s, Q=CUR.Q, cur=CUR.cur;
     const items=Q.map(function(q){ const a=cur.ans[q.id]||0, c=parseInt(q.answer,10)||0; return {id:q.id,a:a,c:c}; });
     const ok=items.filter(function(x){ return x.a&&x.a===x.c; }).length;
