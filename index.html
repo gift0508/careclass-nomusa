@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-15 20:45 2차 종합결론 밑 안내 문구 수정">
+<meta name="cc-build" content="2026-12-16 09:50 수강생 화면 → 조언 큐 버튼">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -2131,7 +2131,7 @@ function ccAdminPreview(track){
   if(!bar){ bar=document.createElement("div"); bar.id="ccPrevBar"; bar.className="ccprevbar"; document.body.appendChild(bar); }
   bar.innerHTML='<span>👀 <b>관리자 미리보기</b> · 수강생 화면 · 진도 저장 안 됨</span>'+
     ['1차','2차','1+2차'].map(function(t){ return '<button class="mini'+(user&&user.track===t?" on":"")+'" data-pt="'+t+'" onclick="ccPrevTrack(\''+t+'\')">'+(t==="1+2차"?"동차":t)+' 화면</button>'; }).join("")+
-    '<button class="mini gold" onclick="ccAdminBack()">🖥 대시보드로</button>';
+    '<button class="mini gold" onclick="ccAdminBack()">🖥 대시보드로</button><button class="mini gold" onclick="ccAdvBack()">조언 큐</button>';
   bar.style.display="flex";
 }
 /* 미리보기 1차·2차 화면 전환 — 1+2차(동차) 미리보기에서는 수강생과 똑같이 차수만 바꿈 */
@@ -6414,7 +6414,7 @@ async function ccAdminViewPf(pf){
   const dual=ccIsDual();
   bar.innerHTML='<span>👀 <b>'+nm+'</b> 수강생 화면 · 열람 전용 (저장 안 됨) · 진도 기록 '+rows.length+'건</span>'+
     (dual?'<span style="opacity:.8">동차 — 1차·2차를 함께 보여 줍니다</span>':'')+
-    '<button class="mini gold" onclick="ccAdminBack()">🖥 대시보드로</button>';
+    '<button class="mini gold" onclick="ccAdminBack()">🖥 대시보드로</button><button class="mini gold" onclick="ccAdvBack()">조언 큐</button>';
   bar.style.display="flex";
   try{ ccTrackBar(); }catch(e){}
   try{ nmRvLoad(true).then(function(){ try{ nmRvMissionRefresh(); }catch(e){} }); }catch(e){}
@@ -6566,6 +6566,15 @@ function ccAdmStuPanel(){
   }
   pn.innerHTML=h;
 }
+/* (2026-12-16) 수강생 화면 → 운영 관제실 「조언 큐」로 바로 돌아가기 */
+window.ccAdvBack=function(){
+  try{ ccAdminBack(); }catch(e){}
+  try{ openEngine('admin'); }catch(e){ return; }
+  let n=0; const t=setInterval(function(){ n++;
+    try{ const f=document.getElementById("engframe"), d=f&&f.contentDocument, a=d&&d.getElementById("advice");
+      if(a&&a.children.length){ clearInterval(t); const p=a.closest(".panel")||a, h=p.querySelector(":scope>h3"); if(h&&!p.classList.contains("cwin")) h.click(); else p.scrollIntoView({block:"start"}); return; } }catch(e){}
+    if(n>60) clearInterval(t); },250);
+};
 window.ccAdmStuGo=async function(id){
   const pf=ccAdmStuList().find(function(x){ return x.id===id; }); if(!pf) return;
   window.CC_AST=""; CC_ASQ="";   /* (2026-11-25) 고르면 목록은 접고, 그 아래로 이 수강생 진단 카드가 펼쳐짐 */
