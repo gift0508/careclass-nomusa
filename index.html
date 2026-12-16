@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-16 15:30 모의고사·이용권 창: 틈 없앰 · 뒤 화면 가림 · 이동바 하나">
+<meta name="cc-build" content="2026-12-16 15:55 1차 전범위모의고사 회차별 전체 성적">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12732,12 +12732,28 @@ window.nmMemoEndUI=function(nxb,close,finish){
   window.ccMock1How=function(){ HOWON=!HOWON; list(); };
   try{ const st=document.createElement("style"); st.textContent='html body #mk1 .bar .mk1hb{font:inherit;font-size:14px;font-weight:800;padding:5px 14px;border-radius:9px;border:1.5px solid #C9A227!important;background:#fff!important;color:rgb(0,70,210)!important;cursor:pointer}html body #mk1 .mk1how{margin:0 0 14px;padding:14px 18px;border:1.5px solid #ddd5bf;border-radius:12px;background:#fffdf6!important;color:#000!important;font-size:15px;font-weight:700;line-height:1.9}html body #mk1 .mk1how b{color:rgb(0,70,210)}'; document.head.appendChild(st); }catch(e){}
   /* ── 회차 · 과목 목록 ── */
+  /* (2026-12-16) 회차를 펼치면 마지막 과목 바로 밑에 「제N회 전체 성적」 — 처음 응시한 점수 · 과목별 40점 미만 과락 · 5과목 모두 응시하면 판정(과락 / 평균 60점 미만 / 합격권) */
+  const total=function(r,S){ const V=SUBJ.map(function(s){ const f=(S[k(r,s)]||{}).first; return f?Math.round(f.ok/Math.max(1,f.n)*1000)/10:null; });
+    if(V.every(function(v){ return v===null; })) return "";
+    const all=V.every(function(v){ return v!==null; }), cut=V.some(function(v){ return v!==null&&v<40; });
+    const avg=all?Math.round(V.reduce(function(a,b){ return a+b; },0)/V.length*10)/10:null;
+    const cell=function(v){ if(v===null) return '<td class="nt">미응시</td>'; return '<td'+(v<40?' class="ct"':'')+'>'+(v?v+'점':'')+(v<40?(v?' ':'')+'과락':'')+'</td>'; };
+    let J;
+    if(!all) J='<span class="nt">5과목을 모두 응시하면 표시됩니다</span>';
+    else if(cut) J='<span class="ct" style="font-weight:800">과락</span>';
+    else if(avg<60) J='<span class="ct" style="font-weight:800">평균 60점 미만</span>';
+    else J='<span class="ok" style="font-weight:800">합격권</span>';
+    return '<tr class="tot"><td colspan="3"><div class="tt">📊 제'+r+'회 전체 성적 <small>(처음 응시한 점수 기준)</small></div>'+
+      '<table class="tg"><tr>'+SUBJ.map(function(s){ return '<th>'+E(s)+'</th>'; }).join("")+'<th class="av">평균</th></tr><tr>'+V.map(cell).join("")+'<td class="av">'+(avg!==null?avg+'점':'—')+'</td></tr></table>'+
+      '<div class="jd">판정: '+J+' &nbsp;·&nbsp; 기준: 과목별 40점 이상 · 전 과목 평균 60점 이상</div></td></tr>'; };
+  try{ const st=document.createElement("style"); st.textContent='html body #mk1 tr.tot>td{padding:12px 16px!important;border:2px solid #C9A227!important;background:#fffdf6!important;text-align:left;cursor:default}html body #mk1 tr.tot .tt{font-size:16px;font-weight:800;margin-bottom:8px;color:#000}html body #mk1 tr.tot .tt small{font-size:13px;font-weight:700;color:#555}html body #mk1 table.tg{width:100%;border-collapse:collapse;text-align:center;font-size:14.5px;font-weight:700;color:#000}html body #mk1 table.tg th,html body #mk1 table.tg td{padding:7px!important;border:1px solid #ddd5bf!important;text-align:center}html body #mk1 table.tg th{background:#f3f0e8!important}html body #mk1 table.tg .av{background:#eef3ff!important}html body #mk1 tr.tot .ct{color:rgb(210,0,0)!important}html body #mk1 tr.tot .ok{color:rgb(0,140,40)!important}html body #mk1 tr.tot .nt{color:#888!important}html body #mk1 tr.tot .jd{margin-top:8px;font-size:14.5px;font-weight:700;color:#000}'; document.head.appendChild(st); }catch(e){}
   const list=function(){ const m=box(); const S=rd().a||{};
     let h='<div class="scr"><div class="bar"><b>1차 전범위모의고사</b><button class="mk1hb" onclick="ccMock1How()">이용방법</button><button class="x" onclick="ccMock1Close()">✕</button></div><div class="res">'+(HOWON?HOWTXT:'')+'<table class="lst"><tr class="hd" onclick="ccMock1All()"><th>회차·과목</th><th style="width:200px">응시</th><th style="width:200px">채점결과</th></tr>';
     for(let r=1;r<=(OPENALL?ROUNDS:0);r++){ const on=!!OPENR[r];
       h+='<tr class="rh'+(on?' on':'')+'" onclick="ccMock1Tog('+r+')"><td colspan="3">제'+r+'회</td></tr>';
       if(on) SUBJ.forEach(function(s){ const x=S[k(r,s)]||{}, done=!!(x.res&&x.res.length);
-        h+='<tr><td class="sj">'+E(s)+'</td><td><button class="b1" onclick="ccMock1Go('+r+',\''+s+'\')">'+((x.cur&&(x.cur.st||x.cur.wait)&&!x.cur.sub)?'시험중':(done?'재응시':'응시'))+'</button></td><td>'+(done?'<button class="b2" onclick="ccMock1Res('+r+',\''+s+'\')">채점결과</button>':'<span class="mu">—</span>')+'</td></tr>'; }); }
+        h+='<tr><td class="sj">'+E(s)+'</td><td><button class="b1" onclick="ccMock1Go('+r+',\''+s+'\')">'+((x.cur&&(x.cur.st||x.cur.wait)&&!x.cur.sub)?'시험중':(done?'재응시':'응시'))+'</button></td><td>'+(done?'<button class="b2" onclick="ccMock1Res('+r+',\''+s+'\')">채점결과</button>':'<span class="mu">—</span>')+'</td></tr>'; });
+      if(on) h+=total(r,S); }
     document.getElementById("mk1L").innerHTML=h+'</table></div></div>'; m.classList.add("on"); };
   window.ccMock1Tog=function(r){ OPENR[r]=!OPENR[r]; list(); };
   window.ccMock1All=function(){ OPENALL=!OPENALL; list(); };
