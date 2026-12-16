@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-16 16:50 응시결과 분석 4가지 · 점수로 표시">
+<meta name="cc-build" content="2026-12-16 18:00 채점현황 목표점수 차이 칸 삭제 · 1차 합격진단 명칭은 동차만">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -5304,7 +5304,7 @@ window.nmDiagOpen=async function(){
   const D=nmDiag(); NMD.last=D; const GT=1, G=nmGoalOf(1,D);
   const tr=function(x){ return x.slope==null?'<span class="nmdmu">추세 확인 전</span>':(x.slope>=1?'<span class="nmdup">▲ 오르는 중</span>':(x.slope<=-1?'<span class="nmddn">▼ 내려가는 중</span>':'<span class="nmdmu">― 제자리</span>')); };
   let h='<div class="tkbox nmdbox"><button class="tkx" onclick="document.getElementById(\'nmdModal\').classList.remove(\'on\')">✕</button>'+
-    '<h3>🎯 오늘의 1차 합격 진단 <small>노무사 1차 · 시험일까지 '+D.days+'일 남았습니다.</small></h3>'+
+    '<h3>🎯 오늘의 '+((typeof user!=="undefined"&&user&&user.track==="1+2차")?'1차 합격 진단':'합격 진단')+' <small>노무사 1차 · 시험일까지 '+D.days+'일 남았습니다.</small></h3>'+
     '';   /* (2026-12-14) 합격 기준 줄 — 내부 계산식이라 수험생에게 안 보임 */
   if(!D.has){
     h+='<div class="nmdempty">아직 풀이 기록이 없습니다.<br>1차 문제풀이에서 문제를 풀면 합격조합과 상태진단이 여기에 나옵니다.</div></div>';
@@ -6600,14 +6600,17 @@ window.NM_ADV={all:[],err:"",rv:{},P:null,at:0,c2:{},q2:{},pa:null};
 function nmAdvE(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function nmAdvT(){ return ccISO(ccToday()); }
 function nmAdvMissing(e){ const m=String((e&&(e.message||e.code))||e||""); return /cc_advice|42P01|PGRST205|does not exist|schema cache/i.test(m); }
+/* (2026-12-16) 「1차 합격진단」 이름은 동차(1+2차)만 — 1차만 듣는 수강생은 「나의 합격진단」 */
+window.ccDiagNm=function(t){ try{ t=t||(typeof user!=="undefined"&&user&&user.track)||"1차"; }catch(e){ t="1차"; } return t==="1+2차"?"나의 1차 합격진단":"나의 합격진단"; };
 const NM_ADV_ACT={
   mission:["✅ 이번 주에 들어야 할 강의들","openEngine('mission')"],
   wrong:["📒 오답노트 열기","ccOpenRecords('wrong')"],
   note:["📝 강의노트 열기","ccOpenRecords('note')"],
   qb:["📝 과목별실전문제풀이","ccOpenQB()"],
-  diag:["🎯 1차 합격 진단","nmDiagOpen()"],
+  diag:["🎯 나의 합격진단","nmDiagOpen()"],
   plan:["📄 전체학습계획","showRoadmap()"]
 };
+try{ Object.defineProperty(NM_ADV_ACT,"diag",{get:function(){ return ["🎯 "+ccDiagNm(),"nmDiagOpen()"]; },enumerable:true}); }catch(e){}
 const NM_ADV_KIND={idle:"재시동",overdue:"밀린 복습",note:"오답 집중 강",confuse:"헷갈림",fail:"과락 위험",weak:"취약 보강",top:"합격권 관리",cheer:"격려",consult:"상담 제안",report:"위치 진단",free:"직접 조언",low2:"2차 합격평균 미달",pass2:"2차 합격평균 이상",rw2:"2차 재작성 쌓임",idle2:"2차 작성 공백"};
 
 /* ① 자동 진단 — rv: cc_review 줄들 · last: 직전 접속 시각 · D: 300점 진단(1차) */
@@ -11336,7 +11339,7 @@ window.nmRecSave=async function(uid,del){
   NM_ADV.rec[uid]=o; document.getElementById("nmRec").classList.remove("on");
   /* (2026-11-25) 저장하면 학생에게 「선생님이 목표를 추천했습니다」 조언으로 보냄 → 학생이 [추천수용 | 내안유지] */
   if(!del){ try{ const laws=nmRecLaws(), sum=Math.round(laws.reduce(function(a,l){ return a+(o.t[l]||0); },0)*10)/10;
-      const msg="선생님이 목표를 추천했습니다 — "+laws.map(function(l){ return l+" "+o.t[l]+"점"; }).join(" · ")+" (합계 "+sum+"점)\n추천을 받아들이면 1차 합격진단과 오늘의 합격조언이 이 목표에 맞춰 바뀝니다.";
+      const msg="선생님이 목표를 추천했습니다 — "+laws.map(function(l){ return l+" "+o.t[l]+"점"; }).join(" · ")+" (합계 "+sum+"점)\n추천을 받아들이면 "+ccDiagNm((typeof nmAdvPf==="function"&&nmAdvPf(uid)||{}).track)+"과 오늘의 합격조언이 이 목표에 맞춰 바뀝니다.";
       const r2=await sb.from("cc_advice").insert({user_id:uid,kind:"rec",msg:msg,act:null}).select().single(); if(!r2.error&&r2.data) NM_ADV.all.unshift(r2.data); }catch(e){ console.warn("[추천안 발송]",e); } }
   toast(del?"선생님 추천안을 지웠습니다":"선생님 추천안을 저장하고 학생에게 보냈습니다 — 학생이 [추천수용 | 내안유지]를 고릅니다"); try{ ccAdmStuPanel(); }catch(e){} try{ nmAdvSentRefresh(); }catch(e){} };
 </script>
@@ -11363,7 +11366,7 @@ window.nmRecDecide=async function(id,d,where){
   L.recDec={id:id,d:d,at:new Date().toISOString()};
   try{ localStorage.setItem("cc_learnlog",JSON.stringify(L)); }catch(e){}
   try{ if(d==="ok"&&typeof nmAdvMine==="function") nmAdvMine(true).then(function(){ try{ if(where==="rec") ccRecDraw(); }catch(e){} }); }catch(e){}   /* 목표가 바뀌면 조언 신호도 다시 계산 */
-  toast(d==="ok"?"🎯 선생님 추천안을 내 목표로 정했습니다 — 1차 합격진단과 오늘의 합격조언이 이 목표에 맞춰 바뀝니다":"내 안을 그대로 유지합니다");
+  toast(d==="ok"?"🎯 선생님 추천안을 내 목표로 정했습니다 — "+ccDiagNm()+"과 오늘의 합격조언이 이 목표에 맞춰 바뀝니다":"내 안을 그대로 유지합니다");
   try{ if(where==="rec") ccRecDraw(); else if(where==="pop") nmAdvPopup("menu"); }catch(e){}
 };
 /* 관리자: 추천안에 대한 학생 선택 */
@@ -12733,33 +12736,29 @@ window.nmMemoEndUI=function(nxb,close,finish){
   try{ const st=document.createElement("style"); st.textContent='html body #mk1 .bar .mk1hb{font:inherit;font-size:14px;font-weight:800;padding:5px 14px;border-radius:9px;border:1.5px solid #C9A227!important;background:#fff!important;color:rgb(0,70,210)!important;cursor:pointer}html body #mk1 .mk1how{margin:0 0 14px;padding:14px 18px;border:1.5px solid #ddd5bf;border-radius:12px;background:#fffdf6!important;color:#000!important;font-size:15px;font-weight:700;line-height:1.9}html body #mk1 .mk1how b{color:rgb(0,70,210)}'; document.head.appendChild(st); }catch(e){}
   /* ── 회차 · 과목 목록 ── */
   /* (2026-12-16) 회차를 펼치면 마지막 과목 바로 밑에 「제N회 전체 성적」 — 처음 응시한 점수 · 과목별 40점 미만 과락 · 5과목 모두 응시하면 판정(과락 / 평균 60점 미만 / 합격권) */
-  /* (2026-12-16) 제N회 분석 — 처음 응시한 기록으로: 1. 많이 틀린 지점(과목별 단원 · 줄 나눔) 2. 목표점수와의 차이 3. 지금 점수에서 가장 가까운 합격조합(가장 먼 과목의 거리가 가장 작은 조합) 4. 대안 */
+  /* (2026-12-16) 제N회 분석 — 처음 응시한 기록으로: 1. 채점현황(과목 · 많이 틀린 단원) 2. 지금 점수에서 가장 가까운 합격조합(가장 먼 과목의 거리가 가장 작은 조합) 3. 대안 */
   const chN=function(c){ c=String(c||"").trim(); return /보험료징수/.test(c)?"보험료징수법":(c||"기타"); };
   const josa=function(w){ const c=String(w).charCodeAt(String(w).length-1)-0xAC00; return (c>=0&&c<11172&&c%28)?"이":"가"; };
   const ana=function(r,S,V,G){ const rows=[], blankS=[], topW=[];
+    const gp=function(i){ if(!G) return '<td class="nt">—</td>'; const t=G[SUBJ[i]], v=V[i]; if(v===null||t==null) return '<td class="nt">—</td>'; const q=Math.max(0,Math.round((t-v)*10)/10); return q?'<td><span class="ct">목표까지 '+q+'점 더</span></td>':'<td><b>달성</b></td>'; };
     SUBJ.forEach(function(s,i){ const x=S[k(r,s)]||{}, f=x.first; if(!f) return;
-      const R=(x.res||[]).find(function(z){ return z.at===f.at; }); if(!R||!R.items) return;
+      const R=(x.res||[]).find(function(z){ return z.at===f.at; }); if(!R||!R.items){ rows.push('<tr><td class="sjn">'+E(s)+'</td><td class="nt">—</td>'+'</tr>'); return; }
       const Q={}; qs(r,s).forEach(function(q){ Q[q.id]=q; });
       const n=R.items.length, bl=R.items.filter(function(it){ return !it.a; }).length;
-      if(bl&&bl*2>=n){ blankS.push(s); rows.push('<tr><td class="sjn">'+E(s)+'</td><td class="bl">'+(bl===n?n+'문항 모두 안 품':bl+'문항 안 품')+' — 시간 안에 푸는 연습부터</td></tr>'); return; }
+      if(bl&&bl*2>=n){ blankS.push(s); rows.push('<tr><td class="sjn">'+E(s)+'</td><td class="bl">'+(bl===n?n+'문항 모두 안 품':bl+'문항 안 품')+'</td></tr>'); return; }
       const C={}; R.items.forEach(function(it){ const c=chN((Q[it.id]||{}).chapter); C[c]=C[c]||{n:0,w:0}; C[c].n++; if(it.a!==it.c) C[c].w++; });
       const L=Object.keys(C).filter(function(c){ return C[c].w>0; }).sort(function(a,b){ return C[b].w-C[a].w||(C[b].w/C[b].n)-(C[a].w/C[a].n); }).slice(0,2);
-      if(L.length){ topW.push({s:s,c:L[0],w:C[L[0]].w}); rows.push('<tr><td class="sjn">'+E(s)+'</td><td>'+L.map(function(c){ return E(c)+' <span class="ct">'+C[c].w+' / '+C[c].n+'문항</span>'; }).join('<br>')+'</td></tr>'); }
-      else rows.push('<tr><td class="sjn">'+E(s)+'</td><td><b>틀린 문항 없음</b></td></tr>'); });
+      if(L.length){ topW.push({s:s,c:L[0],w:C[L[0]].w}); rows.push('<tr><td class="sjn">'+E(s)+'</td><td>'+L.map(function(c){ return E(c)+' <span class="ct">'+C[c].w+' / '+C[c].n+'</span>'; }).join('<br>')+'</td></tr>'); }
+      else rows.push('<tr><td class="sjn">'+E(s)+'</td><td><b>틀린 문항 없음</b></td>'+'</tr>'); });
     if(!rows.length) return "";
-    let h='<div class="an"><div class="ah">🔎 제'+r+'회 분석</div><div class="a1">1. 많이 틀린 지점</div><table class="tg tw"><tr><th style="width:120px">과목</th><th style="text-align:left">가장 많이 틀린 단원 (틀림 / 출제)</th></tr>'+rows.join("")+'</table>';
-    /* 2. 목표점수와의 차이 */
-    h+='<div class="a1">2. 목표점수와의 차이</div>';
-    if(G){ let tot=0, mi=-1, mq=0; V.forEach(function(v,i){ const t=G[SUBJ[i]]; if(v===null||t==null) return; const q=Math.max(0,Math.round((t-v)*10)/10); tot=Math.round((tot+q)*10)/10; if(q>mq){ mq=q; mi=i; } });
-      h+='<div class="ad">'+(tot?'내 합격조합까지 응시한 과목 합계 <span class="ct">'+tot+'점</span> 더 — 가장 먼 과목: <span class="ct">'+E(SUBJ[mi])+' '+mq+'점</span>':'<b>응시한 과목 모두 목표에 도달했습니다</b>')+'</div>'; }
-    else h+='<div class="ad nt">1차 합격 진단에서 합격조합을 고르면 표시됩니다</div>';
+    let h='<div class="an"><div class="ah">🔎 제'+r+'회 분석</div><div class="a1">1. 채점현황</div><table class="tg tw"><tr><th style="width:120px">과목</th><th style="text-align:left">가장 많이 틀린 단원 (틀림 / 출제)</th></tr>'+rows.join("")+'</table>';
     /* 3. 가장 가까운 합격조합 */
     let best=null, mine=null;
     try{ const D=window.nmDiag?nmDiag():null; if(D&&D.plans&&D.plans.length){ let gk=null; try{ const LL=JSON.parse(localStorage.getItem("cc_learnlog")||"{}")||{}; gk=LL.goal1&&LL.goal1.key; }catch(e){}
         const P=D.plans.map(function(p){ let mx=0, sq=0, any=false; SUBJ.forEach(function(s,i){ const v=V[i]; if(v===null) return; const j=D.laws.findIndex(function(l){ return N(l)===N(s); }); if(j<0) return; any=true; const q=Math.max(0,Math.round((p.t[j]-v)*10)/10); if(q>mx) mx=q; sq+=q*q; });
           return {p:p,mx:mx,sq:sq,any:any,mine:!!gk&&(p.key===gk||(p.alias||[]).indexOf(gk)>=0||(gk==="rec"&&p.rec))}; });   /* 선생님 추천안(rec)으로 수락한 경우 = 추천 조합(균형안) */
         if(P.some(function(x){ return x.any; })){ best=P.slice().sort(function(a,b){ return a.mx-b.mx||a.sq-b.sq; })[0]; mine=P.find(function(x){ return x.mine; })||null;
-          h+='<div class="a1">3. 지금 점수에서 합격에 가장 가까운 합격조합</div><table class="tg"><tr><th class="rl"></th>'+P.map(function(x){ return '<th>'+E(x.p.name)+'</th>'; }).join("")+'</tr>'+
+          h+='<div class="a1">2. 지금 점수에서 합격에 가장 가까운 합격조합</div><table class="tg"><tr><th class="rl"></th>'+P.map(function(x){ return '<th>'+E(x.p.name)+'</th>'; }).join("")+'</tr>'+
             '<tr><th class="rl">가장 먼 과목</th>'+P.map(function(x){ return '<td>'+(x.mx?x.mx+'점':'<b>달성</b>')+'</td>'; }).join("")+'</tr>'+
             '<tr><th class="rl">판단</th>'+P.map(function(x){ return '<td>'+(x===best?'<b>가장 가까움</b>':'')+(x.mine?(x===best?'<br>':'')+'현재 진행':'')+'</td>'; }).join("")+'</tr></table>'; } } }catch(e){}
     /* 4. 대안 */
@@ -12768,8 +12767,8 @@ window.nmMemoEndUI=function(nxb,close,finish){
     const tw=topW.sort(function(a,b){ return b.w-a.w; }).slice(0,2);
     if(tw.length) A.push(tw.map(function(x){ return E(x.s)+' 「'+E(x.c)+'」'; }).join(' · ')+'을 1차 문제풀이에서 다시 풀기');
     if(best){ if(mine&&best===mine) A.push('지금 고른 합격조합('+E(best.p.name)+')'+josa(best.p.name)+' 가장 가깝습니다 — 그대로 진행하세요');
-      else A.push('지금 점수로는 <b>'+E(best.p.name)+'</b>'+josa(best.p.name)+' 가장 가깝습니다 — 1차 합격 진단에서 합격조합을 바꿔 볼 수 있습니다'); }
-    if(A.length) h+='<div class="a1">4. 대안</div>'+A.map(function(t){ return '<div class="ad">· '+t+'</div>'; }).join("");
+      else A.push('지금 점수로는 <b>'+E(best.p.name)+'</b>'+josa(best.p.name)+' 가장 가깝습니다 — '+ccDiagNm()+'에서 합격조합을 바꿔 볼 수 있습니다'); }
+    if(A.length) h+='<div class="a1">3. 대안</div>'+A.map(function(t){ return '<div class="ad">· '+t+'</div>'; }).join("");
     return h+'</div>'; };
   const TOTON={}; window.ccMock1Tot=function(r){ TOTON[r]=!TOTON[r]; list(); };
   const total=function(r,S){ const V=SUBJ.map(function(s){ const f=(S[k(r,s)]||{}).first; return f?Math.round(f.ok/Math.max(1,f.n)*1000)/10:null; });
@@ -12782,21 +12781,24 @@ window.nmMemoEndUI=function(nxb,close,finish){
     const cell=function(v){ if(v===null) return '<td class="nt">미응시</td>'; return '<td'+(v<40?' class="ct"':'')+'>'+(v?v+'점':'')+(v<40?(v?' ':'')+'과락':'')+'</td>'; };
     /* (2026-12-16) 내 합격조합(1차 합격 진단에서 고른 조합)의 과목별 목표점수 대비 조언 — 목표까지 몇 점 (문항 수로 쓰지 않음) */
     let G=null; try{ const L=JSON.parse(localStorage.getItem("cc_learnlog")||"{}")||{}; if(L.goal1&&L.goal1.t) G=L.goal1.t; }catch(e){}
+    /* 현재 진행중인 합격조합 이름 — 1차 합격 진단과 같게 (선생님 추천안으로 수락 = 추천 조합) */
+    let GN=""; try{ const LL=JSON.parse(localStorage.getItem("cc_learnlog")||"{}")||{}, gk=LL.goal1&&LL.goal1.key;
+      if(gk){ const D=window.nmDiag?nmDiag(LL):null, p=D&&D.plans&&D.plans.find(function(p){ return p.key===gk||(p.alias||[]).indexOf(gk)>=0||(gk==="rec"&&p.rec); }); GN=p?p.name:(LL.goal1.name||""); } }catch(e){}
     let GR="", GA="";
     if(G){ const gapQ=V.map(function(v,i){ const t=G[SUBJ[i]]; if(v===null||t==null) return null; return Math.max(0,Math.round((t-v)*10)/10); });
-      GR='<tr><th class="rl">내 목표</th>'+SUBJ.map(function(s){ return '<td>'+(G[s]!=null?G[s]+'점':'—')+'</td>'; }).join("")+'<td class="av"></td></tr>'+
-         '<tr><th class="rl">조언</th>'+gapQ.map(function(q){ return q===null?'<td class="nt">—</td>':(q?'<td class="ct">목표까지 '+q+'점 더</td>':'<td><b>달성</b></td>'); }).join("")+'<td class="av"></td></tr>';
+      GR='<tr><th class="rl">합격조합상 목표점수</th>'+SUBJ.map(function(s){ return '<td>'+(G[s]!=null?G[s]+'점':'—')+'</td>'; }).join("")+'<td class="av"></td></tr>'+
+         '<tr><th class="rl">합격조합과 차이</th>'+gapQ.map(function(q){ return q===null?'<td class="nt">—</td>':(q?'<td class="ct">목표까지 '+q+'점 더</td>':'<td><b>달성</b></td>'); }).join("")+'<td class="av"></td></tr>';
       let mi=-1; gapQ.forEach(function(q,i){ if(q!==null&&q>0&&(mi<0||q>gapQ[mi])) mi=i; });
-      GA='<div class="jd">'+(mi>=0?'목표와 가장 먼 과목: <span class="ct" style="font-weight:800">'+E(SUBJ[mi])+'</span> — 다음 회차 전까지 이 과목부터':(gapQ.some(function(q){ return q!==null; })?'<b>응시한 과목 모두 목표에 도달했습니다</b>':''))+'</div>'; }
-    else GA='<div class="jd"><span class="nt">1차 합격 진단에서 합격조합을 고르면 목표 대비 조언이 함께 표시됩니다</span></div>';
+      GA='<div class="jd">'+(mi>=0?'현재 진행중인 합격조합에서 가장 낮은 과목 : <span class="ct" style="font-weight:800">'+E(SUBJ[mi])+'</span>':(gapQ.some(function(q){ return q!==null; })?'<b>응시한 과목 모두 목표에 도달했습니다</b>':''))+'</div>'; }
+    else GA='<div class="jd"><span class="nt">'+ccDiagNm()+'에서 합격조합을 고르면 목표 대비 조언이 함께 표시됩니다</span></div>';
     let J;
     if(!all) J='<span class="nt">5과목을 모두 응시하면 표시됩니다</span>';
-    else if(cut) J='<span class="ct" style="font-weight:800">과락</span>';
+    else if(cut) J='<span class="ct" style="font-weight:800">더욱 많은 노력이 필요합니다.</span>';
     else if(avg<60) J='<span class="ct" style="font-weight:800">평균 60점 미만</span>';
     else J='<b>합격권</b>';
-    return head+'<tr class="tot"><td colspan="3"><div class="tt">📊 제'+r+'회 전체 성적 <small>(처음 응시한 점수 기준)</small></div>'+
+    return head+'<tr class="tot"><td colspan="3"><div class="tt">📊 제'+r+'회 전체 성적'+(GN?' <small>(현재 진행중인 합격조합: '+E(GN)+')</small>':'')+'</div>'+
       '<table class="tg"><tr><th class="rl"></th>'+SUBJ.map(function(s){ return '<th>'+E(s)+'</th>'; }).join("")+'<th class="av">평균</th></tr><tr><th class="rl">제'+r+'회 점수</th>'+V.map(cell).join("")+'<td class="av">'+(avg!==null?avg+'점':'—')+'</td></tr>'+GR+'</table>'+
-      '<div class="jd">판정: '+J+' &nbsp;·&nbsp; 기준: 과목별 40점 이상 · 전 과목 평균 60점 이상</div>'+GA+ana(r,S,V,G)+'</td></tr>'; };
+      '<div class="jd">판정: '+J+'</div>'+ana(r,S,V,G)+'</td></tr>'; };
   try{ const st=document.createElement("style"); st.textContent='html body #mk1 tr.tot>td{padding:12px 16px!important;border:2px solid #C9A227!important;background:#fffdf6!important;text-align:left;cursor:default}html body #mk1 tr.tot .tt{font-size:16px;font-weight:800;margin-bottom:8px;color:#000}html body #mk1 tr.tot .tt small{font-size:13px;font-weight:700;color:#555}html body #mk1 table.tg{width:100%;border-collapse:collapse;text-align:center;font-size:14.5px;font-weight:700;color:#000}html body #mk1 table.tg th,html body #mk1 table.tg td{padding:7px!important;border:1px solid #ddd5bf!important;text-align:center}html body #mk1 table.tg th{background:#f3f0e8!important}html body #mk1 table.tg .av{background:#eef3ff!important}html body #mk1 table.tg th.rl{background:#f3f0e8!important;white-space:nowrap;width:1%}html body #mk1 tr.tot .an{margin-top:14px;padding-top:12px;border-top:1.5px dashed #ddd5bf}html body #mk1 tr.tot .ah{font-size:16px;font-weight:800;color:#000}html body #mk1 tr.tot .a1{font-size:15.5px;font-weight:800;margin:12px 0 4px;color:#000}html body #mk1 tr.tot .ad{font-size:14.5px;font-weight:700;line-height:1.8;color:#000}html body #mk1 table.tw td{text-align:left!important;line-height:1.8}html body #mk1 table.tw td.sjn{text-align:center!important}html body #mk1 tr.tot td.bl{color:rgb(0,70,210)!important}html body #mk1 tr.tot .ct{color:rgb(210,0,0)!important}html body #mk1 tr.tot .ok,html body #mk1 tr.tot .okg{color:rgb(0,155,45)!important;font-weight:800}html body #mk1 tr.tot .nt{color:#888!important}html body #mk1 tr.tot .jd{margin-top:8px;font-size:14.5px;font-weight:700;color:#000}'; document.head.appendChild(st); }catch(e){}
   const list=function(){ const m=box(); const S=rd().a||{};
     let h='<div class="scr"><div class="bar"><b>1차 전범위모의고사</b><button class="mk1hb" onclick="ccMock1How()">이용방법</button><button class="x" onclick="ccMock1Close()">✕</button></div><div class="res">'+(HOWON?HOWTXT:'')+'<table class="lst"><tr class="hd" onclick="ccMock1All()"><th>회차·과목</th><th style="width:200px">응시</th><th style="width:200px">채점결과</th></tr>';
