@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-16 14:55 답안작성방법 안내 칸 → 과목 줄 바로 위">
+<meta name="cc-build" content="2026-12-16 15:30 모의고사·이용권 창: 틈 없앰 · 뒤 화면 가림 · 이동바 하나">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12624,13 +12624,15 @@ window.nmMemoEndUI=function(nxb,close,finish){
   /* (2026-12-16) 🎫 이용권 창도 상단 메뉴를 가리지 않게 — 메뉴 아래부터 · 메뉴 [🎫 이용권] 색 채움 · 다른 메뉴를 누르면 닫힘 */
   const tkM=function(){ return document.getElementById("nmRvModal"); };
   const tkNav=function(on){ try{ document.querySelectorAll("#engmenu .nxtab").forEach(function(x){ if(on) x.classList.toggle("on",x.getAttribute("data-nx")==="tk"); else if(x.getAttribute("data-nx")==="tk") x.classList.remove("on"); }); }catch(e){} };
-  const tkPlace=function(){ const m=tkM(); if(!m||!m.classList.contains("tkonly")) return; let t=0; try{ const em=document.getElementById("engmenu"), tp=em&&(em.closest(".top")||em.parentElement); const r=(tp||em).getBoundingClientRect(); t=Math.max(0,Math.round(r.bottom)); }catch(e){} m.style.setProperty("top",t+"px","important"); };
+  const tkPlace=function(){ const m=tkM(); if(!m||!m.classList.contains("tkonly")) return; let t=0; try{ const em=document.getElementById("engmenu"), tp=em&&(em.closest(".top")||em.parentElement); const r=(tp||em).getBoundingClientRect(); t=Math.max(0,Math.floor(r.bottom/(window.ccZ?ccZ():1))); }catch(e){} m.style.setProperty("top",t+"px","important"); };
   const tkOff=function(){ const m=tkM(); if(m&&m.classList.contains("tkonly")){ m.classList.remove("tkonly"); m.style.removeProperty("top"); tkNav(false); } };
-  window.ccOpenTicket=function(){ CC_REC.only=1; const r=ccOpenRecords("ticket"); const m=tkM(); if(m){ m.classList.add("tkonly"); tkPlace(); } tkNav(true); return r; };
+  window.ccOpenTicket=function(){ try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){} CC_REC.only=1; const r=ccOpenRecords("ticket"); const m=tkM(); if(m){ m.classList.add("tkonly"); tkPlace(); setTimeout(tkPlace,60); setTimeout(tkPlace,400); } tkNav(true); return r; };
   const od=window.ccOpenRecords; if(od) window.ccOpenRecords=function(tab){ if(tab!=="ticket"){ CC_REC.only=0; tkOff(); } return od.apply(this,arguments); };
   try{ const oc=window.nmRvClose; if(oc) window.nmRvClose=function(){ tkOff(); return oc.apply(this,arguments); }; }catch(e){}
   try{ document.addEventListener("click",function(e){ const x=e.target&&e.target.closest&&e.target.closest("#engmenu button"); const m=tkM(); if(x&&x.getAttribute("data-nx")!=="tk"&&m&&m.classList.contains("tkonly")&&m.classList.contains("on")){ try{ window.nmRvClose(); }catch(_){} } },true); }catch(e){}
   window.addEventListener("resize",tkPlace);
+  /* (2026-12-16) 이용권 · 1차 전범위모의고사 창이 열려 있으면: 뒤 화면을 가림(불투명 바탕) · 오른쪽 이동바는 창의 것 하나만 */
+  try{ const st=document.createElement("style"); st.textContent='html body #nmRvModal.tkonly{background:#f4f1e8!important;padding-top:20px}html:has(#mk1.on),html:has(#nmRvModal.tkonly.on){overflow:hidden!important}html:has(#mk1.on) body,html:has(#nmRvModal.tkonly.on) body{overflow:hidden!important}'; document.head.appendChild(st); }catch(e){}
   const fix=function(){ const b=document.getElementById("nmRvBody"); if(!b) return; const tb=b.querySelector(".nmrvtabs"), h=b.querySelector("h3");
     if(CC_REC.only&&CC_REC.tab==="ticket"){ b.querySelectorAll(".nmrvtabs").forEach(function(x){ x.style.setProperty("display","none","important"); }); if(h&&!h.dataset.tk){ h.dataset.tk=1; h.textContent="🎫 이용권"; } }
     else { b.querySelectorAll(".nmrvtabs").forEach(function(x){ x.style.removeProperty("display"); }); } };
@@ -12687,7 +12689,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
   document.head.appendChild(css);
   const box=function(){ let m=document.getElementById("mk1"); if(!m){ m=document.createElement("div"); m.id="mk1"; m.innerHTML='<div id="mk1L"></div><div id="mk1S"></div>'; document.body.appendChild(m); } return m; };
   /* 상단 메뉴는 그대로 보이게 — 메뉴 아래부터 */
-  const place=function(){ const m=box(); let t=0; try{ const em=document.getElementById("engmenu"), tp=em&&(em.closest(".top")||em.parentElement); const r=(tp||em).getBoundingClientRect(); t=Math.max(0,Math.round(r.bottom)); }catch(e){} m.style.top=t+"px"; };
+  const place=function(){ const m=box(); let t=0; try{ const em=document.getElementById("engmenu"), tp=em&&(em.closest(".top")||em.parentElement); const r=(tp||em).getBoundingClientRect(); t=Math.max(0,Math.floor(r.bottom/(window.ccZ?ccZ():1))); }catch(e){} m.style.top=t+"px"; };   /* (2026-12-16) 화면 배율(zoom)만큼 나눔 — 메뉴와 창 사이로 뒤 화면이 삐져 보이지 않게 */
   const sec=function(h){ box(); const S=document.getElementById("mk1S"); S.innerHTML=h||""; return S; };
   const navOn=function(on){ try{ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ if(on) b.classList.toggle("on",b.getAttribute("data-nx")==="mo1"); else if(b.getAttribute("data-nx")==="mo1") b.classList.remove("on"); }); }catch(e){} };
   try{ document.addEventListener("click",function(e){ const b=e.target&&e.target.closest&&e.target.closest("#engmenu button"); if(b&&b.getAttribute("data-nx")!=="mo1"&&box().classList.contains("on")) close(); },true); }catch(e){}
@@ -12717,9 +12719,21 @@ window.nmMemoEndUI=function(nxb,close,finish){
     new MutationObserver(function(_m,ob){ if(!p.isConnected){ ob.disconnect(); fin(false); } }).observe(document.body,{childList:true}); }); };
   document.addEventListener("keydown",function(e){ if(e.key!=="Escape") return; const p=document.getElementById("mk1pop"); if(p&&p.dataset.esc){ e.preventDefault(); p.remove(); } });
 
+  /* (2026-12-16) [이용방법] — 제목 옆 · 누르면 목록 위에 펼치고 다시 누르면 접음 */
+  let HOWON=false;
+  const HOWTXT='<div class="mk1how">'+
+    '1. 회차를 누르면 과목이 펼쳐집니다. 한 번 더 누르면 접힙니다.<br>'+
+    '2. 응시하고자 하는 회차를 클릭합니다.<br>'+
+    '3. 응시하고자 하는 과목의 응시버튼을 클릭합니다. 처음 응시할 때만 이용권 1장이 소진되고, [재응시]는 이용권이 소진되지 않습니다.<br>'+
+    '4. 취소 혹은 확인이 가능한데, 확인을 클릭하면 문제와 답안지가 나타납니다.<br>'+
+    '5. 시험 시간 내에 풀이합니다. 시간 내 조기풀이시에는 하단의 문제풀이완료를 누르세요.<br>'+
+    '6. 시간이 종료되면 [제출]을 누르세요. 기입된 상태대로 제출됩니다.<br>'+
+    '7. [채점결과]에서 맞힌 문항 · 틀린 문항 · 안 푼 문항과 해설을 확인합니다.</div>';
+  window.ccMock1How=function(){ HOWON=!HOWON; list(); };
+  try{ const st=document.createElement("style"); st.textContent='html body #mk1 .bar .mk1hb{font:inherit;font-size:14px;font-weight:800;padding:5px 14px;border-radius:9px;border:1.5px solid #C9A227!important;background:#fff!important;color:rgb(0,70,210)!important;cursor:pointer}html body #mk1 .mk1how{margin:0 0 14px;padding:14px 18px;border:1.5px solid #ddd5bf;border-radius:12px;background:#fffdf6!important;color:#000!important;font-size:15px;font-weight:700;line-height:1.9}html body #mk1 .mk1how b{color:rgb(0,70,210)}'; document.head.appendChild(st); }catch(e){}
   /* ── 회차 · 과목 목록 ── */
   const list=function(){ const m=box(); const S=rd().a||{};
-    let h='<div class="scr"><div class="bar"><b>1차 전범위모의고사</b><button class="x" onclick="ccMock1Close()">✕</button></div><div class="res"><table class="lst"><tr class="hd" onclick="ccMock1All()"><th>회차·과목</th><th style="width:200px">응시</th><th style="width:200px">채점결과</th></tr>';
+    let h='<div class="scr"><div class="bar"><b>1차 전범위모의고사</b><button class="mk1hb" onclick="ccMock1How()">이용방법</button><button class="x" onclick="ccMock1Close()">✕</button></div><div class="res">'+(HOWON?HOWTXT:'')+'<table class="lst"><tr class="hd" onclick="ccMock1All()"><th>회차·과목</th><th style="width:200px">응시</th><th style="width:200px">채점결과</th></tr>';
     for(let r=1;r<=(OPENALL?ROUNDS:0);r++){ const on=!!OPENR[r];
       h+='<tr class="rh'+(on?' on':'')+'" onclick="ccMock1Tog('+r+')"><td colspan="3">제'+r+'회</td></tr>';
       if(on) SUBJ.forEach(function(s){ const x=S[k(r,s)]||{}, done=!!(x.res&&x.res.length);
@@ -12727,7 +12741,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
     document.getElementById("mk1L").innerHTML=h+'</table></div></div>'; m.classList.add("on"); };
   window.ccMock1Tog=function(r){ OPENR[r]=!OPENR[r]; list(); };
   window.ccMock1All=function(){ OPENALL=!OPENALL; list(); };
-  window.ccMock1Open=function(){ load().then(function(){ stop(); CUR=null; box().classList.remove("lock"); sec(""); place(); navOn(true); list(); box().scrollTop=0; }); };
+  window.ccMock1Open=function(){ try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){} load().then(function(){ stop(); CUR=null; box().classList.remove("lock"); sec(""); place(); navOn(true); list(); box().scrollTop=0; }); };
   window.ccMock1Rpc=function(r,s){ if(typeof sb==="undefined"||!sb) return Promise.reject(new Error("서버에 연결되지 않았습니다")); return sb.rpc("cc_mock1_start",{p_round:r,p_subject:s}); };
 
   /* ── 응시 · 재응시 ── */
