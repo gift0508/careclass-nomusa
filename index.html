@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-16 19:00 대안: 난이도(클로드 표시 → 정답률)">
+<meta name="cc-build" content="2026-12-16 19:15 advice: 과목마다 따로">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12768,10 +12768,12 @@ window.nmMemoEndUI=function(nxb,close,finish){
     const A=[];
     if(blankS.length) A.push(blankS.map(E).join(' · ')+': 안 푼 문항이 많습니다 — 다음 회차는 '+MIN+'분 안에 끝까지 푸는 것부터');
     const tw=topW.sort(function(a,b){ return b.w-a.w; }).slice(0,2);
-    if(tw.length){ let e1=0, e2=0, e0=0; tw.forEach(function(x){ (x.ids||[]).forEach(function(id){ const v=lvl(id); if(v===1) e1++; else if(v===2) e2++; else e0++; }); });
-      const L2=[]; if(e1||e0) L2.push('기본이론 관련부분에서 OX풀이와 5지택일선다형 풀이를 하세요.'); if(e2||e0) L2.push('1차 문제풀이를 통하여 실력을 올리세요.');
-      A.push(tw.map(function(x){ return E(x.s)+' 「'+E(x.c)+'」'; }).join(' · ')+'<div style="padding-left:14px">'+L2.map(function(t,i){ return (L2.length>1?(i+1)+'. ':'')+t; }).join('<br>')+'</div>'); }
-    if(A.length) h+='<div class="a1">3. 대안</div>'+A.map(function(t){ return '<div class="ad">· '+t+'</div>'; }).join("");
+    /* (2026-12-16) 과목마다 맞는 대안 — 틀린 문항 중 기본이 많으면 1, 심화가 많으면 2, 같거나 모르면 둘 다 */
+    const T1='기본이론 관련부분에서 OX풀이와 5지택일선다형 풀이를 하세요.', T2='1차 문제풀이를 통하여 실력을 올리세요.';
+    tw.forEach(function(x){ let e1=0, e2=0; (x.ids||[]).forEach(function(id){ const v=lvl(id); if(v===1) e1++; else if(v===2) e2++; });
+      const L2=e1>e2?[T1]:(e2>e1?[T2]:[T1,T2]);
+      A.push(E(x.s)+' 「'+E(x.c)+'」'+'<div style="padding-left:14px">'+L2.map(function(t,i){ return (L2.length>1?(i+1)+'. ':'')+t; }).join('<br>')+'</div>'); });
+    if(A.length) h+='<div class="a1">3. advice</div>'+A.map(function(t){ return '<div class="ad">· '+t+'</div>'; }).join("");
     return h+'</div>'; };
   /* (2026-12-16) 문항별 수강생 전체 정답률(처음 응시 기준 · 서버 cc_mock1_rates) — 응시 5명 이상 · 정답률 70% 이상 = 「당연한 문항」 */
   let RATES={}, LV={}; const loadRates=function(){ try{ if(typeof sb==="undefined"||!sb) return;
