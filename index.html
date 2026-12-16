@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-16 18:15 전체 성적: 평균 → 총점">
+<meta name="cc-build" content="2026-12-16 19:00 대안: 난이도(클로드 표시 → 정답률)">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -12748,7 +12748,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
       if(bl&&bl*2>=n){ blankS.push(s); rows.push('<tr><td class="sjn">'+E(s)+'</td><td class="bl">'+(bl===n?n+'문항 모두 안 품':bl+'문항 안 품')+'</td></tr>'); return; }
       const C={}; R.items.forEach(function(it){ const c=chN((Q[it.id]||{}).chapter); C[c]=C[c]||{n:0,w:0}; C[c].n++; if(it.a!==it.c) C[c].w++; });
       const L=Object.keys(C).filter(function(c){ return C[c].w>0; }).sort(function(a,b){ return C[b].w-C[a].w||(C[b].w/C[b].n)-(C[a].w/C[a].n); }).slice(0,2);
-      if(L.length){ topW.push({s:s,c:L[0],w:C[L[0]].w}); rows.push('<tr><td class="sjn">'+E(s)+'</td><td>'+L.map(function(c){ return E(c)+' <span class="ct">'+C[c].w+' / '+C[c].n+'</span>'; }).join('<br>')+'</td></tr>'); }
+      if(L.length){ topW.push({s:s,c:L[0],w:C[L[0]].w,ids:R.items.filter(function(it){ return it.a!==it.c&&chN((Q[it.id]||{}).chapter)===L[0]; }).map(function(it){ return it.id; })}); rows.push('<tr><td class="sjn">'+E(s)+'</td><td>'+L.map(function(c){ return E(c)+' <span class="ct">'+C[c].w+' / '+C[c].n+'</span>'; }).join('<br>')+'</td></tr>'); }
       else rows.push('<tr><td class="sjn">'+E(s)+'</td><td><b>틀린 문항 없음</b></td>'+'</tr>'); });
     if(!rows.length) return "";
     let h='<div class="an"><div class="ah">🔎 제'+r+'회 분석</div><div class="a1">1. 채점현황</div><table class="tg tw"><tr><th style="width:120px">과목</th><th style="text-align:left">가장 많이 틀린 단원 (틀림 / 출제)</th></tr>'+rows.join("")+'</table>';
@@ -12758,18 +12758,27 @@ window.nmMemoEndUI=function(nxb,close,finish){
         const P=D.plans.map(function(p){ let mx=0, sq=0, any=false; SUBJ.forEach(function(s,i){ const v=V[i]; if(v===null) return; const j=D.laws.findIndex(function(l){ return N(l)===N(s); }); if(j<0) return; any=true; const q=Math.max(0,Math.round((p.t[j]-v)*10)/10); if(q>mx) mx=q; sq+=q*q; });
           return {p:p,mx:mx,sq:sq,any:any,mine:!!gk&&(p.key===gk||(p.alias||[]).indexOf(gk)>=0||(gk==="rec"&&p.rec))}; });   /* 선생님 추천안(rec)으로 수락한 경우 = 추천 조합(균형안) */
         if(P.some(function(x){ return x.any; })){ best=P.slice().sort(function(a,b){ return a.mx-b.mx||a.sq-b.sq; })[0]; mine=P.find(function(x){ return x.mine; })||null;
-          h+='<div class="a1">2. 지금 점수에서 합격에 가장 가까운 합격조합</div><table class="tg"><tr><th class="rl"></th>'+P.map(function(x){ return '<th>'+E(x.p.name)+'</th>'; }).join("")+'</tr>'+
-            '<tr><th class="rl">가장 먼 과목</th>'+P.map(function(x){ return '<td>'+(x.mx?x.mx+'점':'<b>달성</b>')+'</td>'; }).join("")+'</tr>'+
-            '<tr><th class="rl">판단</th>'+P.map(function(x){ return '<td>'+(x===best?'<b>가장 가까움</b>':'')+(x.mine?(x===best?'<br>':'')+'현재 진행':'')+'</td>'; }).join("")+'</tr></table>'; } } }catch(e){}
+          /* (2026-12-16) 표 대신 한 문장 — 해석이 쉽게 */
+          const eul=function(w){ const c=String(w).charCodeAt(String(w).length-1)-0xAC00; return (c>=0&&c<11172&&c%28)?"을":"를"; };
+          h+='<div class="a1">2. 지금 점수에서 합격에 가장 가까운 합격조합</div><div class="ad">'+
+            ((mine&&best===mine)?'현재 진행되는 '+E(mine.p.name)+eul(mine.p.name)+' 유지하세요':
+             (mine?'현재 진행되는 '+E(mine.p.name)+'보다 <b>'+E(best.p.name)+'</b>'+josa(best.p.name)+' 더 가깝습니다':
+              '<b>'+E(best.p.name)+'</b>'+josa(best.p.name)+' 가장 가깝습니다'))+'</div>'; } } }catch(e){}
     /* 4. 대안 */
     const A=[];
     if(blankS.length) A.push(blankS.map(E).join(' · ')+': 안 푼 문항이 많습니다 — 다음 회차는 '+MIN+'분 안에 끝까지 푸는 것부터');
     const tw=topW.sort(function(a,b){ return b.w-a.w; }).slice(0,2);
-    if(tw.length) A.push(tw.map(function(x){ return E(x.s)+' 「'+E(x.c)+'」'; }).join(' · ')+'을 1차 문제풀이에서 다시 풀기');
-    if(best){ if(mine&&best===mine) A.push('지금 고른 합격조합('+E(best.p.name)+')'+josa(best.p.name)+' 가장 가깝습니다 — 그대로 진행하세요');
-      else A.push('지금 점수로는 <b>'+E(best.p.name)+'</b>'+josa(best.p.name)+' 가장 가깝습니다 — '+ccDiagNm()+'에서 합격조합을 바꿔 볼 수 있습니다'); }
+    if(tw.length){ let e1=0, e2=0, e0=0; tw.forEach(function(x){ (x.ids||[]).forEach(function(id){ const v=lvl(id); if(v===1) e1++; else if(v===2) e2++; else e0++; }); });
+      const L2=[]; if(e1||e0) L2.push('기본이론 관련부분에서 OX풀이와 5지택일선다형 풀이를 하세요.'); if(e2||e0) L2.push('1차 문제풀이를 통하여 실력을 올리세요.');
+      A.push(tw.map(function(x){ return E(x.s)+' 「'+E(x.c)+'」'; }).join(' · ')+'<div style="padding-left:14px">'+L2.map(function(t,i){ return (L2.length>1?(i+1)+'. ':'')+t; }).join('<br>')+'</div>'); }
     if(A.length) h+='<div class="a1">3. 대안</div>'+A.map(function(t){ return '<div class="ad">· '+t+'</div>'; }).join("");
     return h+'</div>'; };
+  /* (2026-12-16) 문항별 수강생 전체 정답률(처음 응시 기준 · 서버 cc_mock1_rates) — 응시 5명 이상 · 정답률 70% 이상 = 「당연한 문항」 */
+  let RATES={}, LV={}; const loadRates=function(){ try{ if(typeof sb==="undefined"||!sb) return;
+    /* (2026-12-16) 클로드가 표시한 문항별 난이도(cc_settings mock1_lv · 1 기본 / 2 심화) — 응시 5명이 되기 전까지 사용 */
+    Promise.resolve(sb.from("cc_settings").select("value").eq("key","mock1_lv").maybeSingle()).then(function(v){ try{ const x=v&&v.data&&v.data.value; LV=(typeof x==="string"?JSON.parse(x):x)||{}; if(document.querySelector("#mk1 tr.tot")) list(); }catch(e){} },function(){});
+    sb.rpc("cc_mock1_rates").then(function(v){ if(v&&!v.error&&Array.isArray(v.data)){ const o={}; v.data.forEach(function(x){ o[x.qid]={n:+x.n,ok:+x.ok}; }); RATES=o; try{ if(document.querySelector("#mk1 tr.tot")) list(); }catch(e){} } },function(){}); }catch(e){} };
+  const lvl=function(id){ const x=RATES[id]; if(x&&x.n>=5) return x.ok/x.n>=0.7?1:2; const t=+LV[id]; return (t===1||t===2)?t:0; };   /* 0 모름 · 1 당연한 문항 · 2 난이도 있는 문항 — 응시 5명 이상이면 정답률, 그 전엔 클로드 표시 */
   const TOTON={}; window.ccMock1Tot=function(r){ TOTON[r]=!TOTON[r]; list(); };
   const total=function(r,S){ const V=SUBJ.map(function(s){ const f=(S[k(r,s)]||{}).first; return f?Math.round(f.ok/Math.max(1,f.n)*1000)/10:null; });
     if(V.every(function(v){ return v===null; })) return "";
@@ -12789,7 +12798,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
     if(G){ const gapQ=V.map(function(v,i){ const t=G[SUBJ[i]]; if(v===null||t==null) return null; return Math.max(0,Math.round((t-v)*10)/10); });
       const gs=300, gd=sum!==null?Math.max(0,Math.round((gs-sum)*10)/10):null;
       GR='<tr><th class="rl">합격조합상 목표점수</th>'+SUBJ.map(function(s){ return '<td>'+(G[s]!=null?G[s]+'점':'—')+'</td>'; }).join("")+'<td class="av">'+gs+'점</td></tr>'+
-         '<tr><th class="rl">합격조합과 차이</th>'+gapQ.map(function(q){ return q===null?'<td class="nt">—</td>':(q?'<td class="ct">목표까지 '+q+'점 더</td>':'<td><b>달성</b></td>'); }).join("")+(gd===null?'<td class="av nt">—</td>':(gd?'<td class="av ct">목표까지 '+gd+'점 더</td>':'<td class="av"><b>달성</b></td>'))+'</tr>';
+         '<tr><th class="rl">합격조합과 차이</th>'+gapQ.map(function(q){ return q===null?'<td class="nt">—</td>':(q?'<td class="ct">목표까지 '+q+'점 더</td>':'<td><b>달성</b></td>'); }).join("")+(gd===null?'<td class="av nt">—</td>':(gd?'<td class="av ct">'+gd+'점</td>':'<td class="av"><b>달성</b></td>'))+'</tr>';
       let mi=-1; gapQ.forEach(function(q,i){ if(q!==null&&q>0&&(mi<0||q>gapQ[mi])) mi=i; });
       GA='<div class="jd">'+(mi>=0?'현재 진행중인 합격조합에서 가장 낮은 과목 : <span class="ct" style="font-weight:800">'+E(SUBJ[mi])+'</span>':(gapQ.some(function(q){ return q!==null; })?'<b>응시한 과목 모두 목표에 도달했습니다</b>':''))+'</div>'; }
     else GA='<div class="jd"><span class="nt">'+ccDiagNm()+'에서 합격조합을 고르면 목표 대비 조언이 함께 표시됩니다</span></div>';
@@ -12812,7 +12821,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
     document.getElementById("mk1L").innerHTML=h+'</table></div></div>'; m.classList.add("on"); };
   window.ccMock1Tog=function(r){ OPENR[r]=!OPENR[r]; list(); };
   window.ccMock1All=function(){ OPENALL=!OPENALL; list(); };
-  window.ccMock1Open=function(){ try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){} load().then(function(){ stop(); CUR=null; box().classList.remove("lock"); sec(""); place(); navOn(true); list(); box().scrollTop=0; }); };
+  window.ccMock1Open=function(){ try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){} loadRates(); load().then(function(){ stop(); CUR=null; box().classList.remove("lock"); sec(""); place(); navOn(true); list(); box().scrollTop=0; }); };
   window.ccMock1Rpc=function(r,s){ if(typeof sb==="undefined"||!sb) return Promise.reject(new Error("서버에 연결되지 않았습니다")); return sb.rpc("cc_mock1_start",{p_round:r,p_subject:s}); };
 
   /* ── 응시 · 재응시 ── */
