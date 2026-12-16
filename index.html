@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-16 14:00 1차 문제풀이 메뉴 색 · 문제은행 막대 파란색 · 이용권 창 메뉴 아래로">
+<meta name="cc-build" content="2026-12-16 14:05 1차 특강 메뉴 색">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9827,6 +9827,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   /* (2026-12-11) 📎 1차 특강 — 입문 · 테마 · 핵지총 · 기타특강을 과목별로 골라 ① 완벽정리 암기(+ OX풀이 탭)로 */
   window.nxSP=function(btn){
     let m=document.getElementById("nxQBm"); const same=m&&m.getAttribute("data-k")==="sp"; if(m) m.remove(); if(same) return;
+    try{ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")==="sp1"); }); }catch(e){}   /* (2026-12-16) 1차 특강 누르면 메뉴 색 채움 */
     const L=(CC_LAWS["1차"]||[]).slice();
     m=document.createElement("div"); m.id="nxQBm"; m.setAttribute("data-k","sp");
     m.innerHTML=L.map(function(l){ return '<button type="button" onclick="nxSPGo(\''+String(l).replace(/'/g,"\\'")+'\')">'+E(l)+'</button>'; }).join("");
