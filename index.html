@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-16 14:30 2차 문제풀이 📂 문제불러오기 첫 칸 · ⓘ 삭제">
+<meta name="cc-build" content="2026-12-16 14:50 답안작성방법 버튼 → 제목줄 실력진단 옆">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -9799,7 +9799,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     return '<button class="mini nxtab" data-nx="home" onclick="nxNavClose();nxHome()" style="font-family:\'Noto Sans KR\',sans-serif;letter-spacing:.02em">HOME</button>'+
     '<button class="mini nxtab" data-nx="mine" data-rec="0" onclick="nxNavClose();nxShowMine()">📘 나의 학습</button>'+
     (tr!=="2차"?'<button class="mini nxtab" data-nx="qb1" onclick="nxQB(this,1)">📝 1차 문제풀이</button><button class="mini nxtab" data-nx="sp1" onclick="nxSP(this)">📎 1차 특강</button><button class="mini nxtab" data-nx="mo1" onclick="nxNavClose();ccMock1Open()">1차 전범위모의고사</button><button class="mini nxtab" data-nx="tk" onclick="nxNavClose();ccOpenTicket()">🎫 이용권</button>':'')+
-    (tr!=="1차"?'<button class="mini nxtab" data-nx="qb2" onclick="nxQBGo(2,\'\')">📝 2차 문제풀이(간편 실력점검)</button><button class="mini nxtab" data-nx="qb3" onclick="nxQBGo(3,\'\')">📝 2차 문제풀이(정밀 실력진단)</button><button class="mini" id="nxHow2" onclick="ccHow2Go()" style="display:'+(window.__how2On?'':'none')+'">📖 답안작성방법</button>':'')+
+    (tr!=="1차"?'<button class="mini nxtab" data-nx="qb2" onclick="nxQBGo(2,\'\')">📝 2차 문제풀이(간편 실력점검)</button><button class="mini nxtab" data-nx="qb3" onclick="nxQBGo(3,\'\')">📝 2차 문제풀이(정밀 실력진단)</button>':'')+
     (tr==="2차"?'<button class="mini nxtab" data-nx="tk" onclick="nxNavClose();ccOpenTicket()">🎫 이용권</button>':'')+   /* (2026-12-15) 🎫 이용권: 1차는 1차 특강 옆 · 2차만이면 여기 */   /* (2026-12-15) 📂 내 공부기록 삭제 — 이용권만 밖으로 (1차 특강 옆) */
         '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
@@ -9844,8 +9844,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     try{ document.getElementById("engtitle").innerHTML='📎 1차 특강<span style="margin-left:16px;font-size:13.5px;font-weight:700;color:#000">개설된 특강만 학습이 가능합니다.</span>'; }catch(e){}
     try{ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")==="sp1"); }); }catch(e){}
   };
-  /* (2026-12-16) 상단 메뉴 [📖 답안작성방법] — 2차 문제풀이 화면이 열려 있을 때만 보임 · 누르면 그 화면의 답안작성방법 안내를 열고 닫음 */
-  window.ccHow2=function(on){ window.__how2On=!!on; const b=document.getElementById("nxHow2"); if(b) b.style.display=on?"":"none"; };
+  /* (2026-12-16) [📖 답안작성방법] — 엔진 제목줄(2차 문제풀이(…)) 바로 옆 · 2차 문제풀이 화면이 열려 있을 때만 보임 · 누르면 그 화면의 답안작성방법 안내를 열고 닫음 */
+  window.ccHow2=function(on){ window.__how2On=!!on; let b=document.getElementById("nxHow2");   /* 엔진 제목줄 「2차 문제풀이(…)」 바로 옆 */
+    if(on&&!b){ const t=document.getElementById("engtitle"); if(t){ b=document.createElement("button"); b.id="nxHow2"; b.type="button"; b.textContent="📖 답안작성방법"; b.onclick=function(){ ccHow2Go(); };
+        b.style.cssText="margin-left:10px;font:inherit;font-size:13.5px;font-weight:800;padding:5px 12px;border-radius:9px;border:1.5px solid #2f5fb3;background:#fff;color:#000;cursor:pointer;flex:0 0 auto"; t.after(b); } }
+    if(b) b.style.display=on?"":"none"; };
   window.ccHow2Go=function(){ try{ const w=document.getElementById("engframe").contentWindow; if(w&&typeof w.toggleHow==="function"){ w.toggleHow(); const h=w.document.getElementById("howBox"); if(h&&!h.hidden) h.scrollIntoView({block:"nearest"}); } }catch(e){} };
   try{ const ce=window.closeEngine; if(ce) window.closeEngine=function(){ const r=ce.apply(this,arguments); try{ window.ccHow2(false); }catch(e){} return r; }; }catch(e){}
   window.nxQBGo=function(kind,subj){ window.__nxSP=false;
@@ -11449,10 +11452,13 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
   const close=function(){ stop(); const el=document.getElementById("nmMemo"); if(el) el.remove(); document.removeEventListener("keydown",onKey); };
   const onKey=function(e){ if(e.key==="Escape") close(); };
   /* 마침: 나의 학습 ③칸 완료 → 다음 칸(1차 = 5지택일)으로 */
-  const finish=function(){ const L=window.__nxLast; let nx=null;
-    try{ if(window.__nxPending&&L){ nxStepDone(L.k,L.idx,true); window.__nxPending=false; nx={k:L.k,i:L.idx+1}; } }catch(e){}
+  const finish=function(){ const L=window.__nxLast; let nxs=null;   /* (2026-12-16) 완료: 다음 단계가 있으면 그 단계로 · 마지막 단계면 뒤에 열려 있던 화면(OX풀이 끝 화면 등)을 닫고 📘 나의 학습으로 */
+    try{ nxs=window.nxNextOf?nxNextOf():null; }catch(e){}
+    try{ if(window.__nxPending&&L){ nxStepDone(L.k,L.idx,true); window.__nxPending=false; } }catch(e){}
     close(); try{ nxRender(); }catch(e){}
-    if(nx) setTimeout(function(){ try{ nxGo(nx.k,nx.i); }catch(e){} },120); };
+    if(!L) return;
+    if(nxs) setTimeout(function(){ try{ nxGo(L.k,L.idx+1); }catch(e){} },120);
+    else setTimeout(function(){ try{ nxNavClose(); }catch(e){} try{ nxShowMine(); }catch(e){} },120); };
   /* 2차: 필수암기문장이 없는 강의 = 사례형 답안 미리보기(암기문장이 쓰인 곳을 보여 주는 칸)도 의미가 없으므로 함께 완료 */
   const finishAll=function(){ const L=window.__nxLast;
     try{ if(window.__nxPending&&L){ nxStepDone(L.k,L.idx,true); try{ nxStepDone(L.k,L.idx+1,true); }catch(e){} window.__nxPending=false; } }catch(e){}
@@ -11561,10 +11567,13 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
   const E=function(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   const close=function(){ const el=document.getElementById("nmCasev"); if(el) el.remove(); document.removeEventListener("keydown",onKey); };
   const onKey=function(e){ if(e.key==="Escape") close(); };
-  const finish=function(){ const L=window.__nxLast; let nx=null;
-    try{ if(window.__nxPending&&L){ nxStepDone(L.k,L.idx,true); window.__nxPending=false; nx={k:L.k,i:L.idx+1}; } }catch(e){}
+  const finish=function(){ const L=window.__nxLast; let nxs=null;   /* (2026-12-16) 완료: 다음 단계가 있으면 그 단계로 · 마지막 단계면 뒤에 열려 있던 화면(OX풀이 끝 화면 등)을 닫고 📘 나의 학습으로 */
+    try{ nxs=window.nxNextOf?nxNextOf():null; }catch(e){}
+    try{ if(window.__nxPending&&L){ nxStepDone(L.k,L.idx,true); window.__nxPending=false; } }catch(e){}
     close(); try{ nxRender(); }catch(e){}
-    if(nx) setTimeout(function(){ try{ nxGo(nx.k,nx.i); }catch(e){} },120); };
+    if(!L) return;
+    if(nxs) setTimeout(function(){ try{ nxGo(L.k,L.idx+1); }catch(e){} },120);
+    else setTimeout(function(){ try{ nxNavClose(); }catch(e){} try{ nxShowMine(); }catch(e){} },120); };
   /* 답안 표시: 필수암기문장(빈칸 표시를 뺀 문장)이 답안에 있으면 굵게, 그 안팎의 필수단어는 빨갛게 */
   const mark=function(ans,memos){
     const norm=function(x){ return String(x).replace(/\s+/g," ").trim(); }, rx=function(x){ return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); };
