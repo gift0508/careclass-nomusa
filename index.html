@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-17 11:50 이용권 자동 시상">
+<meta name="cc-build" content="2026-12-17 12:30 이용권 화면 버튼 3개">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -11772,12 +11772,19 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
     if(TK.err) return '<div class="tksub">이용권 정보를 불러오지 못했습니다 — 잠시 후 다시 열어 주세요</div>';
     if(!b) return '<div class="tksub">불러오는 중…</div>';
     const zc=b.zc_cost!=null?b.zc_cost:setv("zc_cost",3), wb=setv("wrongbook_cost",3), fb=setv("fullbook_cost",8);
-    return '<div class="tkv2">'+
-      '<div class="gk hof"><b>🏆 이용권개근상</b><span class="big">남은 <b>'+b.hof_left+'장</b></span><small>명예의 전당 2주 순위 1등: 3장, 2등: 2장, 3등: 1장</small><small>학습진도진행: 진도밀림없이 2주간 유지되면 1장</small><small>이용권열심상보다 먼저 소진됩니다.</small></div>'+
-      '<div class="gk gift"><b>🎁 이용권열심상</b><span class="big">남은 <b>'+b.gift_left+'장</b></span>'+
-        '<small>간편 실력점검 답안 제출 '+b.case_per+'회마다 1장, 정밀 실력진단 답안 제출 '+b.zc_per+'회마다 1장</small></div>'+
-      '<div class="use"><b>🎫 이용권사용처</b><span class="uv">정밀 실력진단 받기 (1부당 이용권 '+zc+'장 소진)<br>전범위모의고사 1과목 풀이(이용권 1장 소진)<br>이용권은 환급 대상이 아닙니다</span></div>'+
+    /* (2026-12-17) 버튼 3개 — 누르면 그 내용만 아래로 펼쳐짐 (다시 누르면 접힘) */
+    const O=window.__tkOpen||"", P=function(k,h){ return '<div class="tkpane" data-k="'+k+'"'+(O===k?'':' style="display:none"')+'>'+h+'</div>'; };
+    return '<div class="tkv2 tkv3">'+
+      '<div class="tkbtns">'+[["hof","🏆 이용권개근상"],["gift","🎁 이용권열심상"],["use","🎫 이용권사용처"]].map(function(x){ return '<button type="button" class="tkbt'+(O===x[0]?' on':'')+'" data-k="'+x[0]+'" onclick="ccTkTog(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>'+
+      P("hof",'<div class="gk hof"><span class="big">남은 <b>'+b.hof_left+'장</b></span><small>명예의 전당 2주 순위 1등: 3장, 2등: 2장, 3등: 1장</small><small>학습진도진행: 진도밀림없이 2주간 유지되면 1장</small><small>이용권열심상보다 먼저 소진됩니다.</small></div>')+
+      P("gift",'<div class="gk gift"><span class="big">남은 <b>'+b.gift_left+'장</b></span><small>간편 실력점검 답안 제출 '+b.case_per+'회마다 1장, 정밀 실력진단 답안 제출 '+b.zc_per+'회마다 1장</small></div>')+
+      P("use",'<div class="use"><span class="uv">정밀 실력진단 받기 (1부당 이용권 '+zc+'장 소진)<br>전범위모의고사 1과목 풀이(이용권 1장 소진)<br>이용권은 환급 대상이 아닙니다</span></div>')+
       '</div>'; };
+  window.ccTkTog=function(k){ window.__tkOpen=(window.__tkOpen===k)?"":k;
+    document.querySelectorAll(".tkv3").forEach(function(w){ w.querySelectorAll(".tkbt").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-k")===window.__tkOpen); });
+      w.querySelectorAll(".tkpane").forEach(function(p){ p.style.display=(p.getAttribute("data-k")===window.__tkOpen)?"":"none"; }); }); };
+  (function(){ const css='.tkv3 .tkbtns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.tkv3 .tkbt{flex:1;min-width:140px;padding:10px 12px;border:1.5px solid #d9cfa8;border-radius:12px;background:#fff;color:#000;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.tkv3 .tkbt.on{background:#C9A227;border-color:#C9A227;color:#000}.tkv3 .tkpane{margin-bottom:10px}.tkv3 .tkpane .gk,.tkv3 .tkpane .use{display:flex;flex-direction:column;gap:4px}';
+    try{ const sh=new CSSStyleSheet(); sh.replaceSync(css); document.adoptedStyleSheets=document.adoptedStyleSheets.concat([sh]); }catch(e){ const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st); } })();
   const logHTML=function(){ const L=(typeof CC_TK!=="undefined"&&CC_TK.log)||[];
     const L0=L.filter(function(x){ return +x.delta!==0; });   /* (2026-12-10) 0장 내역은 숨김 */
     return '<details class="tkfold"><summary class="tkh">받은 · 쓴 내역 <small>'+L0.length+'건</small></summary><div class="tklog">'+(L0.length?L0.slice(0,40).map(function(x){ const cls=x.delta>0?"p":(x.delta<0?"m":"");
@@ -13027,29 +13034,50 @@ window.nm2Go=function(subj,ch,kind){ kind=kind===2?2:3; try{ document.getElement
   const useOf=function(tr){ tr=String(tr||"1차"); return tr==="1+2차"?"1차 전범위모의고사응시와 정밀 실력진단에":(tr.indexOf("2")>=0?"정밀 실력진단에":"1차 전범위모의고사응시에"); };
   const J=function(k){ try{ return JSON.parse(localStorage.getItem(k)||"{}")||{}; }catch(e){ return {}; } };
   /* 수강생: 접속하면 ① 지난 2주 진도 판정 → 지급 요청 ② 축하 안내문 */
-  async function stu(){
+  async function grant(){ try{
     const P=per(), tr=user.track||"1차", T=tracksOf(tr), D=J("cc_nxdone");
-    if(P&&T.every(function(t){ return nmProgOK(t,ccPlanOf(t),D,P); })){ try{ await sb.rpc("cc_prog_grant",{p_user:ccUid,p_week:P.s,p_track:tr}); }catch(e){} }
-    let L=[]; try{ const r=await sb.rpc("cc_award_news"); if(!r.error) L=r.data||[]; }catch(e){}
-    if(!L.length) return;
-    const U=useOf(tr), msg=L.map(function(x){ return x.k==="hof"
+    if(P&&T.every(function(t){ try{ return nmProgOK(t,ccPlanOf(t),D,P); }catch(e){ return false; } })) await sb.rpc("cc_prog_grant",{p_user:ccUid,p_week:P.s,p_track:tr});
+  }catch(e){ console.warn("[진도 시상]",e); } }
+  let busy=false;
+  async function stu(){
+    if(busy) return; busy=true;
+    try{ await news(); }finally{ busy=false; } }
+  /* 시상 안내: 접속 때는 빨간 점만(p_mark=false) · 🎫 이용권을 누르면 이용권 화면 맨 위에 축하 문구(p_mark=true → 보았음) */
+  const msgOf=function(L,tr){ const U=useOf(tr); return L.map(function(x){ return x.k==="hof"
       ?"축하합니다. 🏆 명예의 전당 지난 2주 "+x.rank+"위 — 이용권 "+x.tickets+"장을 받았습니다. "+U+" 사용할 수 있습니다."
-      :"축하합니다. 🎫 진도 밀림 없이 2주 — 이용권 1장을 받았습니다. "+U+" 사용할 수 있습니다."; });
-    try{ if(typeof ccTkLoad==="function"){ await ccTkLoad(); ccTkChip(); } }catch(e){}
-    let n=0; const show=function(){ if(document.querySelector(".tkmodal.on,#nmAdvPop.on")&&n++<90){ setTimeout(show,1000); return; }
-      let m=document.getElementById("ccAwardPop"); if(!m){ m=document.createElement("div"); m.id="ccAwardPop"; m.className="tkmodal"; document.body.appendChild(m); m.addEventListener("click",function(e){ if(e.target===m) m.classList.remove("on"); }); }
-      m.innerHTML='<div class="tkbox" style="max-width:520px"><h3 style="margin:0 0 10px">🎉 이용권 시상</h3>'+msg.map(function(t){ return '<div style="font-size:15px;line-height:1.7;font-weight:700;color:#000;padding:8px 0;border-top:1px solid #e3e1da">'+t.replace(/[&<>]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; })+'</div>'; }).join("")+
-        '<div style="text-align:right;margin-top:10px"><button class="mini" onclick="document.getElementById(\'ccAwardPop\').classList.remove(\'on\')">확인</button></div></div>';
-      m.classList.add("on"); };
-    setTimeout(show,4500);
+      :"축하합니다. 🎫 진도 밀림 없이 2주 — 이용권 1장을 받았습니다. "+U+" 사용할 수 있습니다."; }); };
+  async function news(){
+    let L=[]; try{ const r=await sb.rpc("cc_award_news",{p_mark:false}); if(!r.error) L=r.data||[]; else console.warn("[시상 안내]",r.error); }catch(e){ console.warn("[시상 안내]",e); }
+    if(L.length) dotOn(true);
   }
-  let done=false;
-  const iv=setInterval(function(){ try{
-    if(done) return clearInterval(iv);
-    if(typeof sb==="undefined"||!sb||typeof ccUid==="undefined"||!ccUid||typeof user==="undefined"||!user) return;
-    if(window.adminAuthed||window.ccPreview||window.ccViewUid) return;
-    done=true; clearInterval(iv); setTimeout(function(){ stu().catch(function(e){ console.warn("[자동 시상]",e); }); },2500);
+  window.__ccAwardMsgs=[];
+  async function openNews(){ try{ if(!ok()) return;
+    const r=await sb.rpc("cc_award_news",{p_mark:true}); const L=(!r.error&&r.data)||[]; if(!L.length) return;
+    window.__ccAwardMsgs=msgOf(L,(user&&user.track)||"1차");
+    try{ if(typeof ccTkLoad==="function") await ccTkLoad(); }catch(e){}
+    try{ if(CC_REC.tab==="ticket") ccRecDraw(); }catch(e){} }catch(e){ console.warn("[시상 안내]",e); } }
+  try{ const oH=window.ccTkRecHTML; if(typeof oH==="function") window.ccTkRecHTML=function(){ const h=oH.apply(this,arguments), M=window.__ccAwardMsgs||[]; if(!M.length||window.ccPreview||window.ccViewUid) return h;
+    return '<div id="ccAwardBox" style="margin:2px 0 14px;padding:12px 16px;border:2px solid #C9A227;border-radius:12px;background:#fff8e1">'+M.map(function(t){ return '<div style="font-size:15px;line-height:1.7;font-weight:700;color:#000;padding:3px 0">'+t.replace(/[&<>]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; })+'</div>'; }).join("")+'</div>'+h; }; }catch(e){}
+  /* (2026-12-17) 🎫 이용권 버튼의 빨간 점 — 이용권 화면을 마지막으로 연 뒤에 새로 받은 이용권이 있으면 */
+  (function(){ const css='body.cc-tkdot #engmenu .nxtab[data-nx="tk"]{position:relative!important}body.cc-tkdot #engmenu .nxtab[data-nx="tk"]::after{content:""!important;position:absolute!important;top:-5px!important;right:-5px!important;width:12px!important;height:12px!important;border-radius:50%!important;background:#d20000!important;border:2px solid #ffffff!important;box-sizing:content-box!important;filter:none!important;opacity:1!important}';
+    try{ const sh=new CSSStyleSheet(); sh.replaceSync(css); document.adoptedStyleSheets=document.adoptedStyleSheets.concat([sh]); }catch(e){ const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st); } })();   /* 화면 색 변환기가 건드리지 않도록 별도 시트 */
+  const DK=function(){ return "cc_tk_dot_"+ccUid; };
+  const dotOn=function(v){ try{ document.body.classList.toggle("cc-tkdot",!!v); }catch(e){} };
+  async function dotCheck(){ try{ if(!ok()) return; let seen=null; try{ seen=localStorage.getItem(DK()); }catch(e){}
+      if(!seen){ try{ localStorage.setItem(DK(),new Date().toISOString()); }catch(e){} return; }
+      const r=await sb.from("cc_ticket_log").select("created_at").eq("user_id",ccUid).gt("delta",0).order("created_at",{ascending:false}).limit(1);
+      const t=r&&r.data&&r.data[0]&&r.data[0].created_at; if(t&&new Date(t)>new Date(seen)) dotOn(true); }catch(e){} }
+  document.addEventListener("click",function(e){ try{ if(e.target.closest&&e.target.closest('#engmenu .nxtab[data-nx="tk"]')){ dotOn(false); if(ccUid) localStorage.setItem(DK(),new Date().toISOString()); setTimeout(openNews,300); } }catch(_){} },true);   /* 🎫 이용권을 누르면 점이 사라지고 축하 문구가 이용권 화면 맨 위에 */
+  /* 수강생으로 로그인할 때마다(계정이 바뀌어도) · 다른 탭에서 돌아올 때 · 10분마다 새 시상을 확인 */
+  const ok=function(){ try{ return typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid&&typeof user!=="undefined"&&user&&!window.adminAuthed&&!window.ccPreview&&!window.ccViewUid; }catch(e){ return false; } };
+  let lastUid=null, lastAt=0;
+  const run=function(first){ if(!ok()) return; lastAt=Date.now(); (first?grant():Promise.resolve()).then(stu).then(dotCheck).catch(function(e){ console.warn("[자동 시상]",e); }); };
+  setInterval(function(){ try{
+    if(!ok()){ if(typeof ccUid!=="undefined"&&!ccUid) lastUid=null; return; }
+    if(ccUid!==lastUid){ lastUid=ccUid; lastAt=Date.now(); setTimeout(function(){ run(true); },2500); return; }
+    if(Date.now()-lastAt>10*60*1000) run(false);
   }catch(e){} },1500);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden&&lastUid&&Date.now()-lastAt>15000) run(false); });
   /* 선생님: 대시보드를 열면 전체 수강생의 지난 2주 진도를 판정해 한꺼번에 지급 (2주에 한 번 · 이미 받은 수강생은 서버가 건너뜀) */
   window.nmProgAdmin=async function(){
     const P=per(); if(!P||!window.adminAuthed) return;
