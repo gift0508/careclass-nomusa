@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-17 12:35 이용권 버튼 내용 정렬">
+<meta name="cc-build" content="2026-12-17 13:15 이용권열심상 줄바꿈">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -11777,7 +11777,7 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
     return '<div class="tkv2 tkv3">'+
       '<div class="tkbtns">'+[["hof","🏆 이용권개근상"],["gift","🎁 이용권열심상"],["use","🎫 이용권사용처"]].map(function(x){ return '<button type="button" class="tkbt'+(O===x[0]?' on':'')+'" data-k="'+x[0]+'" onclick="ccTkTog(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>'+
       P("hof",'<div class="gk hof"><span class="big">남은 <b>'+b.hof_left+'장</b></span><small>명예의 전당 2주 순위 1등: 3장, 2등: 2장, 3등: 1장</small><small>학습진도진행: 진도밀림없이 2주간 유지되면 1장</small><small>이용권열심상보다 먼저 소진됩니다.</small></div>')+
-      P("gift",'<div class="gk gift"><span class="big">남은 <b>'+b.gift_left+'장</b></span><small>간편 실력점검 답안 제출 '+b.case_per+'회마다 1장, 정밀 실력진단 답안 제출 '+b.zc_per+'회마다 1장</small></div>')+
+      P("gift",'<div class="gk gift"><span class="big">남은 <b>'+b.gift_left+'장</b></span><small>간편 실력점검 답안 제출 '+b.case_per+'회마다 1장</small><small>정밀 실력진단 답안 제출 '+b.zc_per+'회마다 1장</small></div>')+
       P("use",'<div class="use"><span class="uv">정밀 실력진단 받기 (1부당 이용권 '+zc+'장 소진)<br>전범위모의고사 1과목 풀이(이용권 1장 소진)<br>이용권은 환급 대상이 아닙니다</span></div>')+
       '</div>'; };
   window.ccTkTog=function(k){ window.__tkOpen=(window.__tkOpen===k)?"":k;
