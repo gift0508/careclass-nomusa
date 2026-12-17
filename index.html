@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-17 11:40 목차기호 끌기 · 작성 창 닫으면 숨김">
+<meta name="cc-build" content="2026-12-17 11:50 이용권 자동 시상">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -13004,6 +13004,68 @@ window.nm2Go=function(subj,ch,kind){ kind=kind===2?2:3; try{ document.getElement
     if(!need.length) return o.apply(this,arguments);
     const a=arguments, t=this; Promise.all(need).then(function(){ o.apply(t,a); },function(){ o.apply(t,a); }); };
   setTimeout(function(){ try{ if(window.ccQBLoadRaw&&typeof user!=="undefined"&&user&&String(user.track||"").indexOf("2")>=0) ccQBLoadRaw("2차").catch(function(){}); nm2FbLoad(); }catch(e){} },4000);
+})();
+</script>
+<script>
+/* ═══ 이용권 자동 시상 (2026-12-17) — 서버: nomusa_자동시상_명예의전당_진도유지.sql ═══
+   · 명예의 전당: 서버가 매일 밤 자동 시상(1위 3장 · 2위 2장 · 3위 1장)
+   · 진도 밀림 없이 2주: 이용권 1장 — 선생님이 대시보드를 열 때(전체) 또는 수강생이 접속할 때, 먼저 일어나는 쪽에서 한 번만 (서버가 2주에 한 번만 허용)
+   · 2주 = 명예의 전당과 같은 2주 단위(2026-11-30부터) · 동차생은 1차 · 2차 모두 밀림 없을 때
+   · 판정: 지난 2주의 첫 주 끝(일요일)과 둘째 주 끝(일요일)에, 그날까지 배정된 강의를 모두 그날까지 들었는지 (나의 학습 완료 기록 · 완료 날짜)
+   · 축하 안내문: 수강생이 다음에 접속하면 한 번만 */
+(function(){
+  const AN=new Date(2026,10,30), DAY=86400000;
+  const per=function(){ const td=ccToday(), i=Math.floor(Math.round((td-AN)/DAY)/14)-1; if(i<0) return null; const S=ccAddDays(AN,14*i); return {S:S,s:ccISO(S),e1:ccISO(ccAddDays(S,6)),e2:ccISO(ccAddDays(S,13))}; };
+  /* 한 과정(1차 / 2차)이 지난 2주 동안 밀림이 없었는지 */
+  window.nmProgOK=function(t,pl,D,P){
+    try{ if(!pl||!pl.per||!pl.asg||!pl.start||pl.start>P.s) return false;
+      const f=ccFlat(t,pl); let inP=0;
+      const ok=[P.e1,P.e2].every(function(c){ return f.every(function(o){ const a=pl.asg[o.key]; if(!a||a>c) return true; if(a>=P.s&&a<=P.e2) inP++;
+        const d=D["0|"+t+"|"+o.key]; if(!d) return false; return (typeof d!=="string")||d.slice(0,10)<=c; }); });
+      return ok&&inP>0; }catch(e){ return false; } };
+  const tracksOf=function(tr){ tr=String(tr||"1차"); return tr==="1+2차"?["1차","2차"]:[tr.indexOf("2")>=0?"2차":"1차"]; };
+  const useOf=function(tr){ tr=String(tr||"1차"); return tr==="1+2차"?"1차 전범위모의고사응시와 정밀 실력진단에":(tr.indexOf("2")>=0?"정밀 실력진단에":"1차 전범위모의고사응시에"); };
+  const J=function(k){ try{ return JSON.parse(localStorage.getItem(k)||"{}")||{}; }catch(e){ return {}; } };
+  /* 수강생: 접속하면 ① 지난 2주 진도 판정 → 지급 요청 ② 축하 안내문 */
+  async function stu(){
+    const P=per(), tr=user.track||"1차", T=tracksOf(tr), D=J("cc_nxdone");
+    if(P&&T.every(function(t){ return nmProgOK(t,ccPlanOf(t),D,P); })){ try{ await sb.rpc("cc_prog_grant",{p_user:ccUid,p_week:P.s,p_track:tr}); }catch(e){} }
+    let L=[]; try{ const r=await sb.rpc("cc_award_news"); if(!r.error) L=r.data||[]; }catch(e){}
+    if(!L.length) return;
+    const U=useOf(tr), msg=L.map(function(x){ return x.k==="hof"
+      ?"축하합니다. 🏆 명예의 전당 지난 2주 "+x.rank+"위 — 이용권 "+x.tickets+"장을 받았습니다. "+U+" 사용할 수 있습니다."
+      :"축하합니다. 🎫 진도 밀림 없이 2주 — 이용권 1장을 받았습니다. "+U+" 사용할 수 있습니다."; });
+    try{ if(typeof ccTkLoad==="function"){ await ccTkLoad(); ccTkChip(); } }catch(e){}
+    let n=0; const show=function(){ if(document.querySelector(".tkmodal.on,#nmAdvPop.on")&&n++<90){ setTimeout(show,1000); return; }
+      let m=document.getElementById("ccAwardPop"); if(!m){ m=document.createElement("div"); m.id="ccAwardPop"; m.className="tkmodal"; document.body.appendChild(m); m.addEventListener("click",function(e){ if(e.target===m) m.classList.remove("on"); }); }
+      m.innerHTML='<div class="tkbox" style="max-width:520px"><h3 style="margin:0 0 10px">🎉 이용권 시상</h3>'+msg.map(function(t){ return '<div style="font-size:15px;line-height:1.7;font-weight:700;color:#000;padding:8px 0;border-top:1px solid #e3e1da">'+t.replace(/[&<>]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; })+'</div>'; }).join("")+
+        '<div style="text-align:right;margin-top:10px"><button class="mini" onclick="document.getElementById(\'ccAwardPop\').classList.remove(\'on\')">확인</button></div></div>';
+      m.classList.add("on"); };
+    setTimeout(show,4500);
+  }
+  let done=false;
+  const iv=setInterval(function(){ try{
+    if(done) return clearInterval(iv);
+    if(typeof sb==="undefined"||!sb||typeof ccUid==="undefined"||!ccUid||typeof user==="undefined"||!user) return;
+    if(window.adminAuthed||window.ccPreview||window.ccViewUid) return;
+    done=true; clearInterval(iv); setTimeout(function(){ stu().catch(function(e){ console.warn("[자동 시상]",e); }); },2500);
+  }catch(e){} },1500);
+  /* 선생님: 대시보드를 열면 전체 수강생의 지난 2주 진도를 판정해 한꺼번에 지급 (2주에 한 번 · 이미 받은 수강생은 서버가 건너뜀) */
+  window.nmProgAdmin=async function(){
+    const P=per(); if(!P||!window.adminAuthed) return;
+    try{ if(localStorage.getItem("cc_prog_adm_"+P.s)) return; }catch(e){}
+    let n=0;
+    for(const p of (ccProfiles||[])){ try{
+      if(!p||!p.active||p.withdrawn_at) continue;
+      const st=(ccStates[p.id]||{}).st||{}, D=(window.ccNxDone||{})[p.id]||{}, T=tracksOf(p.track);
+      if(!T.every(function(t){ const tr=(st.tracks||{})[t]; return tr&&tr.plan&&nmProgOK(t,ccPlanLoad(tr.plan),D,P); })) continue;
+      const r=await sb.rpc("cc_prog_grant",{p_user:p.id,p_week:P.s,p_track:p.track||""}); if(!r.error&&r.data>0) n++;
+    }catch(e){} }
+    try{ localStorage.setItem("cc_prog_adm_"+P.s,"1"); }catch(e){}
+    try{ await sb.rpc("cc_hof_award_auto"); }catch(e){}   /* 예약 작업이 늦어도 대시보드를 열면 명예의 전당도 확인 */
+    if(n) try{ toast("진도 밀림 없이 2주 — "+n+"명에게 이용권 1장씩 지급했습니다"); }catch(e){}
+  };
+  try{ const o=ccLoadAdmin; ccLoadAdmin=async function(){ const r=await o.apply(this,arguments); setTimeout(function(){ nmProgAdmin().catch(function(e){ console.warn("[진도 시상]",e); }); },1500); return r; }; }catch(e){}
 })();
 </script>
 </body>
