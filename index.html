@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-17 19:00 겹정리(다)">
+<meta name="cc-build" content="2026-12-17 19:20 나의노트 사진 기능 삭제">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -10611,89 +10611,13 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   document.adoptedStyleSheets=document.adoptedStyleSheets.concat([c]); }catch(e){} })();
 </script>
 <script>
-/* ═══ 📷 나의노트 올리기 (2026-11-21) — 강의마다 손으로 정리한 노트 1장을 사진으로
-   · 저장: Supabase Storage 비공개 버킷 'note' · 수강생 폴더(아이디 번호)/강의.jpg · 다시 올리면 바뀜
-   · 수강생 본인과 관리자만 볼 수 있음 · 「📂 내 공부기록 → 📝 강의노트」에도 모임 · 시험이 끝나면 관리자가 한 번에 지움 ═══ */
+/* 「▶ 강의 보러 가기」 줄 모양 (예전 📷 나의노트 올리기 자리) — 나의노트 사진 기능은 삭제 (2026-12-17: 2026-12-07부터 화면에 연결된 곳이 없었음) */
 (function(){
-  const E=function(x){ return String(x==null?"":x).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
-  const hx=function(str){ return Array.from(new TextEncoder().encode(String(str))).map(function(b){ return b.toString(16).padStart(2,"0"); }).join(""); };
-  const uh=function(h){ try{ const a=new Uint8Array(h.match(/../g).map(function(x){ return parseInt(x,16); })); return new TextDecoder().decode(a); }catch(e){ return ""; } };
-  const uidNow=function(){ return window.ccViewUid||(typeof ccUid!=="undefined"?ccUid:null); };
-  const live=function(){ return typeof sb!=="undefined"&&sb&&sb.storage&&uidNow(); };
-  const N={uid:null,map:{},busy:false,P:null};   /* map: hex(강의키) → {path, name} */
-  const load=function(force){ const u=uidNow(); if(!live()) return Promise.resolve();
-    if(N.uid===u&&N.P&&!force) return N.P;
-    N.uid=u; N.map={};
-    return (N.P=sb.storage.from("note").list(u,{limit:1000}).then(function(r){ (r.data||[]).forEach(function(f){ const m=/^([0-9a-f]+)\.([0-9a-f]*)\.jpg$/.exec(f.name||""); if(m) N.map[m[1]]={path:u+"/"+f.name,name:uh(m[2]),at:f.updated_at||f.created_at}; }); })
-      .catch(function(e){ console.warn("[나의노트]",e); }).then(function(){ try{ nxRender(); }catch(e){} }));
-  };
-  window.ccMyNoteLoad=load;
-  const nm=function(o){ return o.name||((o.subj||"")+" "+(o.stage||"")+" "+(o.lecNo||"")+"강"); };
-  window.ccMyNoteRow=function(o){ if(!o||!o.key) return '';
-    if(N.uid!==uidNow()) load();
-    const f=N.map[hx(o.key)], kk=E(String(o.key).replace(/\\/g,"\\\\").replace(/'/g,"\\'")), nn=E(nm(o).replace(/\\/g,"\\\\").replace(/'/g,"\\'"));
-    return '<div class="st mynote" onclick="event.stopPropagation()">'+(window.ccViewUid?'':'<div class="mntop">내강의실에서 강의수강 후 시작하세요</div>')+
-      (f?'<button class="mnv" onclick="ccMyNoteView(\''+E(f.path)+'\',\''+nn+'\')">📷 나의노트 보기 ✓</button>'+(window.ccViewUid?'':'<button class="mnu" onclick="ccMyNotePick(\''+kk+'\',\''+nn+'\')">다시 올리기</button>')
-        :(window.ccViewUid?'<span class="mnh">올린 나의노트가 없습니다</span>':'<button class="mnu on" onclick="ccMyNotePick(\''+kk+'\',\''+nn+'\')">📷 나의노트 올리기 (사진)</button>'))+
-      (window.ccViewUid?'':'<button class="mnhow" onclick="var h=this.parentNode.querySelector(\'.mnh.how\');if(h)h.style.display=h.style.display===\'block\'?\'none\':\'block\'">이용방법</button><div class="mnh how" style="display:none">선택사항입니다<br>올리지 않아도 학습은 그대로 진행됩니다<br>강의당 용지 1장으로 압축정리하여 사진으로 올리세요</div>')+'</div>';
-  };
-  const shrink=function(f){ return new Promise(function(ok){ const u=URL.createObjectURL(f), im=new Image();
-    im.onload=function(){ const k=Math.min(1,2000/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
-      c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(function(b){ ok(b||f); },"image/jpeg",0.82); };
-    im.onerror=function(){ URL.revokeObjectURL(u); ok(f); }; im.src=u; }); };
-  window.ccMyNotePick=function(key,name){
-    if(window.ccPreview){ try{ toast("관리자 미리보기 — 저장하지 않습니다"); }catch(e){} return; }
-    if(!live()){ try{ toast("로그인한 뒤 올릴 수 있습니다"); }catch(e){} return; }
-    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
-    inp.onchange=async function(){ const f=inp.files&&inp.files[0]; if(!f) return;
-      if(!/^image\//.test(f.type)){ try{ toast("사진만 올릴 수 있습니다"); }catch(e){} return; }
-      if(N.busy) return; N.busy=true; try{ toast("나의노트를 올리는 중…"); }catch(e){}
-      try{ await load(); const b=await shrink(f), h=hx(key), u=uidNow(), path=u+"/"+h+"."+hx(name).slice(0,400)+".jpg", old=N.map[h];
-        const r=await sb.storage.from("note").upload(path,b,{contentType:"image/jpeg",upsert:true}); if(r.error) throw r.error;
-        if(old&&old.path!==path){ try{ await sb.storage.from("note").remove([old.path]); }catch(e){} }
-        N.map[h]={path:path,name:name,at:new Date().toISOString()};
-        try{ toast("나의노트를 올렸습니다 — 「📂 내 공부기록 → 📝 강의노트」에도 모입니다"); }catch(e){}
-      }catch(e){ console.warn(e); try{ toast("올리지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); }catch(x){} }
-      N.busy=false; try{ nxRender(); }catch(e){} try{ if(document.querySelector("#nmRvModal.on")&&window.CC_REC&&CC_REC.tab==="note") ccRecDraw(); }catch(e){} };
-    inp.click(); };
-  window.ccMyNoteView=async function(path,name){
-    let ov=document.getElementById("ccMnOv"); if(!ov){ ov=document.createElement("div"); ov.id="ccMnOv"; ov.onclick=function(e){ if(e.target===ov) ov.classList.remove("on"); }; document.body.appendChild(ov); }
-    ov.innerHTML='<div class="mnbox"><div class="mnhd"><b>📷 '+E(name)+'</b><button onclick="document.getElementById(\'ccMnOv\').classList.remove(\'on\')">닫기</button></div><div class="mnimg">불러오는 중…</div></div>'; ov.classList.add("on");
-    try{ const r=await sb.storage.from("note").createSignedUrl(path,3600); if(r.error) throw r.error;
-      ov.querySelector(".mnimg").innerHTML='<img src="'+E(r.data.signedUrl)+'" alt="나의노트">'; }
-    catch(e){ ov.querySelector(".mnimg").textContent="사진을 불러오지 못했습니다"; } };
-  /* 수강생: 내 나의노트 사진 한 장 지우기 (2026-12-03) */
-  window.ccMyNoteDel=async function(path){ if(!path||!confirm("이 나의노트 사진을 지울까요?\n지우면 되돌릴 수 없습니다.")) return;
-    try{ const r=await sb.storage.from("note").remove([path]); if(r.error) throw r.error;
-      Object.keys(N.map).forEach(function(h){ if(N.map[h]&&N.map[h].path===path) delete N.map[h]; });
-      try{ toast("나의노트 사진을 지웠습니다"); }catch(e){} try{ ccRecDraw(); }catch(e){} try{ nxRender(); }catch(e){}
-    }catch(e){ alert("지우지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):(e.message||e))); } };
-  /* 관리자: 시험이 끝난 뒤 나의노트 사진 모두 지우기 */
-  window.ccMyNoteWipe=async function(){
-    if(!confirm("모든 수강생의 나의노트 사진을 지웁니다.\n시험이 끝난 뒤에만 누르세요. 되돌릴 수 없습니다.")) return;
-    const msg=document.getElementById("ccMnWipeMsg"); if(msg) msg.textContent="지우는 중…";
-    try{ const root=await sb.storage.from("note").list("",{limit:1000}); let n=0;
-      for(const d of (root.data||[])){ if(!d.name) continue; const L=await sb.storage.from("note").list(d.name,{limit:1000}); const paths=(L.data||[]).map(function(f){ return d.name+"/"+f.name; });
-        if(paths.length){ const r=await sb.storage.from("note").remove(paths); if(r.error) throw r.error; n+=paths.length; } }
-      if(msg) msg.textContent="나의노트 사진 "+n+"장을 지웠습니다"; N.P=null; N.uid=null;
-    }catch(e){ console.warn(e); if(msg) msg.textContent="지우지 못했습니다 — "+(e.message||e); } };
-  const admAdd=function(){ const g=document.getElementById("ccGiftAdm"); if(!g||document.getElementById("ccMnWipe")) return;
-    const p=document.createElement("div"); p.className="panel"; p.id="ccMnWipe"; p.style.marginTop="22px";
-    p.innerHTML='<h3>📷 나의노트 사진</h3><div class="sub">수강생이 강의마다 올린 노트 사진 · 시험일까지 보관 · 시험이 끝나면 아래 버튼으로 한 번에 지웁니다</div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px"><button class="mini" onclick="ccMyNoteWipe()">🗑 나의노트 사진 모두 지우기 (시험 끝난 뒤)</button><small id="ccMnWipeMsg" class="mu"></small></div>';
-    g.parentNode.insertBefore(p,g.nextSibling); };
-  window.ccMnWipePanel=admAdd;   /* (2026-12-17 겹 정리) 예전 덧씌우기는 한 번도 붙지 않았음 — 지금은 부르는 곳 없음 */
   try{ const c=new CSSStyleSheet(); c.replaceSync(
     'html #nxMine#nxMine .st.mynote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 5px;padding:8px 0 8px 10px;border-bottom:1px dashed #e8dfc4}'+
     'html #nxMine#nxMine .st.mynote button{font:inherit;font-size:12px;font-weight:800;padding:5px 9px;white-space:nowrap;letter-spacing:-.02em;border-radius:9px;cursor:pointer;border:1.5px solid #2d5aa0;background:#fff;color:#1f4a8a;opacity:1}'+
     'html #nxMine#nxMine .st.mynote button.mnu.on{border-color:#C9A227;background:#fff8e6;color:#6B5312}html #nxMine#nxMine .st.mynote button.mnv{border-color:#2f7d4f;color:#1e6b3f;background:#eef8f1}'+
-    'html #nxMine#nxMine .st.mynote button.mnu.on{flex:0 1 auto;min-width:0}html #nxMine#nxMine .st.mynote .mntop{width:100%;font-size:12.5px;font-weight:800;color:#6B5312}html #nxMine#nxMine .st.mynote .mnh{width:100%;font-size:11.5px;color:#7a7f8c;word-break:keep-all;line-height:1.6}html #nxMine#nxMine .st.mynote button.mnhow{border:1px solid #c9c3b3;background:#fff;color:#5a6070;font-size:11px;padding:4px 7px}'+
-    '#ccMnOv{position:fixed;inset:0;z-index:99999;background:rgba(13,31,60,.6);display:none;align-items:center;justify-content:center;padding:calc(3vh / var(--z,1)) 3vw}#ccMnOv.on{display:flex}'+
-    '#ccMnOv .mnbox{background:#fffdf8;border-radius:14px;max-width:min(900px,96vw);max-height:calc(94vh / var(--z,1));display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}'+
-    '#ccMnOv .mnhd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0D1F3C;color:#fff}#ccMnOv .mnhd b{flex:1;font-size:14px;color:#E5BE44}#ccMnOv .mnhd button{font:inherit;font-size:13px;font-weight:800;padding:5px 12px;border-radius:8px;border:none;background:#C9A227;color:#0D1F3C;cursor:pointer}'+
-    '#ccMnOv .mnimg{overflow:auto;padding:10px;text-align:center;color:#5a6070;font-size:13px}#ccMnOv .mnimg img{max-width:100%;height:auto;display:block;margin:0 auto}'+
-    'html #nmRvBody#nmRvBody .mnrec{border:1.5px solid #e9d9a6;background:#fffaf0;border-radius:12px;padding:10px 12px;margin:6px 0 10px}html #nmRvBody#nmRvBody .mnrt{font-size:13px;font-weight:800;color:#6B5312;margin-bottom:4px}html #nmRvBody .mnrt small{color:#8a8f99}'+
-    'html #nmRvBody#nmRvBody .mnri{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed #eadfbf;font-size:13px;color:#1d2433}'+
-    'html #nmRvBody#nmRvBody .mnri button{font:inherit;font-size:12px;font-weight:800;padding:3px 12px;border-radius:8px;border:1.5px solid #2d5aa0;background:#fff;color:#1f4a8a;cursor:pointer}html #nmRvBody#nmRvBody .mnh{font-size:12px;color:#7a7f8c}');
+    'html #nxMine#nxMine .st.mynote button.mnu.on{flex:0 1 auto;min-width:0}html #nxMine#nxMine .st.mynote .mntop{width:100%;font-size:12.5px;font-weight:800;color:#6B5312}html #nxMine#nxMine .st.mynote .mnh{width:100%;font-size:11.5px;color:#7a7f8c;word-break:keep-all;line-height:1.6}html #nxMine#nxMine .st.mynote button.mnhow{border:1px solid #c9c3b3;background:#fff;color:#5a6070;font-size:11px;padding:4px 7px}');
     document.adoptedStyleSheets=document.adoptedStyleSheets.concat([c]); }catch(e){}
 })();
 </script>
