@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-17 17:00 겹정리(가)">
+<meta name="cc-build" content="2026-12-17 18:00 겹정리(나)">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -970,6 +970,27 @@ html body #nxMine#nxMine .flow .st.mynote{display:flex;align-items:center;gap:14
 </div>
 
 <script>
+/* ═══ 주기 작업 · 화면 다듬기를 한 곳에서 (2026-12-17 겹 정리 나) ═══
+   예전: 저마다 따로 도는 타이머 27개 · 화면 전체를 지켜보는 감시 장치 3개
+   지금: 타이머 1개(0.25초 단위)가 정해진 간격마다 차례로 부르고, 화면이 바뀌면 감시 장치 1개가 한 번에 부름
+   · ccEvery(할 일, 간격)   — 화면 다듬기: 탭이 안 보일 때는 쉬고, 다시 보이면 곧바로 한 번
+   · ccEveryBg(할 일, 간격) — 저장 · 공부시간 · 알림처럼 탭이 안 보여도 해야 하는 일
+   · ccOnDom(할 일)         — 화면 내용이 바뀌면 */
+(function(){
+  const J=[];
+  const run=function(j){ j.at=Date.now(); try{ j.fn(); }catch(e){ console.warn("[주기 작업]",e); } };
+  window.ccEvery=function(fn,ms){ J.push({fn:fn,ms:ms,at:Date.now(),bg:false}); };
+  window.ccEveryBg=function(fn,ms){ J.push({fn:fn,ms:ms,at:Date.now(),bg:true}); };
+  setInterval(function(){ const n=Date.now(), hid=document.visibilityState==="hidden"; for(let i=0;i<J.length;i++){ const j=J[i]; if(hid&&!j.bg) continue; if(n-j.at>=j.ms) run(j); } },250);
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") J.forEach(function(j){ if(!j.bg) run(j); }); });
+  const D=[]; let pend=false;
+  window.ccOnDom=function(fn){ D.push(fn); };
+  const flush=function(){ pend=false; D.forEach(function(fn){ try{ fn(); }catch(e){ console.warn("[화면 다듬기]",e); } }); };
+  const start=function(){ try{ new MutationObserver(function(){ if(!pend){ pend=true; Promise.resolve().then(flush); } }).observe(document.body,{childList:true,subtree:true}); }catch(e){} };
+  if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+<script>
 /* ===== 통합 OS — 트랙(1차/2차) 좌표계 스위치 ===== */
 let laws,stages,engineDesc,typeMap,engines,STAGEPER,lecData,accumSeed,weekData,P;
 let CASE_MODE=false, TRACK="1차";
@@ -1367,7 +1388,7 @@ function ccRestoreState(){
     ccLastState=localStorage.getItem("cc_state")||"";
   }catch(e){}
 }
-setInterval(ccSaveState,10000);
+ccEveryBg(ccSaveState,10000);
 /* 같은 브라우저(창·탭)에서 다른 아이디로 로그인하거나 로그아웃하면 로그인 정보가 하나로 덮어써짐
    → 이 탭은 다른 사람 이름으로 채팅·자리·진도를 쓰게 되므로 멈추고 안내 (다른 수강생은 다른 브라우저·시크릿 창에서) */
 function ccOtherSession(){
@@ -1410,7 +1431,7 @@ async function ccCheckSession(){
 if(sb){
   try{ sb.auth.onAuthStateChange(function(ev,s){ const id=s&&s.user?s.user.id:null; if((ccUid&&!window.ccPreview&&id!==ccUid)||(window.adminAuthed&&window.__ccAdmUid&&id!==window.__ccAdmUid)) setTimeout(ccCheckSession,0); }); }catch(e){}
   window.addEventListener("storage",function(e){ if(/auth-token$/.test(String(e.key||""))) setTimeout(ccCheckSession,50); });
-  setInterval(ccCheckSession,20000);
+  ccEveryBg(ccCheckSession,20000);
 }
 window.addEventListener("pagehide",function(){ try{ ccSaveState(); ccFlush(); }catch(e){} });
 document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden"){ try{ ccSaveState(); ccFlush(); }catch(e){} } });
@@ -1684,7 +1705,7 @@ async function osNotifyToggle(time, digest){
 function osNotifyTest(digest){
   osNotifySend("✅ 이번 주에 들어야 할 강의들 도착", (digest||"오늘의 완벽정리 암기 합격복습이 발행되었습니다")+" — 접속해서 시작하세요");
 }
-setInterval(function(){
+ccEveryBg(function(){
   if(!notiCfg.on) return;
   const now=new Date();
   const hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
@@ -5447,7 +5468,7 @@ window.nmDiagBrief=function(){
     const b=document.createElement("button"); b.id="nmdBtn"; b.className="mini nmdbtn"; b.style.cssText="border-color:var(--gold);color:var(--gold)"; b.textContent="🎯 1차 합격 진단"; b.onclick=nmDiagOpen;
     if(q) q.insertAdjacentElement("afterend",b); else u.insertBefore(b,u.firstChild); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",addBtn); else addBtn();
-  setTimeout(nmDiagSnap,3000); setInterval(nmDiagSnap,10*60*1000);
+  setTimeout(nmDiagSnap,3000); ccEveryBg(nmDiagSnap,10*60*1000);
   /* 관리자 대시보드: 과목 가중치 */
   const addW=function(){
     const av=document.getElementById("adminView"), anchor=av&&av.querySelector(".cctrk"); if(!anchor||document.getElementById("nmdWPanel")) return;
@@ -5676,8 +5697,8 @@ function nm2Note(){ return '<div class="nmdnote" style="margin-top:14px;border:1
   const t=function(){ try{ nmDiagBtnSync(); }catch(e){} };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(t,0); }); else setTimeout(t,0);
   try{ const oi=window.initTrack; if(typeof oi==="function") window.initTrack=initTrack=function(){ const r=oi.apply(this,arguments); t(); return r; }; }catch(e){}
-  setInterval(t,3000);
-  setTimeout(nmDiag2Snap,3500); setInterval(nmDiag2Snap,10*60*1000);
+  /* (2026-12-17 겹 정리) 3초마다 다시 맞추던 것은 빼고 — 같은 단추를 0.7초마다 맞추는 nmDiagBtnSync(나의 학습 쪽) 하나만 */
+  setTimeout(nmDiag2Snap,3500); ccEveryBg(nmDiag2Snap,10*60*1000);
 })();
 
 /* ═══ 관리자: 📤 문제 올리기 (2026-10-26) ═══
@@ -8158,7 +8179,7 @@ body.qd-on #qaDock{display:flex}
   /* 로그인했을 때 · 학습엔진 화면이 아닐 때만 (학습엔진 위쪽에는 따로 단추가 있음) */
   function vis(){ var u=document.getElementById("userchip"), ev=document.getElementById("engview");
     var on=!!(u&&u.style.display!=="none")&&!(ev&&ev.classList.contains("open")); if(document.body.classList.contains("qd-on")!==on){ document.body.classList.toggle("qd-on",on); if(on) place(); } }
-  setInterval(function(){ vis(); if(document.body.classList.contains("qd-on")){ var t=D.style.top; place(); if(t&&!D.classList.contains("qd-mini")) D.style.top=t; } },500); window.addEventListener("resize",function(){ place(); if(C.classList.contains("qd")) C.style.top=clampY(parseFloat(C.style.top)||80,C.offsetHeight)+"px"; });
+  ccEvery(function(){ vis(); if(document.body.classList.contains("qd-on")){ var t=D.style.top; place(); if(t&&!D.classList.contains("qd-mini")) D.style.top=t; } },500); window.addEventListener("resize",function(){ place(); if(C.classList.contains("qd")) C.style.top=clampY(parseFloat(C.style.top)||80,C.offsetHeight)+"px"; });
   /* 끌어서 위아래 이동 — 조금만 움직이면 클릭(열기)으로 봄 */
   function drag(el,key,onClick,skip){
     var sy=0,st=0,moved=false,act=false;
@@ -8223,7 +8244,7 @@ body.qd-on #qaDock{display:flex}
     var bd=document.querySelector("#userchip .ubadge"); if(bd) bot.appendChild(bd);
     var u=document.getElementById("userchip"); box.style.display=(u&&u.style.display!=="none")?"":"none";
   }
-  go(); setInterval(go,700);
+  go(); ccEvery(go,700);
 })();
 </script>
 <style>
@@ -9818,7 +9839,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       if(dual){ if(!x){ x=document.createElement("button"); x.id="nxD2"; x.type="button"; x.className=b.className; x.style.cssText=b.style.cssText; if(b.hasAttribute("data-ccrd")) x.style.removeProperty("color"); x.textContent="🎯 나의 2차 합격진단"; x.onclick=function(){ nmDiag2Open(); }; }
         if(x.previousSibling!==b) b.parentNode.insertBefore(x,b.nextSibling); }
       else if(x) x.remove(); };
-    window.nmDiagBtnSync=sync; setInterval(sync,700);
+    window.nmDiagBtnSync=sync; ccEvery(sync,700);
   })();
   window.nxLogout=function(){ if(!confirm("로그아웃할까요?")) return; hideMine(); try{ const w=document.getElementById("nxWiz"); if(w) w.style.display="none"; }catch(e){} try{ logout(); }catch(e){ console.warn(e); } };
   window.nxShowMine=function(){
@@ -10213,7 +10234,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
       const bind=function(){ try{ const d=f.contentDocument; if(!d||d.__nxAct) return; d.__nxAct=1; ["pointerdown","keydown","wheel","scroll","touchstart","input"].forEach(function(ev){ d.addEventListener(ev,act,{capture:true,passive:true}); }); }catch(e){} };
       f.addEventListener("load",bind); bind(); }catch(e){} };
   hookFrame();
-  setInterval(function(){
+  ccEveryBg(function(){
     const n=Date.now(), dt=Math.min(60000,n-lastTick); lastTick=n; hookFrame();
     if(!live()){ tent=0; return; }
     if(n-lastAct>IDLE){ tent=0; return; }   /* 15분 동안 움직임 없음 → 그동안 센 시간은 뺌 */
@@ -10223,7 +10244,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const flush=async function(){
     if(busy||!live()) return; const n=Math.floor(pend); if(n<1) return; busy=true;
     try{ const r=await sb.rpc("cc_time_add",{p_sec:Math.min(n,1000)}); if(!r.error) pend-=Math.min(n,1000); }catch(e){} finally{ busy=false; } };
-  setInterval(flush,60000);
+  ccEveryBg(flush,60000);
   document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden"){ act(); flush(); } });
 
   /* ── 홈 오른쪽: 명예의 전당 · 실시간 순위 ── */
@@ -10271,13 +10292,13 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   };
   window.nxHofLoad=load;
   /* 홈 왼쪽: 📘 나의 학습 실행 */
-  setInterval(function(){ const top=document.getElementById("hmTop"); if(!top) return; let g=document.getElementById("nxGoMine");
+  ccEvery(function(){ const top=document.getElementById("hmTop"); if(!top) return; let g=document.getElementById("nxGoMine");
     if(!g){ g=document.createElement("button"); g.id="nxGoMine"; g.type="button"; g.className="mini"; g.textContent="📘 나의 학습 실행 →"; g.onclick=function(){ nxShowMine(); }; }
     const lo=document.getElementById("hmOut"); let nx=g.nextSibling; if(nx&&nx.id==="nxExamBox") nx=nx.nextSibling;   /* 시험일 상자는 바로 아래에 붙어 있어도 됨 (2026-12-07 깜빡임 해결) */
     if(g.parentNode!==top||(lo&&nx!==lo)||(!lo&&nx)){ if(lo&&lo.parentNode===top) top.insertBefore(g,lo); else top.appendChild(g); }
     col(); },700);
   try{ const o=window.showHome; window.showHome=showHome=function(){ const r=o.apply(this,arguments); try{ load(false); }catch(e){} return r; }; }catch(e){}
-  setInterval(function(){ const h=document.getElementById("homeHero"); if(h&&h.style.display!=="none"&&h.classList.contains("nxh")&&document.visibilityState==="visible") load(false); },60000);
+  ccEveryBg(function(){ const h=document.getElementById("homeHero"); if(h&&h.style.display!=="none"&&h.classList.contains("nxh")&&document.visibilityState==="visible") load(false); },60000);
 
   /* ── 관리자: 지난주 1~3위 · 이용권 지급 ── */
   const admBox=function(){ let p=document.getElementById("nxHofAdm"); if(p) return p; const s=document.getElementById("ccSubs"); const pn=s&&s.closest(".panel"); if(!pn) return null;
@@ -10422,7 +10443,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     return ((window.CC_RV_REC||{})[t]||{})[nm]||2; };
   /* 기존 수강생도 단계별 규칙으로 (2026-11-21): 시험공부 스타일 하나만 있던 수강생 → 추천대로 · 시험공부 스타일 단계별
      지난 배정은 그대로 · 익일부터 새 규칙으로 하루 강의 수가 정해짐 */
-  setInterval(function(){ try{ if(window.ccPreview||typeof user==="undefined"||!user) return; const v=ccProfGet(); if(!v||v.rm||v.demo) return;
+  ccEveryBg(function(){ try{ if(window.ccPreview||typeof user==="undefined"||!user) return; const v=ccProfGet(); if(!v||v.rm||v.demo) return;
       const pv=JSON.parse(JSON.stringify(v)); v.rm="rec"; v.prev=pv; v.from=ccISO(ccAddDays(ccToday(),1)); v.mig=new Date().toISOString();
       localStorage.setItem("cc_prof",JSON.stringify(v)); try{ localStorage.removeItem("cc_rvn"); }catch(e){}
       try{ if(typeof ccSave==="function") ccSave(); }catch(e){} try{ nxRender(); }catch(e){}
@@ -10518,7 +10539,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     ["qaDock","fab"].forEach(function(id){ const el=document.getElementById(id); if(!el) return; let i=el.querySelector(".qnab"); if(!n){ if(i) i.remove(); return; } if(!i){ i=document.createElement("i"); i.className="qnab"; el.appendChild(i); } i.textContent=n; }); };
   const poll=async function(){ if(!live()) return; try{ const r=await sb.from("cc_qna").select("id,a,seen,a_at").eq("user_id",ccUid).not("a","is",null).eq("seen",false); if(!r.error){ const ids={}; (r.data||[]).forEach(function(x){ ids[x.id]=x; });
         MY.forEach(function(x){ if(ids[x.id]){ x.a=x.a||ids[x.id].a; x.seen=false; } }); if((r.data||[]).length&&!MY.length) await load(); badge(); } }catch(e){} };
-  setInterval(function(){ if(document.visibilityState==="visible") poll(); },120000);
+  ccEveryBg(function(){ if(document.visibilityState==="visible") poll(); },120000);
   setTimeout(function(){ try{ setupInput(); if(live()) load(); }catch(e){} },2500);
   /* 열기 · 닫기 */
   try{ const oT=window.toggleChat; window.toggleChat=toggleChat=function(){ setupInput(); const r=oT.apply(this,arguments);
@@ -10795,7 +10816,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     const keep=[]; let n=h3.nextSibling; while(n){ const nx=n.nextSibling; if(n.classList&&n.classList.contains("nm2keep")) keep.push(n); else body.appendChild(n); n=nx; }
     det.appendChild(body);
     bx.appendChild(card); keep.forEach(function(k){ bx.appendChild(k); }); bx.appendChild(det); };   /* (2026-12-17 점검) 2차 과목별 진단은 결론 바로 아래에 펼쳐 둠 */
-  try{ new MutationObserver(function(){ fix(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  ccOnDom(function(){ fix(); },"합격진단 결론 카드");
   try{ const c=new CSSStyleSheet(); c.replaceSync(
     'html .nmdbox .nmzone{margin:12px 0 10px;border-radius:14px;padding:16px 18px;border:2px solid;text-align:center}'+
     'html .nmdbox .nmzone.ok{background:#eaf6ee;border-color:#2f7d4f;color:#1e5a37}html .nmdbox .nmzone.mid{background:#eaf1fb;border-color:rgb(0,70,210);color:rgb(0,70,210)}html .nmdbox .nmzone.no{background:#fdeceb;border-color:#c4453f;color:#8a2a24}'+
@@ -11043,7 +11064,7 @@ window.nxRvEnd=function(k,day,end){ if(window.ccPreview){ try{ toast("관리자 
       '<div id="hmMeBtn"></div>';
     const sl=document.getElementById("hmMeBtn"); keep.forEach(function(x){ sl.appendChild(x); });
   }catch(e){ console.warn("[합격을 향해 가는 나]",e); } };
-  setInterval(go,800); setTimeout(go,300);
+  ccEvery(go,800); setTimeout(go,300);
 })();
 </script>
 <script>
@@ -11137,7 +11158,7 @@ window.nmRvLtAns=async function(qk,v){
     document.querySelectorAll("#nmRvBody .nmrvtabs button").forEach(function(b){ const m=/CC_REC\.tab='(\w+)'/.exec(b.getAttribute("onclick")||""), k=m?m[1]:"";
       b.classList.toggle("ccdot",(k==="advice"&&!!na)||(k==="fb"&&!!nf)); });
   }catch(e){} };
-  setInterval(tick,1500); setTimeout(tick,500);
+  ccEvery(tick,1500); setTimeout(tick,500);
 })();
 </script>
 <script>
@@ -11545,7 +11566,7 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
     var p=h.parentNode; p.classList.toggle("open"); O[k(p)]=p.classList.contains("open"); try{ localStorage.setItem(KEY,JSON.stringify(O)); }catch(x){} });
   function go(){ tag(); var root=document.getElementById("adminView"); if(root&&window.MutationObserver){ new MutationObserver(function(){ tag(); }).observe(root,{childList:true,subtree:true}); } }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
-  setInterval(tag,2000);
+  ccEvery(tag,2000);
 })();
 </script>
 <style>
@@ -11603,7 +11624,7 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
     set("tk",num("ccTkPendN")); set("pw",num("ccPwReqN")); }
   function go(){ arrange(); counts(); const root=document.getElementById("adminView");
     if(root&&window.MutationObserver) new MutationObserver(function(){ if(!busy){ arrange(); } }).observe(root,{childList:true,subtree:true});
-    setInterval(counts,2000); }
+    ccEvery(counts,2000); }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
 })();
 </script>
@@ -11730,7 +11751,7 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
     if(g.charAt(0)==="#") p=root.querySelector(g); else if(g.charAt(0)==="^"){ var t=g.slice(1); p=[].slice.call(root.querySelectorAll(".panel")).find(function(x){ var h=x.querySelector(":scope>h3"); return h&&h.textContent.indexOf(t)>=0; }); }
     if(p&&p.classList.contains("panel")&&p.classList.contains("atodo")){ e.stopImmediatePropagation(); e.preventDefault(); p.classList.remove("open"); open(p); } },true);
   document.addEventListener("keydown",function(e){ if(e.key!=="Escape"||!cur) return; var sm=document.getElementById("studentModal"); if(sm&&getComputedStyle(sm).display!=="none") return; close(); });
-  setInterval(function(){ mark(); document.querySelectorAll("#adminView .panel.acc.atodo.open:not(.awin)").forEach(function(p){ p.classList.remove("open"); }); },1500);
+  ccEvery(function(){ mark(); document.querySelectorAll("#adminView .panel.acc.atodo.open:not(.awin)").forEach(function(p){ p.classList.remove("open"); }); },1500);
   mark(); setTimeout(mark,800);
 })();
 </script>
@@ -11951,7 +11972,7 @@ function start(){ run(); mo.observe(D.documentElement,{childList:true,subtree:tr
 if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',start); else start();
 // iframe engines
 function hookFrames(){ [].forEach.call(D.querySelectorAll('iframe'),function(f){ if(f.__ccrd) return; f.__ccrd=1; var inj=function(){ try{ var w=f.contentWindow; if(w&&w.document&&!w.__ccRead){ var s=w.document.createElement('script'); s.textContent='('+W.__ccReadSrc+')(window)'; (w.document.head||w.document.documentElement).appendChild(s);} }catch(e){} }; f.addEventListener('load',inj); inj(); }); }
-setInterval(hookFrames,1000); hookFrames();
+if(W.ccEvery) W.ccEvery(hookFrames,1000); else setInterval(hookFrames,1000); hookFrames();   /* 이 코드는 엔진 창 안에도 들어가므로 — 본 화면은 한 곳 타이머, 엔진 창은 제 타이머 */
 });window.__ccReadSrc=F.toString();F(window);})();
 </script>
 <style>
@@ -11975,7 +11996,7 @@ html[data-theme="dark"] .brand small,html[data-theme="dark"] .gsub{color:#E8B93C
 (function(){
   var W=["일","월","화","수","목","금","토"];
   var f=function(d){ return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+"("+W[d.getDay()]+")"; };
-  setInterval(function(){ var g=document.getElementById("nxGoMine"); if(!g||!g.parentNode) return;
+  ccEvery(function(){ var g=document.getElementById("nxGoMine"); if(!g||!g.parentNode) return;
     var b=document.getElementById("nxExamBox");
     if(!b){ b=document.createElement("div"); b.id="nxExamBox"; }
     try{ var T=ccToday(), e1=ccExamDate("1차",T), e2=ccExamDate("2차",T), e2b=ccAddDays(e2,1);
@@ -11989,7 +12010,7 @@ html[data-theme="dark"] .brand small,html[data-theme="dark"] .gsub{color:#E8B93C
 </script>
 <script>
 /* 나의 학습: 공부 시작일이 앞날이면 안내 (2026-12-07) */
-setInterval(function(){ try{ const M=document.getElementById("nxMine"); if(!M||!M.offsetParent) return; const T=ccISO(ccToday());
+ccEvery(function(){ try{ const M=document.getElementById("nxMine"); if(!M||!M.offsetParent) return; const T=ccISO(ccToday());
   let st=null; ccTracks().forEach(function(t){ const p=ccPlanOf(t); if(p&&p.start&&p.start>T&&(!st||p.start<st)) st=p.start; });
   let b=document.getElementById("nxSDNote"); if(!st){ if(b) b.remove(); return; }
   const d=ccParse(st), W="일월화수목금토", h='📅 공부 시작일 <b>'+(d.getMonth()+1)+'/'+d.getDate()+'('+W[d.getDay()]+')</b>부터 강의가 배정됩니다';
@@ -12019,7 +12040,7 @@ window.CC_MYCLASS_URL="https://www.sdedu.co.kr/cp/?cat_id=001092";   /* 시대�
       try{ if(on&&/^0\|/.test(String(k))&&live()) sb.rpc("cc_lec_done",{p_key:String(k),p_len:lenOf(String(k))}).then(function(x){ if(x&&x.error) console.warn("[강의시간]",x.error); }); }catch(e){}
       return r; };
     w.__lt=true; window.nxChk=w; };
-  hook(); setInterval(hook,2000);
+  hook(); ccEveryBg(hook,2000);
 })();
 </script>
 <script>/* 객관식 학습도구에서 틀렸을 때 뜨는 그림 「좌절금지! 재도전!」 (2026-12-07) */
@@ -12085,7 +12106,7 @@ window.CC_SUC="data:image/webp;base64,UklGRsadAQBXRUJQVlA4WAoAAAASAAAA2wAA1wAAQU
       if(btn){ btn.dataset.done="1"; }
     }catch(e){ console.warn(e); alert("내보내지 못했습니다 — "+((typeof ccErr==="function")?ccErr(e):e.message)); }
     finally{ if(btn){ btn.disabled=false; btn.textContent=(btn.dataset.done?"✓ ":"")+o.replace(/^✓ /,""); } } };
-  setInterval(function(){ const qb=document.getElementById("ccQBPanel"); if(!qb||document.getElementById("ccQ2Exp")) return;
+  ccEvery(function(){ const qb=document.getElementById("ccQBPanel"); if(!qb||document.getElementById("ccQ2Exp")) return;
     const p=document.createElement("div"); p.className="panel"; p.id="ccQ2Exp"; p.style.marginTop="22px";
     p.innerHTML='<h3>📄 2차 사례형 문제 Word로 내보내기</h3><div class="sub">과목 하나씩 내려받습니다 · 사례 · 물음 · 모범답안 · 핵심논리 · 채점기준(표) · 진도 순 · 관리자 검토용</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+
       ORDER.map(function(s,i){ return '<button class="mini" onclick="ccQ2Export(\''+s+'\',this)">'+(i+1)+'. '+s+'</button>'; }).join("")+'</div>';
@@ -12301,7 +12322,7 @@ html:has(#engview.open){overflow:hidden!important}   /* (2026-12-15) 학습화�
 (function(){ const set=function(){ const t=document.querySelector(".wrap > .topbar"); const z=(window.ccZ&&ccZ())||1, h=(t&&t.offsetParent!==null)?Math.floor(t.getBoundingClientRect().height/z):0; document.documentElement.style.setProperty("--cctbh",h+"px");   /* (2026-12-15) 화면 확대(zoom) 비율로 나눠 학습화면이 메뉴 바로 밑에 붙게 — 틈으로 뒤 화면이 보이던 문제 */ document.documentElement.style.setProperty("--ccvw",(document.documentElement.clientWidth/((window.ccZ&&ccZ())||1))+"px");
     try{ let c=getComputedStyle(document.body).backgroundColor; if(!c||/rgba\(0, 0, 0, 0\)|transparent/.test(c)) c=getComputedStyle(document.documentElement).backgroundColor; if(c&&!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) document.documentElement.style.setProperty("--cctbbg",c); }catch(e){} };   /* 메뉴 바탕 = 페이지 바탕색 (밝은 · 어두운 화면 모두) */
   try{ const t=document.querySelector(".wrap > .topbar"); if(t&&window.ResizeObserver) new ResizeObserver(set).observe(t); }catch(e){}
-  window.addEventListener("resize",set); setInterval(set,1500); set(); })();
+  window.addEventListener("resize",set); ccEvery(set,1500); set(); })();
 </script><script>
 (function(){ try{ const c=new CSSStyleSheet(); c.replaceSync(
   'html .nmdbox table.nmdtb{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14.5px;color:#000;margin:4px 0 14px}'+
@@ -12453,7 +12474,7 @@ window.nd2Tab=function(k){ try{ document.querySelectorAll('#nmdModal .nd2tab').f
   const go=function(){ const m=document.getElementById("nmdModal"); if(!m) return; fix(m);
     m.querySelectorAll("table.nmdtb").forEach(function(t){ const h=t.rows[0]&&t.rows[0].cells; if(h&&h[1]&&/^현재/.test(h[1].textContent.trim())&&!h[1].style.width){ h[1].style.width="17%"; h[0].style.width="19%"; }
       if(h&&h.length===5&&/^합격기준/.test(h[1].textContent.trim())&&!h[1].style.width&&window.innerWidth<=520){ ["19%","21%","21%","12%","27%"].forEach(function(w,i){ h[i].style.width=w; }); } }); };
-  new MutationObserver(function(){ clearTimeout(go.t); go.t=setTimeout(go,30); }).observe(document.body,{childList:true,subtree:true});
+  ccOnDom(function(){ clearTimeout(go.t); go.t=setTimeout(go,30); },"합격진단 표 줄바꿈");
 })();
 </script>
 <script>
@@ -12495,7 +12516,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
   const fix=function(){ const b=document.getElementById("nmRvBody"); if(!b) return; const tb=b.querySelector(".nmrvtabs"), h=b.querySelector("h3");
     if(CC_REC.only&&CC_REC.tab==="ticket"){ b.querySelectorAll(".nmrvtabs").forEach(function(x){ x.style.setProperty("display","none","important"); }); if(h&&!h.dataset.tk){ h.dataset.tk=1; h.textContent="🎫 이용권"; } }
     else { b.querySelectorAll(".nmrvtabs").forEach(function(x){ x.style.removeProperty("display"); }); } };
-  try{ new MutationObserver(function(){ if(CC_REC&&CC_REC.only) fix(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  ccOnDom(function(){ if(CC_REC&&CC_REC.only) fix(); },"이용권만 보기");
 })();
 </script>
 <script>
@@ -12915,7 +12936,7 @@ window.nm2Go=function(subj,ch,kind){ kind=kind===2?2:3; try{ document.getElement
   const ok=function(){ try{ return typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid&&typeof user!=="undefined"&&user&&!window.adminAuthed&&!window.ccPreview&&!window.ccViewUid; }catch(e){ return false; } };
   let lastUid=null, lastAt=0;
   const run=function(first){ if(!ok()) return; lastAt=Date.now(); (first?grant():Promise.resolve()).then(stu).then(dotCheck).catch(function(e){ console.warn("[자동 시상]",e); }); };
-  setInterval(function(){ try{
+  ccEveryBg(function(){ try{
     if(!ok()){ if(typeof ccUid!=="undefined"&&!ccUid) lastUid=null; return; }
     if(ccUid!==lastUid){ lastUid=ccUid; lastAt=Date.now(); setTimeout(function(){ run(true); },2500); return; }
     if(Date.now()-lastAt>10*60*1000) run(false);
