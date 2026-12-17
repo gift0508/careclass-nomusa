@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-17 12:30 이용권 화면 버튼 3개">
+<meta name="cc-build" content="2026-12-17 12:35 이용권 버튼 내용 정렬">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -11783,7 +11783,7 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
   window.ccTkTog=function(k){ window.__tkOpen=(window.__tkOpen===k)?"":k;
     document.querySelectorAll(".tkv3").forEach(function(w){ w.querySelectorAll(".tkbt").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-k")===window.__tkOpen); });
       w.querySelectorAll(".tkpane").forEach(function(p){ p.style.display=(p.getAttribute("data-k")===window.__tkOpen)?"":"none"; }); }); };
-  (function(){ const css='.tkv3 .tkbtns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.tkv3 .tkbt{flex:1;min-width:140px;padding:10px 12px;border:1.5px solid #d9cfa8;border-radius:12px;background:#fff;color:#000;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.tkv3 .tkbt.on{background:#C9A227;border-color:#C9A227;color:#000}.tkv3 .tkpane{margin-bottom:10px}.tkv3 .tkpane .gk,.tkv3 .tkpane .use{display:flex;flex-direction:column;gap:4px}';
+  (function(){ const css='.tkv3 .tkbtns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.tkv3 .tkbt{flex:1;min-width:140px;padding:10px 12px;border:1.5px solid #d9cfa8;border-radius:12px;background:#fff;color:#000;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.tkv3 .tkbt.on{background:#C9A227;border-color:#C9A227;color:#000}.tkv3 .tkpane{margin-bottom:10px}.tkv3 .tkpane .gk,.tkv3 .tkpane .use{display:flex!important;flex-direction:column;gap:4px;grid-template-columns:none!important;text-align:left;align-items:flex-start!important;justify-content:flex-start!important;padding:12px 16px!important}.tkv3 .tkpane .uv,.tkv3 .tkpane small,.tkv3 .tkpane .big{display:block!important;width:auto!important;max-width:none!important;text-align:left!important;white-space:normal;line-height:1.75}';
     try{ const sh=new CSSStyleSheet(); sh.replaceSync(css); document.adoptedStyleSheets=document.adoptedStyleSheets.concat([sh]); }catch(e){ const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st); } })();
   const logHTML=function(){ const L=(typeof CC_TK!=="undefined"&&CC_TK.log)||[];
     const L0=L.filter(function(x){ return +x.delta!==0; });   /* (2026-12-10) 0장 내역은 숨김 */
