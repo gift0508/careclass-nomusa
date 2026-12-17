@@ -18,7 +18,7 @@ window.ccIga=function(w){ w=String(w||""); const ch=w.slice(-1), c=w.charCodeAt(
 @media(min-width:1300px) and (max-width:1599.98px){:root{zoom:1.12;--z:1.12}}
 html body #toast.toast{z-index:100000!important}</style>
 <meta charset="UTF-8">
-<meta name="cc-build" content="2026-12-17 15:30 엔진점검 정리">
+<meta name="cc-build" content="2026-12-17 17:00 겹정리(가)">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1480,8 +1480,28 @@ async function ccAfterAuth(au){
   await ccEnter(pf);
 }
 async function ccEnter(pf){
+  /* (2026-12-17 겹 정리) 예전에 4겹으로 덧씌우던 일을 여기서 차례로 — 조언 자료 비우기 · 직전 접속 시각 */
+  NM_ADV.mine=null;
+  window.__nmPrevSeen=pf&&pf.last_seen;
   try{ ccLoading(1,"load"); }catch(e){}   /* (2026-12-09) 학습 화면을 불러오는 중 안내 — 화면이 다 그려지면 닫힘 */
   try{ await ccEnter0(pf); } finally { requestAnimationFrame(function(){ setTimeout(function(){ try{ ccLoading(0); }catch(e){} },900); }); }
+  const stu=function(){ return !!(ccUid&&!window.ccPreview&&!window.ccViewUid&&!window.adminAuthed); };
+  /* ① 1.5초 뒤 「💬 오늘의 합격조언」 창 */
+  setTimeout(function(){ if(stu()) nmAdvPopup(false).catch(function(e){ console.warn("[조언]",e); }); },1500);
+  if(!stu()) return;
+  /* ② 3.2초 뒤 「📄 정밀 실력진단이 도착했습니다」 — 조언 창이 떠 있으면 닫힌 뒤에 */
+  let t=0; const tick=async function(){
+    t++; const adv=document.getElementById("nmAdvPop");
+    if(adv&&adv.classList.contains("on")&&t<120){ setTimeout(tick,1000); return; }
+    try{ await nmFbPopup(false); nmFbBadge(); }catch(e){ console.warn("[첨삭]",e); }
+  };
+  setTimeout(tick,3200);
+  /* ③ 4.5초 뒤 새 강의 알림 — 앞의 두 창이 닫힌 뒤에 */
+  let t2=0; const tick2=function(){ t2++;
+    const busy=["nmAdvPop","nmFbPop"].some(function(id){ const e=document.getElementById(id); return e&&e.classList.contains("on"); });
+    if((!window.CC_PUB_READY||busy)&&t2<120){ setTimeout(tick2,1000); return; }
+    try{ nmPubPopup(); }catch(e){ console.warn("[새 강의]",e); } };
+  setTimeout(tick2,4500);
 }
 async function ccEnter0(pf){
   try{ window.__ccNick=(pf&&pf.nickname)?String(pf.nickname):""; }catch(e){}
@@ -1732,6 +1752,12 @@ async function ccOpenAdmin(){
   av.classList.add("open"); av.scrollTop=0;
   await ccLoadAdmin();
   try{ ccRoomWatch("admin"); }catch(e){}
+  /* (2026-12-17 겹 정리) 예전에 4겹으로 덧씌우던 일을 여기서 차례로: 명예의 전당 · 질의응답 · 숨긴 기록 불러오기 · 무료 서버 안내(창 하나에 한 번) */
+  try{ nxHofAdmLoad(); }catch(e){}
+  try{ ccQnaAdmLoad(); }catch(e){}
+  try{ ccAdmHidLoad(); }catch(e){}
+    try{ if(!sessionStorage.getItem("cc_free_warn")){ sessionStorage.setItem("cc_free_warn","1");
+      setTimeout(function(){ alert("⚠️ 무료 서버 안내\n\n1. 1주일 동안 아무도 접속하지 않으면 서버가 일시정지되어 사이트가 멈춥니다.\n   시험 직후 · 방학처럼 수강생 접속이 뜸한 기간에는 며칠에 한 번 관리자로 접속해 주세요.\n   멈췄을 때는 Supabase 대시보드에서 다시 켜면 기록은 그대로입니다.\n\n2. 서버 자동 백업이 없습니다. 일주일에 한 번 위쪽 「📦 백업 내려받기」를 눌러 주세요."); },600); } }catch(e){}
 }
 async function adminLogout(){
   document.getElementById("adminView").classList.remove("open");
@@ -1783,6 +1809,10 @@ async function ccLoadAdmin(keepIssued){
   try{ ccLtRender(); }catch(e){ console.warn(e); }
   try{ ccPubRender(); }catch(e){ console.warn(e); }
   purgeP.then(function(pg){ if(pg&&!pg.error&&pg.data>0){ toast("보관 기한이 지난 퇴원생 "+pg.data+"명의 기록을 삭제했습니다"); if(!window.__ccPurgeReload){ window.__ccPurgeReload=1; ccLoadAdmin(true).finally(function(){ window.__ccPurgeReload=0; }); } } });
+  /* (2026-12-17 겹 정리) 예전에 3겹으로 덧씌우던 일을 여기서 차례로: 진단 칸 채우기 · 조언 자료와 미리보기 패널 · 진도 밀림 없이 2주 시상 확인 */
+  try{ nmdWFill(); }catch(e){} try{ nmdPAFill(); }catch(e){}
+  nmAdvEnsure(true).then(function(){ try{ ccAdmStuPanel(); }catch(e){} });
+  setTimeout(function(){ nmProgAdmin().catch(function(e){ console.warn("[진도 시상]",e); }); },1500);
 }
 function ccEsc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function ccDate(t){ if(!t) return "—"; const d=new Date(t); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
@@ -2367,13 +2397,6 @@ function ccPathHook(){
   const sp=window.setPlacement, ad=window.advanceSubject;
   if(sp) window.setPlacement=function(subj,stageIdx){ const r=sp.apply(this,arguments); if(r!==false){ CC_DIAG[subj]=true; try{ ccPlanBase(TRACK,subj,stageIdx|0); }catch(e){} if(!CC_PATH[subj]) CC_PATH[subj]="diag"; try{ grid(); ccPathSummary(); ccSaveState(); }catch(e){} } return r; };
   if(ad) window.advanceSubject=function(subj){ const r=ad.apply(this,arguments); if(r){ CC_DIAG[subj]=true; try{ grid(); ccPathSummary(); ccSaveState(); }catch(e){} } return r; };
-  /* 자가진단을 열기 바로 전에 '수강신청' 창을 먼저 띄움 */
-  const oe=window.openEngine;
-  if(oe) window.openEngine=function(k,_back){
-    if(k==="schedule"&&!_back&&!window.__ccPathPass&&user&&!window.ccPreview){ ccPathModal("diag"); return; }
-    window.__ccPathPass=false;
-    return oe.apply(this,arguments);
-  };
 }
 function ccPathSummary(){
   if(!user) return;
@@ -2413,7 +2436,16 @@ function ccSwitchTrack(t){
   const wait=CC_LAWS[t].filter(function(l){ return CC_PATH[l]==="diag"&&!CC_DIAG[l]; });
   toast(t+" 전체학습계획으로 바꿨습니다"+(wait.length?" — 진단 대기 "+wait.length+"과목":""));
 }
+/* (2026-12-17 겹 정리) 수강신청 창 — 예전에 4겹으로 덧씌우던 일을 차례로:
+   처음 로그인(init)은 창 없이 패스제 적용 → 언제나 「edit」 창으로 그림 → 다듬기 ①(시작 단계 · 2차 선택과목) → 다듬기 ②(단계 고르기) */
 function ccPathModal(ctx){
+  if(window.ccPathInitSkip&&ccPathInitSkip(ctx)) return;
+  let r=ccPathModal0("edit");
+  if(window.ccPathPostA) r=ccPathPostA("edit",r);
+  if(window.ccPathPostB) r=ccPathPostB("edit",r);
+  return r;
+}
+function ccPathModal0(ctx){
   if(!user||window.ccPreview) return;
   window.__ccPathCtx=ctx||"edit";
   const tracks=ccTracks(), pick={};
@@ -2671,7 +2703,22 @@ window.ccConc=ccConc;
 /* 듣는 순서: 단계 순(기본 → 문풀 → …)
    · 모든 과목 병행: 한 단계 안에서 과목들이 같은 속도로 함께 나가도록 고르게 섞음
    · N과목씩: 과목 순서대로 N과목만 번갈아 듣고, 한 과목이 그 단계를 끝내면 다음 과목이 들어옴 (1이면 한 과목씩) */
+/* (2026-12-17 겹 정리) 강의 줄 세우기 — 예전에 3겹으로 덧씌우던 일을 한 곳에(ccFlat):
+   ① 단계마다 함께 학습할 과목(pl.grpS)을 먼저 ② 새 교재 · 옛 교재 강의 출처 표시 ③ 2차는 단계 순서(핵심이론 → 테마특강 → 답안작성특강 → 문제풀이) */
 function ccFlat(t,pl){
+  let out;
+  const P=pl||ccPlanOf(t), G=P.grpS;
+  if(!G||!Object.keys(G).length) out=ccFlat0(t,pl);
+  else { const all=ccFlat0(t,Object.assign({},P,{conc:0})), NS=ccNS(t), FO=P.focus||{};
+    const rnd=function(x){ const f=FO[x.l]; if(f==null||f<=0||f>=NS) return x.si; const a=[f]; for(let k=0;k<NS;k++) if(k!==f) a.push(k); return a.indexOf(x.si); };
+    out=all.map(function(x,i){ const g=G[x.si]; return {x:x,r:rnd(x),b:(g&&g.length&&g.indexOf(x.l)<0)?1:0,i:i}; })
+      .sort(function(a,b){ return (a.r-b.r)||(a.b-b.b)||(a.i-b.i); }).map(function(z){ return z.x; }); }
+  if(window.nxLecSrc) out.forEach(function(o){ const s2=nxLecSrc(t,o.l,o.si,o.i); if(!s2) return; o.src=s2; o.key=o.key.replace(/\|[on]$/,"|m"); });
+  if(t==="2차"){ const O=(window.ccOrd2?ccOrd2():CC_DW_ORDER2["2"]), S=CC_STAGES["2차"], rk=function(o){ const i=O.indexOf(S[o.si]); return i<0?99:i; };
+    return out.map(function(o,i){ return [o,i]; }).sort(function(a,b){ return (rk(a[0])-rk(b[0]))||(a[1]-b[1]); }).map(function(x){ return x[0]; }); }
+  return out;
+}
+function ccFlat0(t,pl){
   pl=pl||ccPlanOf(t);
   const out=[], ord=ccOrder(t,pl), conc=ccConc(t,pl), LAWS=CC_LAWS[t]||[], seen={};
   /* 과목별 「지금 듣는 단계」(pl.focus[과목]=단계): 그 단계 먼저 → 다 들으면 나머지 단계를 원래 순서대로(멈춘 단계부터 이어 듣기) */
@@ -2982,7 +3029,16 @@ function ccGoPlan(){
 /* 이번 주에 들어야 할 강의들: 오늘 배정된 강의 + 복습 — 복습법은 당일 → +2일 → 다시 +4일 → 다시 +8일 (누적: 2·6·14일 전에 배정된 강의) · 슬롯 이름(2·4·8)은 간격 */
 window.CC_RV_LAG={0:0,2:2,4:6,8:14};
 /* 강의만 듣는 단계(학습 3단계·2·4·8 복습 없음) — 시험판 설정 CC_LIGHT_SI = {"1차":[0]} 처럼 */
-window.ccIsLight=function(t,si){ const L=window.CC_LIGHT_SI&&CC_LIGHT_SI[t]; return !!(L&&L.indexOf(si)>=0); };
+/* (2026-12-17 겹 정리) 예전에 4겹으로 덧씌우던 판정을 차례로 한 곳에:
+   ① 1차 입문특강의 도구 강의 → 아님 ② 1차 테마특강 → "theme" ③ 시험판 설정 단계 → true ④ 강의노트 + 완벽정리 암기 → "sum" ⑤ 강의만 듣는 강의 → true */
+window.ccIsLight=function(t,si,l,i){
+  try{ if(t==="1차"&&CC_STAGES[t][si]==="입문특강"&&i!=null){ const L=(window.CC_IP_TOOLS||{})[l]; if(L&&L.indexOf(i+1)>=0) return false; } }catch(e){}
+  try{ if(t==="1차"&&CC_STAGES[t][si]==="테마특강") return "theme"; }catch(e){}
+  const L0=window.CC_LIGHT_SI&&CC_LIGHT_SI[t]; if(L0&&L0.indexOf(si)>=0) return true;
+  try{ const st=CC_STAGES[t][si], k=t+"|"+l+"|"+st, L=CC_LIGHT_LEC[k], N=(window.CC_NOTE_SUM||{})[k];
+    if(N&&i!=null&&N.indexOf(i+1)>=0) return "sum";   /* 강의노트 + 완벽정리 암기 */
+    return !!(L&&i!=null&&L.indexOf(i+1)>=0); }catch(e){ return false; }
+};
 window.ccMissionStack=function(){
   if(!user) return null;
   const S={0:[],2:[],4:[],8:[]}, need=[], info=[], missed=[], waits=[];
@@ -3618,7 +3674,14 @@ window.setPlacement=function(subj, stageIdx, credit){
 };
 /* ── 가상 강의실 (데모 프레즌스 · 실서비스: 접속자 이벤트 연동 지점) ── */
 function showHome(){var h=document.getElementById('homeHero'),d=document.getElementById('dashSections'),t=document.querySelector('.wrap .top-stats'),f=document.getElementById('fab');if(h)h.style.display='grid';if(d)d.style.display='none';if(t)t.style.display='none';if(f)f.style.display='flex';window.scrollTo(0,0);}
-function showRoadmap(){var h=document.getElementById('homeHero'),d=document.getElementById('dashSections'),t=document.querySelector('.wrap .top-stats'),f=document.getElementById('fab');if(h)h.style.display='none';if(d)d.style.display='block';if(t)t.style.display='flex';if(f)f.style.display='flex';window.scrollTo(0,0);}
+/* (2026-12-17 겹 정리) 예전에 3겹으로 덧씌우던 일을 한 곳에: 로그인한 수강생은 「나의 학습」의 진도 칸으로 · 그 밖에는 로드맵 화면(나의 학습 숨김 · HOME 표시 · 진도 그리기) */
+function showRoadmap(){
+  if(typeof user!=="undefined"&&user){ nxGoPace(); return; }
+  const m=document.getElementById("nxMine"); if(m) m.style.display="none";
+  document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")==="home"); });
+  var h=document.getElementById('homeHero'),d=document.getElementById('dashSections'),t=document.querySelector('.wrap .top-stats'),f=document.getElementById('fab');if(h)h.style.display='none';if(d)d.style.display='block';if(t)t.style.display='flex';if(f)f.style.display='flex';window.scrollTo(0,0);
+  try{ ccPaceRender(); }catch(e){}
+}
 initTrack("1차");renderDash();
 if(document.querySelector('.wrap .top-stats')) document.querySelector('.wrap .top-stats').style.display='none';
 if(document.getElementById('fab')) document.getElementById('fab').style.display='none';
@@ -3995,9 +4058,8 @@ window.ccBufLbl=function(b){ return b===1?"시험 전날":(b===3?"시험 3일 �
   const st=document.createElement("style");
   st.textContent='#pathBody .prow .pl{flex:0 0 36%;word-break:keep-all;white-space:normal}#pathBody select.nmstart{flex:1;min-width:0}#pathBody .pbtn[data-v="diag"],#pathBody .pall button:last-child{display:none!important}.nmopt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px;font-size:.88rem}.nmopt select{font:inherit;padding:5px 8px;border-radius:8px}';
   document.head.appendChild(st);
-  const pm=window.ccPathModal;
-  if(pm) window.ccPathModal=function(ctx){
-    const r=pm.apply(this,arguments);
+  /* 수강신청 창 다듬기 ① — ccPathModal에서 차례로 부름 (2026-12-17 겹 정리) */
+  window.ccPathPostA=function(ctx,r){
     try{
       const pk=window.__ccPick||{}; Object.keys(pk).forEach(function(t){ Object.keys(pk[t]).forEach(function(l){ pk[t][l]="start"; }); });
       document.querySelectorAll('#pathBody .pbtn').forEach(function(x){ x.classList.toggle("on",x.getAttribute("data-v")==="start"); });
@@ -4084,9 +4146,9 @@ ccPathBadge=function(subj){
 };
 window.ccPathBadge=ccPathBadge;
 (function(){
-  const pm=window.ccPathModal, ps=window.ccPathSave;
-  window.ccPathModal=function(ctx){
-    const r=pm.apply(this,arguments);
+  const ps=window.ccPathSave;
+  /* 수강신청 창 다듬기 ② (단계 고르기) — ccPathModal에서 차례로 부름 (2026-12-17 겹 정리) */
+  window.ccPathPostB=function(ctx,r){
     try{
       document.querySelectorAll("#pathBody .prow").forEach(function(row){
         const b=row.querySelector(".pbtn"); if(!b) return;
@@ -4942,15 +5004,6 @@ window.nmFinBl=function(ok){ if(ok) NM_FP.ok++; NM_FP.i++; NM_FP.shown=false; nm
 window.CC_CH_ORDER={"노동법": ["1장 노동법 총론", "2장 근로관계의 성립", "3장 임금", "4장 근로시간", "5장 취업규칙", "6장 인사와 징계", "7장 기업변동과 노동관계", "8장 근로관계의 종료", "9장 비정규근로자", "10장 업무상 재해", "11장 노동조합", "12장 단체교섭", "13장 단체협약", "14장 쟁의행위", "15장 부당노동행위", "16장 기타 법령"], "행정쟁송법": ["행정소송의 일반론", "취소소송의 대상적격", "취소소송의 당사자적격", "취소소송의 기타 소송요건", "취소소송의 심리", "취소소송의 종료", "취소소송의 가구제", "청구의 병합과 소의 변경", "무효등확인소송", "부작위위법확인소송 및 기타 소송", "행정심판의 일반론", "행정심판의 청구요건 및 가구제", "행정심판의 심리⋅재결"], "경영조직론": ["경영조직론의 기초개념", "개인수준에서의 접근 - 개인차", "개인수준에서의 접근 - 지각", "개인수준에서의 접근 - 태도 및 신뢰", "개인수준에서의 접근 - 감정 및 직무스트레스", "개인수준에서의 접근 - 동기부여", "개인수준에서의 접근 - 학습", "집단수준에서의 접근 - 집단에 대한 기초개념", "집단수준에서의 접근 - 갈등 및 협상", "집단수준에서의 접근 - 권력, 임파워먼트 및 조직정치", "집단수준에서의 접근 - 커뮤니케이션(의사소통)", "집단수준에서의 접근 - 리더십", "집단수준에서의 접근 - 의사결정", "조직수준에서의 접근 - 조직구조", "조직수준에서의 접근 - 조직구조의 설계", "조직수준에서의 접근 - 조직문화 등", "조직수준에서의 접근 - 조직변화와 조직개발"], "인사노무관리론": ["인적자원관리의 개관", "직무관리", "확보관리", "개발관리", "평가관리(성과관리)", "보상관리", "유지 및 이직관리", "인적자원관리의 현대적 흐름"], "민사소송법": ["민사소송", "민사소송법", "법원", "당사자", "소송의 개시와 심리의 대상", "변론", "증거", "소송종료 총설", "당사자의 행위에 의한 소송종료", "종국판결에 의한 종료", "병합청구소송", "다수당사자소송", "상소 총설", "항소", "상고", "항고", "재심절차"]};
 window.CC_LIGHT_LEC={"2차|민사소송법|핵심이론":[1,2,3,4]};
 window.CC_NOTE_SUM={"2차|행정쟁송법|핵심이론":[1],"2차|경영조직론|핵심이론":[1],"2차|인사노무관리론|핵심이론":[1]};   /* OT 강의: 강의노트 쓰기 + 완벽정리 암기만 (OX·사례 없음) */
-(function(){
-  const o=window.ccIsLight;
-  window.ccIsLight=function(t,si,l,i){
-    if(o&&o(t,si)) return true;
-    try{ const st=CC_STAGES[t][si], k=t+"|"+l+"|"+st, L=CC_LIGHT_LEC[k], N=(window.CC_NOTE_SUM||{})[k];
-      if(N&&i!=null&&N.indexOf(i+1)>=0) return "sum";   /* 강의노트 + 완벽정리 암기 */
-      return !!(L&&i!=null&&L.indexOf(i+1)>=0); }catch(e){ return false; }
-  };
-})();
 
 /* ═══ 노무사 1차 테마특강 = 강의노트 + 이 목차 내 문제풀이 오답 (2026-10-28) ═══
    · 테마특강은 강사 교안 강의 → 강의 날: 📝 강의노트 쓰기 + 📒 이 강의 목차에 해당하는 내 문제풀이 오답(틀림·헷갈림) 풀기
@@ -4958,13 +5011,6 @@ window.CC_NOTE_SUM={"2차|행정쟁송법|핵심이론":[1],"2차|경영조직�
    · 연결표 cc_settings.theme_map = {"민법|o":{"문제풀이 강|순번":테마특강 강, ...}} (없는 과목은 강의노트만)
    · 기록: 이 기기 + 서버 진도(cc_progress) 「nm_theme_v1」 = {"과목|대비|강":{d0:{date,n,wrong:[문항]},d2:{…}}} */
 (function(){ try{ if(CC.syncExact.indexOf("nm_theme_v1")<0) CC.syncExact.push("nm_theme_v1"); }catch(e){} })();
-(function(){
-  const o=window.ccIsLight;
-  window.ccIsLight=function(t,si,l,i){
-    try{ if(t==="1차"&&CC_STAGES[t][si]==="테마특강") return "theme"; }catch(e){}
-    return o?o(t,si,l,i):false;
-  };
-})();
 var NM_TH=null;
 function nmThState(){ try{ return JSON.parse(localStorage.getItem("nm_theme_v1")||"{}")||{}; }catch(e){ return {}; } }
 function nmThSaveState(S){ try{ localStorage.setItem("nm_theme_v1",JSON.stringify(S)); }catch(e){} }
@@ -5431,7 +5477,6 @@ window.nmDiagBrief=function(){
     const m=document.getElementById("nmdWMsg"); if(r.error){ if(m) m.textContent="저장하지 못했습니다 — "+ccErr(r.error); return; } NMD.W=W; NMD.wLoaded=true; if(m) m.textContent="저장했습니다";
   };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",addW); else addW();
-  try{ const ol=window.ccLoadAdmin; if(typeof ol==="function") window.ccLoadAdmin=ccLoadAdmin=async function(){ const r=await ol.apply(this,arguments); try{ nmdWFill(); }catch(e){} try{ nmdPAFill(); }catch(e){} return r; }; }catch(e){}
 })();
 
 /* ═══ 노무사 2차 「2차 합격 진단」 (2026-10-26) ═══
@@ -6192,7 +6237,30 @@ function engJosa(w){ var c=w.charCodeAt(w.length-1)-0xAC00; if(c<0||c>11171) ret
 function engBackLabel(){ var b=document.querySelector(".engback"); if(!b) return;
   if(ENG_STACK.length){ b.textContent=window.__nxSP?"← 1차 특강으로 돌아가기":"← 나의 학습으로 돌아가기"; } else b.textContent="← 내 화면으로 돌아가기"; }   /* (2026-12-14) 학습 화면을 오간 뒤에는 「나의 학습으로 돌아가기」 */
 function engBack(){ if(ENG_STACK.length){ if(window.__nxSP&&window.nxSPBack){ nxSPBack(); return; } ENG_STACK=[]; closeEngine(); try{ if(window.nxShowMine) nxShowMine(); }catch(e){} } else closeEngine(); }
+/* (2026-12-17 겹 정리) 엔진 열기 — 예전에 9겹(일부는 2초마다 다시 씌움)으로 덧씌우던 일을 차례로:
+   ① 로그인한 수강생의 학습 미션 · 수강신청 · 매칭 → 「📘 나의 학습」 ② 수강신청 → 언제나 수강신청 창
+   ③ 엔진 열기 ④ 관리자 화면 위로 · 학습 미션 띠(오늘의 합격조언 · 첨삭 보완복습) · 문제 은행 받는 중 안내 */
 function openEngine(k,_back){
+  if((k==="mission"||k==="schedule"||k==="match")&&!window.ccPreview&&typeof user!=="undefined"&&user){
+    try{ if(document.getElementById("engview").classList.contains("open")) closeEngine(); }catch(e){}
+    try{ ["nmRvModal","nmSeModal","nmdModal"].forEach(function(id){ const m=document.getElementById(id); if(m) m.classList.remove("on"); }); }catch(e){}
+    try{ const pm=document.getElementById("pathmodal"); if(pm) pm.classList.remove("open"); }catch(e){}
+    nxShowMine(); return; }
+  if(k==="schedule"){
+      if(!user){ try{ toast("수강생 계정으로 로그인하면 수강신청을 할 수 있습니다"); }catch(e){} return; }
+      if(window.ccPreview){   /* 관리자 미리보기: 수강생과 같은 창을 보여 주되 저장하지 않음 */
+        window.ccPreview=false;
+        try{ ccPathModal("edit"); }finally{ window.ccPreview=true; }
+        try{ const h=document.querySelector("#pathBody h3"); if(h&&!/미리보기/.test(h.innerHTML)) h.innerHTML+=' <small style="font-size:.7em;opacity:.7">(관리자 미리보기 — 저장되지 않음)</small>'; }catch(e){}
+      } else ccPathModal("edit");
+      return; }
+  openEngine0(k,_back);
+  if(window.nmAdvBandOnOpen) nmAdvBandOnOpen(k);
+  try{ const a=document.getElementById("adminView"), ev=document.getElementById("engview"); if(ev) ev.style.zIndex=(a&&a.classList.contains("open"))?"95":""; }catch(e){}
+  if(window.nmFbBandOnOpen) nmFbBandOnOpen(k);
+  if(window.ccQBWaitOnOpen) ccQBWaitOnOpen(k);
+}
+function openEngine0(k,_back){
   const e=ENGINES[k];if(!e)return;
   var wasOpen=document.getElementById("engview").classList.contains("open");
   if(!_back){
@@ -6374,20 +6442,6 @@ function closeEngine(){
 <script>
 /* ═══ 수강신청 버튼 정리 (2026-10-30): 언제나 수강신청 창만 엶 — 예전 법무사판 「자가진단」 화면은 열지 않음 · 「진단 시작」 문구 없음 ═══ */
 (function(){
-  const oe=window.openEngine;
-  if(oe) window.openEngine=function(k){
-    if(k==="schedule"){ window.__ccPathPass=false;
-      if(!user){ try{ toast("수강생 계정으로 로그인하면 수강신청을 할 수 있습니다"); }catch(e){} return; }
-      if(window.ccPreview){   /* 관리자 미리보기: 수강생과 같은 창을 보여 주되 저장하지 않음 */
-        window.ccPreview=false;
-        try{ ccPathModal("edit"); }finally{ window.ccPreview=true; }
-        try{ const h=document.querySelector("#pathBody h3"); if(h&&!/미리보기/.test(h.innerHTML)) h.innerHTML+=' <small style="font-size:.7em;opacity:.7">(관리자 미리보기 — 저장되지 않음)</small>'; }catch(e){}
-      } else ccPathModal("edit");
-      return; }
-    return oe.apply(this,arguments);
-  };
-  const pm=window.ccPathModal;
-  if(pm) window.ccPathModal=function(){ return pm.call(this,"edit"); };
   const ps=window.ccPathSave;
   if(ps) window.ccPathSave=function(){ if(window.ccPreview){ try{ toast("관리자 미리보기에서는 수강신청이 저장되지 않습니다"); ccPathClose(); }catch(e){} return; } return ps.apply(this,arguments); };
 })();
@@ -6443,6 +6497,11 @@ var CC_REC={tab:"",q:""};
 function ccRecJ(k){ try{ return JSON.parse(localStorage.getItem(k)||"{}")||{}; }catch(e){ return {}; } }
 function ccRecE(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 window.ccOpenRecords=async function(tab){
+  /* (2026-12-17 겹 정리) 예전에 이 함수를 4겹으로 덧씌우던 일을 여기서 차례로: 「🎫 이용권」만 보기 끄기 · 돌아올 곳 지우기 · 첨삭 · 선생님조언 자료 새로 받기 */
+  if(tab!=="ticket"){ CC_REC.only=0; if(window.ccTkOff) ccTkOff(); }
+  CC_REC.ret=null;
+  try{ nmFbLoad(true).then(function(){ ccRecRedraw(); },function(){}); }catch(e){}
+  try{ nmAdvMine().then(function(){ ccRecRedraw(); },function(){}); }catch(e){}
   if(!user){ try{ toast("수강생 계정으로 로그인하면 볼 수 있습니다"); }catch(e){} return; }
   CC_REC.tab=tab||"";   /* 처음 열면 탭만 보이고, 누른 탭이 열림 (2026-11-12) */
   const m=nmRvBox(); m.classList.add("on"); NM_RVR=null;
@@ -6487,38 +6546,49 @@ function ccRecGroup(list,kind){
 (function(){ const st=document.createElement("style"); st.textContent='.ccrgrp{border:1px solid #e3ddcc;border-radius:10px;padding:8px 12px;margin:0 0 6px;background:#fff}.ccrgrp summary{cursor:pointer;font-size:14px}.ccrgrp summary small{color:#7a7f8c;font-weight:600}'+
   '.ccrst{margin:8px 0 2px 6px;font-size:12.5px;font-weight:800;color:#8a6a12}.ccrlec{display:flex;align-items:center;gap:10px;margin-left:14px;padding:6px 0;border-bottom:1px dashed #e3ddcc;font-size:13.5px}.ccrlec .nm{font-weight:700}.ccrlec small{color:#7a7f8c;flex:1}'+
   '.ccrlec button{font:inherit;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:8px;border:1px solid #b8cbe8;background:#fff;color:#2d5aa0;cursor:pointer}.ccrsec{margin:12px 0 6px;font-size:13px;font-weight:800;color:#0D1F3C}'; document.head.appendChild(st); })();
+/* ═══ 📂 내 공부기록 그리기 — 하나로 정리 (2026-12-17 겹 정리)
+   예전에는 이 함수 위에 10겹(선생님조언 탭 · 첨삭 탭 · 이용권 탭 · 탭 순서 · 표시 · 1차생 2차탭 빼기 · 닫기 빼기 · 이용권만 보기 …)이
+   차례로 덧씌워져 있었음 → 같은 결과를 한 함수에서 순서대로 그림
+   · 탭: 💬 선생님조언 → 📄 2차 정밀 실력진단 답안 → ✍️ 2차 간편 실력점검 답안 → 🎫 이용권 (1차만 듣는 수강생은 2차 탭 2개 없음)
+   · 처음 열면(탭 없음) 안내 한 줄 · 강의노트 · 오답노트 · 테마특강 암기노트는 내 공부기록에서 뺌(각 강의에서) */
 function ccRecDraw(){
   const body=document.getElementById("nmRvBody"); if(!body) return;
-  const allN=ccRecNotes(), notes=allN.filter(function(x){ return ccRecKind(x)==="note"; }), wN=allN.filter(function(x){ return ccRecKind(x)==="wrong"; }), tN=allN.filter(function(x){ return ccRecKind(x)==="theme"; });
-  const wrong=(window.nmRvNotesOf?nmRvNotesOf():[]), th=ccRecTheme(), cs=ccRecCase();
-  const tabs=[["note","📝 강의노트",notes.length],["wrong","📒 오답노트",wN.length+wrong.length],["theme","🔁 테마특강 암기노트",tN.length+th.filter(function(x){ return x.left; }).length],["case","✍️ 2차 간편 실력점검 답안",cs.length]];
-  const view=!!window.ccViewUid;
-  let h='<h3>📂 내 공부기록'+(view?' <small class="nmrvpos">관리자 열람 — '+ccRecE(user&&user.name)+'</small>':'')+'</h3>'+
-    '<div class="nmrvtabs ccrectabs">'+tabs.map(function(t){ return '<button class="'+(CC_REC.tab===t[0]?'on':'')+'" onclick="CC_REC.tab=\''+t[0]+'\';ccRecDraw()">'+t[1]+' <small>'+t[2]+'</small></button>'; }).join("")+'</div>';
-  const q=CC_REC.q.trim(), hit=function(s){ return !q||String(s||"").indexOf(q)>=0; };
-  const search='<div style="margin:8px 0"><input id="ccRecQ" placeholder="검색 (과목 · 강의 · 내용)" value="'+ccRecE(q)+'" oninput="CC_REC.q=this.value;clearTimeout(window.__ccRecT);window.__ccRecT=setTimeout(function(){ccRecDraw();var e=document.getElementById(\'ccRecQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},250)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9d4c6;border-radius:9px;font:inherit"></div>';
+  if(/^(note|wrong|theme)$/.test(CC_REC.tab||"")) CC_REC.tab="";
+  const tab=CC_REC.tab||"";
+  const view=!!window.ccViewUid, viewA=!!(window.ccViewUid||window.ccPreview);
+  let has2=true; try{ const T=typeof ccTracks==="function"?ccTracks():[]; if(T.length&&T.indexOf("2차")<0) has2=false; }catch(e){}
+  /* 탭마다 목록 */
+  const adv=(NM_ADV.mine||[]).filter(function(a){ return (viewA||!ccAdvHid(a.id))&&(a.kind!=="zone"||(NM_ADV.mineS||[]).some(function(z){ return z.k==="zone"; })); });
+  const fbL=((window.ccPreview&&!window.ccViewUid)?[]:(NM_FB.mine||[])), fbDone=fbL.filter(function(s){ return s.status==="첨삭 완료"; });
+  const cs=ccRecCase();
+  const tabs=[["advice","💬 선생님조언",adv.length],["fb","📄 2차 정밀 실력진단 답안",fbDone.length],["case","✍️ 2차 간편 실력점검 답안",cs.length],["ticket","🎫 이용권",null]]
+    .filter(function(t){ return has2||(t[0]!=="fb"&&t[0]!=="case"); });
+  const tkOnly=!!(CC_REC.only&&tab==="ticket");   /* 메뉴 「🎫 이용권」으로 열면 탭 줄을 숨기고 제목만 */
+  let h='<span data-recmark="1" style="display:none"></span>'+
+    (tkOnly?'<h3 data-tk="1">🎫 이용권</h3>':'<h3>📂 내 공부기록'+(view?' <small class="nmrvpos">관리자 열람 — '+ccRecE(user&&user.name)+'</small>':'')+'</h3>')+
+    '<div class="nmrvtabs ccrectabs"'+(tkOnly?' style="display: none !important;"':'')+'>'+tabs.map(function(t){ return '<button class="'+(tab===t[0]?'on':'')+'" onclick="CC_REC.tab=\''+t[0]+'\';ccRecDraw()">'+t[1]+(t[2]!=null?' <small>'+t[2]+'</small>':'')+'</button>'; }).join("")+'</div>';
   const empty=function(t){ return '<div class="tksub" style="padding:14px 2px">'+t+'</div>'; };
-  if(CC_REC.tab==="note"){
-    h+=search;
-    const L=notes.filter(function(x){ return hit(x.n.lec)||hit(x.n.ttl)||(x.n.w||[]).some(hit); });
-    h+=L.length?ccRecGroup(L,"note"):empty(notes.length?'검색 결과가 없습니다.':'아직 쓴 강의노트가 없습니다 · 이번 주에 들어야 할 강의들에서 「📝 강의노트 쓰기」를 누르면 여기에 모입니다.');
-  } else if(CC_REC.tab==="wrong"){
-    const L=(CC_LAWS&&CC_LAWS["1차"])||[];
-    h+=wN.length?'<div class="ccrsec">📷 내가 올린 오답노트 <small style="font-weight:600;color:#7a7f8c">— 1차 문제풀이 강의에서 「📒 오답노트 올리기」</small></div>'+ccRecGroup(wN,"wrong"):'';
-    if(wrong.length) h+='<div class="ccrsec">🔁 복습에서 모인 오답</div>';
-    h+=wrong.length?'<div class="tksub" style="margin:6px 0 8px">1차 문제풀이에서 2일째 · 6일째 복습까지 다 익히지 못한 문제 · 다른 날 두 번 맞히면 빠집니다</div>'+
-      L.map(function(l){ const n=wrong.filter(function(r){ return r.subject===l; }).length; return n?'<div class="nmrvitem" style="display:flex;align-items:center;gap:10px"><b style="flex:1">'+ccRecE(l)+'</b><span>'+n+'문항</span><button class="nmrvnext" onclick="nmRvNoteOpen(\''+ccRecE(l)+'\')">📒 열기</button></div>':''; }).join("")
-      :(wN.length?'':empty('오답노트가 비어 있습니다 · 1차 문제풀이 강의에서 「📒 오답노트 올리기」로 교재 오답 문제 사진을 올리거나, 복습(2일째 · 6일째)에서 또 틀린 문제가 여기에 모입니다.'));
-  } else if(CC_REC.tab==="theme"){
-    h+=tN.length?'<div class="ccrsec">📎 내 암기노트 <small style="font-weight:600;color:#7a7f8c">— 테마특강을 들으며 정리한 노트 · PDF · 사진</small></div>'+ccRecGroup(tN,"theme"):'';
-    if(th.length) h+='<div class="ccrsec">🔁 테마특강 재오답</div>';
-    h+=th.length?th.map(function(x){ const d0=x.v.d0, d2=x.v.d2;
-      return '<div class="nmrvitem" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1;min-width:160px">'+ccRecE(x.subj)+' 테마특강 '+x.lec+'강</b>'+
-        '<span class="tksub" style="margin:0">'+(d0?'강의 날 '+d0.n+'문항 중 '+(d0.wrong||[]).length+'개 재오답':'')+(d2?' · 2일째 '+d2.n+'문항 중 '+(d2.wrong||[]).length+'개 또 틀림':'')+'</span>'+
-        (x.left?'<button class="nmrvnext" onclick="nmThStart(\''+ccRecE(x.subj)+'\','+x.lec+',\''+ccRecE(x.src)+'\',2)">🔁 재오답 다시 풀기 '+x.left+'</button>':'<span>✓ 재오답 없음</span>')+'</div>'; }).join("")
-      :(tN.length?'':empty('아직 테마특강 암기노트가 없습니다 · 테마특강 강의에서 「📝 암기노트 쓰기·올리기」로 PDF나 사진을 올리면 여기에 모입니다.'));
-  } else {
-    h+=search;
+  if(tab==="advice"){
+    /* 💬 선생님조언 — 오늘의 합격조언과 같은 모양: 줄바꿈 · 필요점수 표 · 들여쓰기 · 진단 결과 조언은 오늘 기준 문구로 */
+    const S=NM_ADV.mineS||[], zS=S.find(function(z){ return z.k==="zone"; });
+    const advTx=function(t){ const x=nmAdvE(t).replace(/\n/g,'<br>'); return window.nmGapsHTML?nmGapsHTML(x):x.replace(/@@IND@@/g,''); };
+    h+=adv.length?adv.map(function(a){ const fz=a.kind==="zone"&&zS, A=NM_ADV_ACT[fz?String(zS.act||"").split("|")[0]:a.act];
+      return '<div class="nmrvitem"><div class="nmrvmeta"><b style="color:#2a3a6e">📅 '+nmAdvDate(a.created_at)+' 조언</b> · '+nmAdvE(NM_ADV_KIND[a.kind]||"조언")+(a.read_at?'':' · <b style="color:#e0685a">새 조언</b>')+'</div>'+
+        '<div class="nmrvq" style="font-weight:500;font-size:14px;line-height:1.65">'+advTx(fz?zS.stu:a.msg)+'</div>'+
+        '<div>'+(A?'<button class="mini" style="margin:6px 6px 0 0" onclick="nmRvClose();'+A[1]+'">'+A[0]+' →</button>':'')+nmAdvDoneBtn(a,viewA,"rec")+(viewA?'':'<button class="ccrdel" style="margin:6px 0 0" onclick="ccAdvDel('+JSON.stringify(String(a.id)).replace(/"/g,"&quot;")+')">🗑 지우기</button>')+'</div></div>'; }).join("")
+      :'<div class="tksub" style="padding:14px 2px">아직 선생님조언이 없습니다 · 선생님이 조언을 보내면 로그인할 때 「💬 오늘의 합격조언」으로 뜨고, 여기에 모입니다.</div>';
+  } else if(tab==="fb"){
+    /* 📄 2차 정밀 실력진단 답안 — 보낸 답안과 첨삭 PDF */
+    const wait=fbL.filter(function(s){ return s.status!=="첨삭 완료"; });
+    h+='<div class="tksub" style="margin:8px 0">정밀 실력진단으로 보낸 답안과, 선생님이 보내 주신 첨삭 PDF가 모두 여기에 모입니다.</div>';
+    h+=fbDone.length?fbDone.map(nmFbCard).join(""):'<div class="tksub" style="padding:10px 2px">아직 첨삭답안이 없습니다 · 과목별실전문제풀이에서 답안을 쓴 뒤 「✍️ 이 답안 정밀 실력진단 받기」를 눌러 첨삭을 받은 답안과 처음부터 정밀 실력진단을 받은 답안이 여기에 모입니다.</div>';
+    if(wait.length) h+='<div class="nmrvitem"><div class="nmrvmeta">⏳ 첨삭을 기다리는 답안 '+wait.length+'개</div>'+wait.map(function(s){ return '<div style="padding:4px 0;font-size:13.5px">· '+nmFbE(s.problem)+' <small style="color:#8a8f99">('+(window.nmAdvDate?nmAdvDate(s.created_at):"")+' 제출 · '+nmFbDueStr(s.created_at)+'까지 도착)</small></div>'; }).join("")+'</div>';
+  } else if(tab==="ticket"){
+    h+='<div>'+(window.ccTkRecHTML?window.ccTkRecHTML():'<div class="tksub" style="padding:14px 2px">불러오는 중…</div>')+'</div>';
+  } else if(tab==="case"){
+    /* ✍️ 2차 간편 실력점검 답안 */
+    const q=CC_REC.q.trim(), hit=function(s){ return !q||String(s||"").indexOf(q)>=0; };
+    h+='<div style="margin:8px 0"><input id="ccRecQ" placeholder="검색 (과목 · 강의 · 내용)" value="'+ccRecE(q)+'" oninput="CC_REC.q=this.value;clearTimeout(window.__ccRecT);window.__ccRecT=setTimeout(function(){ccRecDraw();var e=document.getElementById(\'ccRecQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},250)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d9d4c6;border-radius:9px;font:inherit"></div>';
     const L=cs.filter(function(x){ return hit(x.q&&x.q.subject)||hit(x.q&&x.q.question)||hit(x.t.ans); });
     h+=L.length?L.map(function(x){ const q=x.q||{}, n=x.x.tries.length, pct=x.t.pct;
       const tries=x.x.tries.slice().reverse();
@@ -6529,9 +6599,12 @@ function ccRecDraw(){
           '<div style="text-align:right;margin-top:4px"><button class="ccrecdel" onclick="ccRecCaseDel(\''+ccRecE(String(x.id)).replace(/'/g,"\\'")+'\','+(n-1-k)+')">🗑 이 회차 지우기</button></div></details>'; }).join("")+
         '<div class="nmrvnav" style="justify-content:flex-start"><button onclick="nmRvClose();ccOpenCase2Q(\''+ccRecE(String(x.id)).replace(/'/g,"\\'")+'\')">✍️ 과목별실전문제풀이에서 이 문제 열기</button><button class="ccrecdel" style="margin-left:auto" onclick="ccRecCaseDel(\''+ccRecE(String(x.id)).replace(/'/g,"\\'")+'\',-1)">🗑 이 문제 답안 모두 지우기</button></div></details>'; }).join("")
       :empty(cs.length?'검색 결과가 없습니다.':'아직 작성한 2차 답안이 없습니다 · 과목별실전문제풀이(간편 실력점검)에서 쓰고 간편 실력점검을 받은 답안이 여기에 모입니다.');
+  } else {
+    h+='<div class="tksub" style="padding:22px 4px;text-align:center">위에서 보고 싶은 기록을 눌러 여세요 · 선생님 조언은 「💬 선생님조언」에 있습니다</div>';
   }
-  h+='<div class="nmrvnav"><button class="nmrvnext" onclick="nmRvClose()">닫기</button></div>';
-  body.innerHTML=h;
+  body.innerHTML=h;   /* 아래 「닫기」 단추는 두지 않음 — 오른쪽 위 ✕ (2026-12-10) */
+  /* 선생님조언 탭을 열면 안 읽은 조언은 읽음으로 */
+  if(tab==="advice"&&!viewA){ const ids=adv.filter(function(a){ return !a.read_at; }).map(function(a){ return a.id; }); if(ids.length){ window.__nmAdvIds=ids; setTimeout(nmAdvRead,1500); } }
 }
 /* 메뉴에 「📂 내 공부기록」 */
 (function(){
@@ -6872,16 +6945,8 @@ window.nmAdvRead=function(){
   sb.from("cc_advice").update({read_at:now}).in("id",ids).then(function(){},function(){});
   try{ nmAdvBadgeUpd(); }catch(e){}
 };
-/* 로그인 직후(수강생 계정) — 직전 접속 시각을 잡아 두고 조언 창을 띄움 */
-(function(){
-  const o=window.ccEnter; if(typeof o!=="function") return;
-  window.ccEnter=async function(pf){ window.__nmPrevSeen=pf&&pf.last_seen; const r=await o.apply(this,arguments);
-    setTimeout(function(){ if(ccUid&&!window.ccPreview&&!window.ccViewUid&&!window.adminAuthed) nmAdvPopup(false).catch(function(e){ console.warn("[조언]",e); }); },1500);
-    return r; };
-})();
 /* 관리자: 자료를 불러올 때 함께 · 미리보기 패널에 진단 카드와 ⚠ 표시 */
 (function(){
-  const la=window.ccLoadAdmin; if(la) window.ccLoadAdmin=async function(){ const r=await la.apply(this,arguments); nmAdvEnsure(true).then(function(){ try{ ccAdmStuPanel(); }catch(e){} }); return r; };
   const pn=window.ccAdmStuPanel; if(!pn) return;
   window.ccAdmStuPanel=function(){
     pn.apply(this,arguments);
@@ -6997,40 +7062,7 @@ window.nmAdvBadgeUpd=function(){
   nmAdvBadgeUpd();
 })();
 
-/* ② 📂 내 공부기록 「💬 받은 조언」 탭 */
-(function(){
-  const od=window.ccOpenRecords; if(od) window.ccOpenRecords=async function(tab){ try{ nmAdvMine().then(function(){ ccRecRedraw(); },function(){}); }catch(e){} return od.apply(this,arguments); };
-  const dr=window.ccRecDraw; if(!dr) return;
-  window.ccRecDraw=function(){
-    const want=CC_REC.tab; if(want==="advice") CC_REC.tab="note";
-    dr.apply(this,arguments); CC_REC.tab=want;
-    const body=document.getElementById("nmRvBody"); if(!body) return;
-    const tabs=body.querySelector(".nmrvtabs"); if(!tabs) return;
-    const view=!!(window.ccViewUid||window.ccPreview); let adv=(NM_ADV.mine||[]).filter(function(a){ return (view||!ccAdvHid(a.id))&&(a.kind!=="zone"||(NM_ADV.mineS||[]).some(function(z){ return z.k==="zone"; })); });
-    tabs.insertAdjacentHTML("beforeend",'<button onclick="CC_REC.tab=\'advice\';ccRecDraw()">💬 선생님조언 <small>'+adv.length+'</small></button>');
-    if(want!=="advice") return;
-    tabs.querySelectorAll("button").forEach(function(b,i,all){ b.classList.toggle("on",i===all.length-1); });
-    let el=tabs.nextSibling; while(el){ const nx=el.nextSibling; if(!(el.classList&&el.classList.contains("nmrvnav")&&!nx)) el.remove(); el=nx; }
-    const S=NM_ADV.mineS||[];
-    let h='';   /* (2026-11-24) 안내 문장 삭제 */
-    /* (2026-11-24) 오늘의 합격조언과 같은 모양: 줄바꿈 · 필요점수 표 · 들여쓰기 · 버튼 여러 개(act "a|b") */
-    const advTx=function(t){ const x=nmAdvE(t).replace(/\n/g,'<br>'); return window.nmGapsHTML?nmGapsHTML(x):x.replace(/@@IND@@/g,''); };
-    const advBt=function(act){ return String(act||"").split("|").map(function(k){ const A=NM_ADV_ACT[k]; return A?'<button class="mini" style="margin:12px 6px 0 0" onclick="nmRvClose();'+A[1]+'">'+A[0]+' →</button>':''; }).join(""); };
-    if(false&&S.length) h+='<div class="nmrvmeta" style="margin:10px 0 4px"><b style="color:#2a3a6e">💬 오늘의 합격조언</b></div>'+S.map(function(s){ const ind=String(s.stu||"").indexOf("@@IND@@")>=0;
-      return '<div class="nmrvitem"><div style="font-size:14px;line-height:1.65">'+advTx(s.stu)+'</div></div>'; }).join("");   /* (2026-11-24) 여기는 정리만 — 버튼은 홈 화면에 있으므로 뺌 */
-    /* (2026-12-14) 진단 결과 조언은 「오늘의 합격조언」 창과 같은 오늘 기준 문구로 · 오늘 진단이 없으면 숨김 */
-    const zS=S.find(function(z){ return z.k==="zone"; });
-    h+=adv.length?adv.map(function(a){ const fz=a.kind==="zone"&&zS, A=NM_ADV_ACT[fz?String(zS.act||"").split("|")[0]:a.act];
-      return '<div class="nmrvitem"><div class="nmrvmeta"><b style="color:#2a3a6e">📅 '+nmAdvDate(a.created_at)+' 조언</b> · '+nmAdvE(NM_ADV_KIND[a.kind]||"조언")+(a.read_at?'':' · <b style="color:#e0685a">새 조언</b>')+'</div>'+
-        '<div class="nmrvq" style="font-weight:500;font-size:14px;line-height:1.65">'+advTx(fz?zS.stu:a.msg)+'</div>'+
-        '<div>'+(A?'<button class="mini" style="margin:6px 6px 0 0" onclick="nmRvClose();'+A[1]+'">'+A[0]+' →</button>':'')+nmAdvDoneBtn(a,view,"rec")+(view?'':'<button class="ccrdel" style="margin:6px 0 0" onclick="ccAdvDel('+JSON.stringify(String(a.id)).replace(/"/g,"&quot;")+')">🗑 지우기</button>')+'</div></div>'; }).join("")
-      :'<div class="tksub" style="padding:14px 2px">아직 선생님조언이 없습니다 · 선생님이 조언을 보내면 로그인할 때 「💬 오늘의 합격조언」으로 뜨고, 여기에 모입니다.</div>';
-    const nav=body.querySelector(".nmrvnav:last-child");
-    if(nav) nav.insertAdjacentHTML("beforebegin",h); else body.insertAdjacentHTML("beforeend",h);
-    /* 이 탭을 열면 안 읽은 조언은 읽음으로 */
-    if(!view){ const ids=adv.filter(function(a){ return !a.read_at; }).map(function(a){ return a.id; }); if(ids.length){ window.__nmAdvIds=ids; setTimeout(nmAdvRead,1500); } }
-  };
-})();
+/* ② 📂 내 공부기록 「💬 받은 조언」 탭 — ccRecDraw · ccOpenRecords 안으로 옮김 (2026-12-17 겹 정리) */
 
 /* ③ 이번 주에 들어야 할 강의들 맨 위 한 줄 띠 — 조언이 있는 날에만 */
 window.nmAdvBand=function(){
@@ -7043,9 +7075,8 @@ window.nmAdvBand=function(){
     '<button onclick="parent.nmAdvPopup(\'menu\')" style="flex:none;padding:4px 10px;border:1px solid #e8b93c;border-radius:8px;background:#fff;color:#2a3a6e;font:inherit;font-size:12px;font-weight:700;cursor:pointer">다시 보기</button></div>';
 };
 (function(){
-  const oe=window.openEngine; if(typeof oe!=="function") return;
-  window.openEngine=function(k){
-    const r=oe.apply(this,arguments);
+  /* 학습 미션을 열면 맨 위에 오늘의 합격조언 띠 — openEngine에서 부름 (2026-12-17 겹 정리) */
+  window.nmAdvBandOnOpen=function(k){
     if(k==="mission"){ nmAdvMine().then(function(){
       let n=0; const put=function(){ n++;
         const f=document.querySelector("#engview iframe")||[...document.querySelectorAll("iframe")].find(function(x){ return x.offsetParent; });
@@ -7055,12 +7086,10 @@ window.nmAdvBand=function(){
         const h=nmAdvBand(); if(!h) return;
         const host=d.querySelector(".wrap,.container,main")||d.body; host.insertAdjacentHTML("afterbegin",h); };
       setTimeout(put,300); }).catch(function(){}); }
-    return r; };
+  };
 })();
 /* 로그인 직후 · 계정 전환 때 조언 자료 새로 */
 (function(){
-  const o=window.ccEnter; if(typeof o!=="function") return;
-  window.ccEnter=async function(){ NM_ADV.mine=null; const r=await o.apply(this,arguments); return r; };
   const v=window.ccAdminViewPf; if(v) window.ccAdminViewPf=async function(){ NM_ADV.mine=null; const r=await v.apply(this,arguments); try{ await nmAdvMine(); nmAdvBadgeUpd(); }catch(e){} return r; };
   const p=window.ccAdminPreview; if(p) window.ccAdminPreview=function(){ NM_ADV.mine=[]; NM_ADV.mineS=[]; const r=p.apply(this,arguments); setTimeout(nmAdvBadgeUpd,80); return r; };
 })();
@@ -7079,10 +7108,7 @@ window.nmAdvBand=function(){
 /* 관리자 대시보드(z 90) 위에서 엔진 창(운영 관제실 등, z 70)이 뒤에 깔려 안 보이던 문제 — 관리자 화면이 열려 있으면 엔진 창을 그 위로 (2026-10-30) */
 (function(){
   const st=document.createElement("style"); st.textContent="body:has(#adminView.open) #engview{z-index:95}"; document.head.appendChild(st);
-  const oe=window.openEngine; if(typeof oe!=="function") return;
-  window.openEngine=function(){ const r=oe.apply(this,arguments);
-    try{ const a=document.getElementById("adminView"), ev=document.getElementById("engview"); if(ev) ev.style.zIndex=(a&&a.classList.contains("open"))?"95":""; }catch(e){}
-    return r; };
+  /* 엔진 창의 z-index는 openEngine 안에서 (2026-12-17 겹 정리) */
 })();
 
 </script>
@@ -7191,44 +7217,8 @@ window.nmFbBadge=function(){
   if(!b&&ht&&n){ ht.insertAdjacentHTML("beforeend",'<button id="nmFbHero" type="button" onclick="nmFbPopup(true)" style="margin-left:6px">📄 첨삭답안</button>'); b=document.getElementById("nmFbHero"); }
   if(b){ b.innerHTML='📄 첨삭답안'+(n?' <span style="display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e0685a;color:#fff;font-size:11px;font-weight:800">'+n+'</span>':''); b.style.display=n||b.dataset.keep?"":"none"; }
 };
-(function(){
-  const o=window.ccEnter; if(typeof o!=="function") return;
-  window.ccEnter=async function(pf){
-    const r=await o.apply(this,arguments);
-    if(!(ccUid&&!window.ccPreview&&!window.ccViewUid&&!window.adminAuthed)) return r;
-    let t=0; const tick=async function(){
-      t++; const adv=document.getElementById("nmAdvPop");
-      if(adv&&adv.classList.contains("on")&&t<120){ setTimeout(tick,1000); return; }
-      try{ await nmFbPopup(false); nmFbBadge(); }catch(e){ console.warn("[첨삭]",e); }
-    };
-    setTimeout(tick,3200);
-    return r;
-  };
-})();
 
-/* ── 📂 내 공부기록 「📄 받은 첨삭」 탭 ── */
-(function(){
-  const od=window.ccOpenRecords; if(od) window.ccOpenRecords=async function(tab){ try{ nmFbLoad(true).then(function(){ ccRecRedraw(); },function(){}); }catch(e){} return od.apply(this,arguments); };
-  const dr=window.ccRecDraw; if(!dr) return;
-  window.ccRecDraw=function(){
-    const want=CC_REC.tab; if(want==="fb") CC_REC.tab="note";
-    dr.apply(this,arguments); CC_REC.tab=want;
-    const body=document.getElementById("nmRvBody"); if(!body) return;
-    const tabs=body.querySelector(".nmrvtabs"); if(!tabs) return;
-    /* (2026-11-25) 관리자 「화면 보기」에서도 탭이 보이게 */
-    const L=((window.ccPreview&&!window.ccViewUid)?[]:(NM_FB.mine||[]));
-    tabs.insertAdjacentHTML("beforeend",'<button onclick="CC_REC.tab=\'fb\';ccRecDraw()">📄 2차 정밀 실력진단 답안 <small>'+L.filter(function(s){ return s.status==="첨삭 완료"; }).length+'</small></button>');
-    if(want!=="fb") return;
-    tabs.querySelectorAll("button").forEach(function(b,i,all){ b.classList.toggle("on",i===all.length-1); });
-    let el=tabs.nextSibling; while(el){ const nx=el.nextSibling; if(!(el.classList&&el.classList.contains("nmrvnav")&&!nx)) el.remove(); el=nx; }
-    const done=L.filter(function(s){ return s.status==="첨삭 완료"; }), wait=L.filter(function(s){ return s.status!=="첨삭 완료"; });
-    let h='<div class="tksub" style="margin:8px 0">정밀 실력진단으로 보낸 답안과, 선생님이 보내 주신 첨삭 PDF가 모두 여기에 모입니다.</div>';
-    h+=done.length?done.map(nmFbCard).join(""):'<div class="tksub" style="padding:10px 2px">아직 첨삭답안이 없습니다 · 과목별실전문제풀이에서 답안을 쓴 뒤 「✍️ 이 답안 정밀 실력진단 받기」를 눌러 첨삭을 받은 답안과 처음부터 정밀 실력진단을 받은 답안이 여기에 모입니다.</div>';
-    if(wait.length) h+='<div class="nmrvitem"><div class="nmrvmeta">⏳ 첨삭을 기다리는 답안 '+wait.length+'개</div>'+wait.map(function(s){ return '<div style="padding:4px 0;font-size:13.5px">· '+nmFbE(s.problem)+' <small style="color:#8a8f99">('+(window.nmAdvDate?nmAdvDate(s.created_at):"")+' 제출 · '+nmFbDueStr(s.created_at)+'까지 도착)</small></div>'; }).join("")+'</div>';
-    const nav=body.querySelector(".nmrvnav:last-child");
-    if(nav) nav.insertAdjacentHTML("beforebegin",h); else body.insertAdjacentHTML("beforeend",h);
-  };
-})();
+/* ── 📂 내 공부기록 「📄 받은 첨삭」 탭 — ccRecDraw · ccOpenRecords 안으로 옮김 (2026-12-17 겹 정리) ── */
 
 /* ── 관리자: 제출 목록 · 첨삭 자료 내려받기 · 첨삭 PDF 올리기 ── */
 window.ccRenderSubs=function(){
@@ -7557,9 +7547,8 @@ window.nmFbRvDone=async function(id){
   try{ const f=document.querySelector("#engview iframe"); const d=f&&f.contentDocument; const el=d&&d.getElementById("nmFbRvBand"); if(el){ const h=nmFbRvBand(); if(h) el.outerHTML=h; else el.remove(); } }catch(e){}
 };
 (function(){
-  const oe=window.openEngine; if(typeof oe!=="function") return;
-  window.openEngine=function(k){
-    const r=oe.apply(this,arguments);
+  /* 학습 미션을 열면 맨 위에 첨삭 보완복습 띠 — openEngine에서 부름 (2026-12-17 겹 정리) */
+  window.nmFbBandOnOpen=function(k){
     if(k==="mission"&&ccUid&&!window.ccPreview&&!window.ccViewUid){ nmFbLoad(true).then(function(){
       let n=0; const put=function(){ n++;
         const f=document.querySelector("#engview iframe")||[...document.querySelectorAll("iframe")].find(function(x){ return x.offsetParent; });
@@ -7569,7 +7558,6 @@ window.nmFbRvDone=async function(id){
         const h=nmFbRvBand(); if(!h) return;
         const host=d.querySelector(".wrap,.container,main")||d.body; host.insertAdjacentHTML("afterbegin",h); };
       setTimeout(put,450); }).catch(function(){}); }
-    return r;
   };
 })();
 
@@ -7718,19 +7706,6 @@ window.nmPubPopup=function(){
   m.classList.add("on"); window.__nmPubNow=D.now;
 };
 window.nmPubClose=function(){ const m=document.getElementById("nmPubPop"); if(m) m.classList.remove("on"); if(window.__nmPubNow) nmPubSave(window.__nmPubNow); };
-(function(){
-  const o=window.ccEnter; if(typeof o!=="function") return;
-  window.ccEnter=async function(pf){
-    const r=await o.apply(this,arguments);
-    if(!(ccUid&&!window.ccPreview&&!window.ccViewUid&&!window.adminAuthed)) return r;
-    let t=0; const tick=function(){ t++;
-      const busy=["nmAdvPop","nmFbPop"].some(function(id){ const e=document.getElementById(id); return e&&e.classList.contains("on"); });
-      if((!window.CC_PUB_READY||busy)&&t<120){ setTimeout(tick,1000); return; }
-      try{ nmPubPopup(); }catch(e){ console.warn("[새 강의]",e); } };
-    setTimeout(tick,4500);
-    return r;
-  };
-})();
 
 </script>
 <script>
@@ -7744,11 +7719,6 @@ window.nmPubClose=function(){ const m=document.getElementById("nmPubPop"); if(m)
   const on=function(id){ const e=document.getElementById(id); return !!(e&&e.classList.contains("on")); };
   const engOpen=function(){ const e=document.getElementById("engview"); return !!(e&&e.classList.contains("open")); };
   const recShown=function(){ const b=document.getElementById("nmRvBody"); return !!(on("nmRvModal")&&b&&b.querySelector("[data-recmark]")); };
-  /* 내 공부기록 화면에 표시 붙이기 */
-  const dr=window.ccRecDraw;
-  if(dr) window.ccRecDraw=ccRecDraw=function(){ const r=dr.apply(this,arguments); const b=document.getElementById("nmRvBody"); if(b&&!b.querySelector("[data-recmark]")) b.insertAdjacentHTML("afterbegin",'<span data-recmark="1" style="display:none"></span>'); return r; };
-  const od=window.ccOpenRecords;
-  if(od) window.ccOpenRecords=function(){ CC_REC.ret=null; return od.apply(this,arguments); };
   /* 내 공부기록 안에서 다른 화면을 여는 단추를 누르면 「돌아올 곳」을 기억 */
   const GO=/nmRvClose\(\)\s*;\s*\S|nmRvNoteOpen|nmThStart|ccOpenQB|ccOpenNote|nmAnsView|nmFbOpen|nmSubj/;
   document.addEventListener("click",function(e){
@@ -8047,7 +8017,6 @@ window.nmPubClose=function(){ const m=document.getElementById("nmPubPop"); if(m)
   if(typeof ccPlanSetPer==="function"){ const sp=ccPlanSetPer; window.ccPlanSetPer=ccPlanSetPer=function(t){ try{ const pl=ccPlanOf(t); if(pl.pace){ delete pl.pace; ccPlanWrite(t,pl); } }catch(e){} return sp.apply(this,arguments); }; }
   /* 계획이 바뀔 때마다(수강강의수 · 계획 조정 · 차수 전환) 함께 다시 그림 */
   if(typeof ccPlanBar==="function"){ const pb=ccPlanBar; window.ccPlanBar=ccPlanBar=function(){ const r=pb.apply(this,arguments); try{ ccPaceRender(); }catch(e){} return r; }; }
-  if(typeof showRoadmap==="function"){ const sr=showRoadmap; window.showRoadmap=showRoadmap=function(){ const r=sr.apply(this,arguments); try{ ccPaceRender(); }catch(e){} return r; }; }
 })();
 </script>
 <script>
@@ -8409,24 +8378,6 @@ window.nmGoalSigs=function(L,D1){
   .tkbox:has(.ccrectabs){max-width:min(700px,94vw)!important;width:min(700px,94vw)}
 }
 </style><script>
-/* 📂 내 공부기록 탭 순서·이름 (2026-11-12): 받은 조언 → 강의노트 → 오답노트 → 테마특강 암기노트 → 2차 제출답안 → 첨삭답안 */
-(function(){
-  const dr=window.ccRecDraw; if(!dr) return;
-  const ORD=["advice","fb","case","note","wrong","theme"]   /* (2026-11-25) 선생님조언 → 첨삭답안 → 2차 제출답안 → 강의노트 → 오답노트 → 테마특강 암기노트 → 이용권 */, NM={advice:"💬 선생님조언",note:"📝 강의노트",wrong:"📒 오답노트",theme:"🔁 테마특강 암기노트",case:"✍️ 2차 간편 실력점검 답안",fb:"📄 2차 정밀 실력진단 답안"};
-  window.ccRecDraw=function(){ if(/^(note|wrong|theme)$/.test(CC_REC.tab||"")) CC_REC.tab="";   /* 노트 3칸은 내 공부기록에서 뺌 (2026-12-07) — 노트는 본인만 보므로 각 강의에서 */
-    const none=!CC_REC.tab; if(none) CC_REC.tab="note";
-    const r=dr.apply(this,arguments); if(none) CC_REC.tab="";
-    try{ const tabs=document.querySelector("#nmRvBody .nmrvtabs"); if(!tabs) return r;
-      if(none){ tabs.querySelectorAll("button").forEach(function(b){ b.classList.remove("on"); });
-        let el=tabs.nextSibling; while(el){ const nx=el.nextSibling; if(!(el.classList&&el.classList.contains("nmrvnav")&&!nx)) el.remove(); el=nx; }
-        tabs.insertAdjacentHTML("afterend",'<div class="tksub" style="padding:22px 4px;text-align:center">위에서 보고 싶은 기록을 눌러 여세요 · 선생님 조언은 「💬 선생님조언」에 있습니다</div>'); }
-      const bs=[].slice.call(tabs.querySelectorAll("button")), key=function(b){ const m=/CC_REC\.tab='(\w+)'/.exec(b.getAttribute("onclick")||""); return m?m[1]:""; };
-      bs.forEach(function(b){ const k=key(b); if(!NM[k]) return; const sm=b.querySelector("small"); b.textContent=NM[k]+" "; if(sm) b.appendChild(sm); });
-      bs.sort(function(a,b){ const ia=ORD.indexOf(key(a)), ib=ORD.indexOf(key(b)); return (ia<0?99:ia)-(ib<0?99:ib); }).forEach(function(b){ tabs.appendChild(b); });
-      bs.forEach(function(b){ if(/^(note|wrong|theme)$/.test(key(b))) b.remove(); });
-    }catch(e){}
-    return r; };
-})();
 </script><script>
 /* ═══ 문제 은행 수정 연동 (2026-11-12) — 과목별실전문제풀이 「✏️ 답안 수정」(관리자 미리보기) ↔ 관제실 「✏️ 수정」
    · 어느 쪽에서 저장하든 같은 cc_questions 행을 고치고, 열려 있는 다른 쪽 화면에도 곧바로 반영 ═══ */
@@ -8499,13 +8450,6 @@ window.ccRecCaseDel=function(id,k){
 /* ═══ 1차 입문특강 학습도구 (2026-11-16): 학습도구를 올린 입문특강은 기본이론과 같은 흐름(① 완벽정리 암기 → ② OX풀이 → 📚 5지택일·선다형 풀이)
    · 26년 대비 민법 1~6강 · 노동법Ⅰ·Ⅱ 공동 1~5강(문항은 노동법Ⅰ에 저장) · 나머지 입문특강은 지금처럼 강의노트 ═══ */
 window.CC_IP_TOOLS={"민법":[1,2,3,4,5,6],"노동법Ⅰ":[1,2,3,4,5],"노동법Ⅱ":[1,2,3,4,5]};
-(function(){
-  const o=window.ccIsLight;
-  window.ccIsLight=function(t,si,l,i){
-    try{ if(t==="1차"&&CC_STAGES[t][si]==="입문특강"&&i!=null){ const L=(window.CC_IP_TOOLS||{})[l]; if(L&&L.indexOf(i+1)>=0) return false; } }catch(e){}
-    return o?o(t,si,l,i):false;
-  };
-})();
 </script>
 <script>
 /* ═══ 전체학습계획 정리 + ⏱ 공부 가능 시간 (2026-11-19 · 목업 「전체학습계획_정리_목업」 그대로)
@@ -8688,13 +8632,7 @@ window.CC_IP_TOOLS={"민법":[1,2,3,4,5,6],"노동법Ⅰ":[1,2,3,4,5],"노동법
   /* 공부가능시간 · 시험공부 스타일 → 하루 강의 수 자동 (2026-11-19) · 수정사항은 익일부터 적용 (오늘 배정은 그대로) */
   /* 다수 과목 병행적 · 함께 학습할 과목 — 단계마다 (pl.grpS[단계]) (2026-11-19)
      각 단계 안에서: 고른 과목을 먼저 모두 듣고, 다 들으면 그 단계의 고르지 않은 과목이 이어서 올라옴 */
-  (function(){ if(typeof ccFlat!=="function"||ccFlat.__grp) return; const o=ccFlat;
-    ccFlat=function(t,pl){ pl=pl||ccPlanOf(t); const G=pl.grpS; if(!G||!Object.keys(G).length) return o.apply(this,arguments);
-      const all=o.call(this,t,Object.assign({},pl,{conc:0})), NS=ccNS(t), FO=pl.focus||{};
-      const rnd=function(x){ const f=FO[x.l]; if(f==null||f<=0||f>=NS) return x.si; const a=[f]; for(let k=0;k<NS;k++) if(k!==f) a.push(k); return a.indexOf(x.si); };
-      return all.map(function(x,i){ const g=G[x.si]; return {x:x,r:rnd(x),b:(g&&g.length&&g.indexOf(x.l)<0)?1:0,i:i}; })
-        .sort(function(a,b){ return (a.r-b.r)||(a.b-b.b)||(a.i-b.i); }).map(function(z){ return z.x; }); };
-    ccFlat.__grp=true; window.ccFlat=ccFlat; })();
+  /* 함께 학습할 과목 먼저 — ccFlat 안으로 옮김 (2026-12-17 겹 정리) */
   window.ccGrpDone=function(t){ try{ const pl=ccPlanOf(t), G=pl.grpS; if(!G||!pl.asg) return false; const T=ccISO(ccToday()), f=ccFlat(t,pl);
       return Object.keys(G).some(function(si){ const g=G[si]; if(!(g&&g.length)) return false; si=+si;
         const A=f.filter(function(x){ return x.si===si&&g.indexOf(x.l)>=0; }), B=f.filter(function(x){ return x.si===si&&g.indexOf(x.l)<0; });
@@ -9228,9 +9166,6 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   window.nxLecSrc=lecSrc;
   try{ const oT=window.ccLecTitle; window.ccLecTitle=function(t,l,si,i,src){ if(!src){ try{ src=lecSrc(t,l,si,i)||undefined; }catch(e){} } return oT(t,l,si,i,src); }; }catch(e){}
   try{ ccCat=function(t,l,pl){ const N=ccCatNew(t,l), O=ccCatOld(t,l); return N.map(function(n,si){ if(ccIsAuto(t,si)){ return ccSrc(t,l,si,pl)==="o"?O[si]:n; } return n>0?n:(O[si]||0); }); }; window.ccCat=ccCat; }catch(e){ console.warn(e); }
-  try{ const oF=ccFlat; ccFlat=function(t,pl){ const out=oF.apply(this,arguments);
-      out.forEach(function(o){ const s2=lecSrc(t,o.l,o.si,o.i); if(!s2) return; o.src=s2; o.key=o.key.replace(/\|[on]$/,"|m"); });
-      return out; }; ccFlat.__grp=true; window.ccFlat=ccFlat; }catch(e){ console.warn(e); }
   try{ const oQ=ccQBSrcOK; ccQBSrcOK=function(track,q){ if(!q||!q.src) return true; const si=(CC_STAGES[track]||[]).indexOf(q.stage); if(si<0||ccIsAuto(track,si)) return oQ.apply(this,arguments);
       if(q.lec!=null&&q.lec!=="") return q.src===lecSrc(track,q.subject,si,(+q.lec)-1); return true; }; window.ccQBSrcOK=ccQBSrcOK; }catch(e){ console.warn(e); }
   /* 과목 순서는 수강생이 바꿀 수 없음 (2026-11-20) — 1차 노동법Ⅰ→노동법Ⅱ→사회보험법→민법→경영학개론 · 2차 노동법→행정쟁송법→인사노무관리론→선택과목 */
@@ -9821,7 +9756,6 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   setNav();
   const hideMine=function(){ const m=document.getElementById("nxMine"); if(m) m.style.display="none"; };
   try{ const o=showHome; showHome=function(){ hideMine(); navOn("home"); return o.apply(this,arguments); }; window.showHome=showHome; }catch(e){}
-  try{ const o=showRoadmap; showRoadmap=function(){ hideMine(); navOn("home"); return o.apply(this,arguments); }; window.showRoadmap=showRoadmap; }catch(e){}
   /* 홈 = 💬 오늘의 합격조언 · 🎯 합격 진단 두 버튼만 (2026-11-20) */
   /* 📝 과목별실전문제풀이: 동차생은 1차 · 2차를 아래로 펼쳐 고름 (2026-11-20) */
   /* 과목별 문제풀이 버튼 (2026-11-20): 누르면 과목명이 아래로 펼쳐짐 — 1 = 1차 객관식 · 2 = 2차 주관식(간편 실력점검) · 3 = 2차 주관식(정밀 실력진단) */
@@ -10178,32 +10112,21 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
      · 이번 주에 들어야 할 강의들(예전 미션) · 수강신청 · 강의선택 → 📘 나의 학습
      · 전체학습계획 · 밀린 학습 재조정(페이스 점검) → 📘 나의 학습의 📈 현재 나의 시험공부 상태 점검 ── */
   window.nxGoPace=function(){ window.__nxPace=true; nxShowMine(); setTimeout(function(){ const p=document.querySelector("#nxMine .pace"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },120); };
-  /* 로그인 뒤 다른 곳에서 openEngine을 다시 감쌀 수 있으므로, 맨 바깥에 한 번 더 씌움 */
-  window.nxWrapOE=function(){ try{ if(window.openEngine&&window.openEngine.__nx) return; const oe=window.openEngine;
-    const w=function(k){
-      if((k==="mission"||k==="schedule"||k==="match")&&!window.ccPreview&&typeof user!=="undefined"&&user){
-        try{ if(document.getElementById("engview").classList.contains("open")) closeEngine(); }catch(e){}
-        try{ ["nmRvModal","nmSeModal","nmdModal"].forEach(function(id){ const m=document.getElementById(id); if(m) m.classList.remove("on"); }); }catch(e){}
-        try{ const pm=document.getElementById("pathmodal"); if(pm) pm.classList.remove("open"); }catch(e){}
-        nxShowMine(); return; }
-      return oe.apply(this,arguments); };
-    w.__nx=true; window.openEngine=w; openEngine=w; }catch(e){ console.warn(e); } };
-  nxWrapOE(); setInterval(nxWrapOE,2000);
-  try{ const orr=showRoadmap; showRoadmap=function(){ if(typeof user==="undefined"||!user) return orr.apply(this,arguments); nxGoPace(); }; window.showRoadmap=showRoadmap; }catch(e){ console.warn(e); }
   try{ window.ccGoPace=function(){ try{ if(document.getElementById("engview").classList.contains("open")) closeEngine(); }catch(e){} nxGoPace(); }; }catch(e){}
   try{ NM_ADV_ACT.mission=["📘 나의 학습","nxShowMine()"]; NM_ADV_ACT.plan=["📈 현재 나의 시험공부 상태 점검","nxGoPace()"]; }catch(e){}
   /* ── 처음 로그인 때 뜨던 「수강신청」 창은 띄우지 않음 (패스제 — 모든 필수강의를 수강하는 것으로 봄) ── */
   try{
-    const om=window.ccPathModal, os=window.ccPathSave;
-    window.ccPathModal=function(ctx){
+    const os=window.ccPathSave;
+    /* 처음 로그인 때(init)는 창 없이 패스제 적용 — ccPathModal에서 부름 (2026-12-17 겹 정리) */
+    window.ccPathInitSkip=function(ctx){
       if(ctx==="init"&&!window.ccPreview){
         try{ laws.forEach(function(l){ if(!CC_PATH[l]) CC_PATH[l]="start"; if(!window.__ccHadSaved||STAGEMAP[l]==null||STAGEMAP[l]<0){ STAGEMAP[l]=0; CREDITMAP[l]=0; } });
           CC_PATH_SET=true; try{ P.A.cells=buildCellsA(); }catch(e){}
           const st=ccStateObj(); ccTracks().forEach(function(t){ if(t===TRACK) return; const tr=st.tracks[t]=st.tracks[t]||{}; tr.path=tr.path||{}; (CC_LAWS[t]||[]).forEach(function(l){ if(!tr.path[l]) tr.path[l]="start"; }); tr.pset=true; });
           localStorage.setItem("cc_state",JSON.stringify(st)); ccLastState=""; ccSaveState(); }catch(e){ console.warn(e); }
-        window.__nxNoSave=1; return;
+        window.__nxNoSave=1; return true;
       }
-      return om.apply(this,arguments); };
+      return false; };
     window.ccPathSave=function(){ if(window.__nxNoSave){ window.__nxNoSave=0; return; } return os.apply(this,arguments); };
   }catch(e){ console.warn(e); }
   /* ── 로그인 뒤: 패스제 적용(한 번) → 처음 온 수강생은 첫 화면 · 그 밖에는 나의 학습 ── */
@@ -10220,7 +10143,6 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       return; }
     try{ ccTracks().forEach(function(t){ nxPassApply(t,false); }); }catch(e){ console.warn(e); }
     try{ nxDualSplit(); }catch(e){}
-    try{ nxWrapOE(); }catch(e){}
     const m=ccMeGet();
     if(!m.wiz&&!ccProfGet()){ nxWizOpen(false); return; }
     try{ const v=ccProfGet(); if(v) ccTracks().forEach(function(t){ if(!ccPlanOf(t).per){ if(t===TRACK) ccCapAuto(v); else ccPlanSetPer(t,ccPerOf(v)); } }); }catch(e){}
@@ -10377,7 +10299,6 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     try{ const r=await sb.rpc("cc_hof_grant",{p_week:x.week,p_rank:x.rk,p_user:x.user_id,p_n:n,p_sec:x.sec}); if(r.error) throw r.error;
       toast("이용권 "+n+"장을 지급했습니다"); }catch(e){ toast("지급하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); }
     nxHofAdmLoad(); };
-  try{ const o=window.ccOpenAdmin; if(o) window.ccOpenAdmin=ccOpenAdmin=async function(){ const r=await o.apply(this,arguments); try{ nxHofAdmLoad(); }catch(e){} return r; }; }catch(e){}
 })();
 </script>
 
@@ -10486,10 +10407,6 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     return out(c.k); };
   const stageAt=function(t,pl,iso){ return stageInfo(t,pl,iso).si; };
   /* 2차 최종 합격형: 2차 단계 순서 핵심이론 → 테마특강 → 답안작성특강 → 문제풀이 */
-  try{ const oF=ccFlat; ccFlat=function(t,pl){ const out=oF.apply(this,arguments);
-      if(t==="2차"){ const O=(window.ccOrd2?ccOrd2():CC_DW_ORDER2["2"]), S=CC_STAGES["2차"], rk=function(o){ const i=O.indexOf(S[o.si]); return i<0?99:i; };
-        return out.map(function(o,i){ return [o,i]; }).sort(function(a,b){ return (rk(a[0])-rk(b[0]))||(a[1]-b[1]); }).map(function(x){ return x[0]; }); }
-      return out; }; ccFlat.__grp=oF.__grp; window.ccFlat=ccFlat; }catch(e){ console.warn(e); }
   window.ccStageInfo=stageInfo;
   window.ccStageAt=stageAt;
   const oPD=window.ccPerDay;
@@ -10662,7 +10579,6 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   window.ccQnaSend=async function(id){ const ta=document.getElementById("qnaA"+id); const v=ta?ta.value.trim():""; if(!v){ alert("답변을 적어 주세요"); return; }
     try{ const r=await sb.rpc("cc_qna_answer",{p_id:id,p_a:v}); if(r.error) throw r.error; try{ toast("답변을 보냈습니다"); }catch(e){} ccQnaAdmLoad(); }
     catch(e){ alert("보내지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); } };
-  try{ const o=window.ccOpenAdmin; if(o) window.ccOpenAdmin=ccOpenAdmin=async function(){ const r=await o.apply(this,arguments); try{ ccQnaAdmLoad(); }catch(e){} return r; }; }catch(e){}
   /* 스타일 */
   const st=document.createElement("style"); st.type="text/nx-css"; st.textContent=
    'html #chat .qnai{margin:10px 12px 2px;flex:none;background:#fff6d6;border:2px solid #C9A227;border-radius:14px;padding:8px 12px;font-size:12.5px!important;font-weight:700;line-height:1.5;color:#0D1F3C;box-shadow:0 2px 8px rgba(201,162,39,.2)}'+
@@ -10692,24 +10608,8 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
 </script>
 
 <script>
-/* ═══ 내 공부기록 「🎫 이용권」 탭 — 탭 단추만 여기서 붙이고, 내용은 ccTkRecHTML (2026-12-17 점검: 옛 구매 · 환불 · 선물 화면 코드 삭제) ═══ */
-(function(){
-  const T={at:0};
-  const load=function(){ T.at=Date.now(); try{ if(CC_REC.tab==="ticket") ccRecDraw(); }catch(e){} };
-  const html=function(){ return window.ccTkRecHTML?window.ccTkRecHTML():'<div class="tksub" style="padding:14px 2px">불러오는 중…</div>'; };
-  const dr=window.ccRecDraw; if(!dr) return;
-  window.ccRecDraw=ccRecDraw=function(){
-    const want=CC_REC.tab; if(want==="ticket") CC_REC.tab="note";
-    dr.apply(this,arguments); CC_REC.tab=want;
-    const body=document.getElementById("nmRvBody"); if(!body) return; const tabs=body.querySelector(".nmrvtabs"); if(!tabs) return;
-    tabs.insertAdjacentHTML("beforeend",'<button onclick="CC_REC.tab=\'ticket\';ccRecDraw()">🎫 이용권</button>');
-    if(want!=="ticket") return;
-    tabs.querySelectorAll("button").forEach(function(b,i,all){ b.classList.toggle("on",i===all.length-1); });
-    let el=tabs.nextSibling; while(el){ const nx=el.nextSibling; if(!(el.classList&&el.classList.contains("nmrvnav")&&!nx)) el.remove(); el=nx; }
-    const box=document.createElement("div"); box.innerHTML=html(); const nav=body.querySelector(".nmrvnav:last-child"); if(nav) body.insertBefore(box,nav); else body.appendChild(box);
-    if(Date.now()-T.at>30000) load();
-  };
-  const st=document.createElement("style"); st.textContent='.rtk{margin-top:8px}.rtkh{margin:14px 0 6px;font-size:14px;font-weight:800;color:#0D1F3C}.rtkh small{font-weight:600;color:#7a7f8c;margin-left:6px;font-size:12px}';
+/* ═══ 내 공부기록 「🎫 이용권」 탭 모양 — 탭 · 내용은 ccRecDraw 안에서 (2026-12-17 겹 정리) ═══ */
+(function(){  const st=document.createElement("style"); st.textContent='.rtk{margin-top:8px}.rtkh{margin:14px 0 6px;font-size:14px;font-weight:800;color:#0D1F3C}.rtkh small{font-weight:600;color:#7a7f8c;margin-left:6px;font-size:12px}';
   document.head.appendChild(st);
   /* 버튼 글씨가 테마 변환으로 흐려지지 않게 (2026-11-21) */
   try{ const c=new CSSStyleSheet(); c.replaceSync('html #nmRvBody#nmRvBody#nmRvBody#nmRvBody .rtk button.mini{color:#1f4a8a!important;background:#fff!important;border:1.5px solid #2d5aa0!important;font-weight:800!important;font-size:13px!important;opacity:1!important;padding:6px 12px!important}');
@@ -10797,19 +10697,6 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     try{ const r=await sb.storage.from("note").createSignedUrl(path,3600); if(r.error) throw r.error;
       ov.querySelector(".mnimg").innerHTML='<img src="'+E(r.data.signedUrl)+'" alt="나의노트">'; }
     catch(e){ ov.querySelector(".mnimg").textContent="사진을 불러오지 못했습니다"; } };
-  /* 📂 내 공부기록 → 📝 강의노트 맨 위에 나의노트 사진 모음 */
-  const hook=function(){ const dr=window.ccRecDraw; if(!dr||dr.__mn) return;
-    const w=function(){ const r=dr.apply(this,arguments);
-      try{ if(window.CC_REC&&CC_REC.tab==="note"){ const body=document.getElementById("nmRvBody"), tabs=body&&body.querySelector(".nmrvtabs"); if(tabs){
-        if(N.uid!==uidNow()) load(true).then(function(){ try{ if(CC_REC.tab==="note") ccRecDraw(); }catch(e){} });
-        const L=Object.keys(N.map).map(function(h){ return N.map[h]; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name),"ko",{numeric:true}); });
-        const pn=function(x){ return E(String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'")); };
-        tabs.insertAdjacentHTML("afterend",'<div class="mnrec"><div class="mnrt">📷 나의노트 사진 <small>'+L.length+'장</small></div>'+
-          (L.length?L.map(function(f){ return '<div class="mnri"><span>'+E(f.name)+'</span><button onclick="ccMyNoteView(\''+pn(f.path)+'\',\''+pn(f.name)+'\')">보기</button>'+((window.ccViewUid||window.ccPreview)?'':'<button class="ccrdel" onclick="ccMyNoteDel(\''+pn(f.path)+'\')">🗑 삭제</button>')+'</div>'; }).join("")
-            :'<div class="mnh">나의 학습에서 강의를 펼친 뒤 「📷 나의노트 올리기 (사진)」를 누르면 여기에 모입니다</div>')+'</div>'); } } }catch(e){}
-      return r; };
-    w.__mn=true; window.ccRecDraw=ccRecDraw=w; };
-  setTimeout(hook,0); setTimeout(hook,1500);
   /* 수강생: 내 나의노트 사진 한 장 지우기 (2026-12-03) */
   window.ccMyNoteDel=async function(path){ if(!path||!confirm("이 나의노트 사진을 지울까요?\n지우면 되돌릴 수 없습니다.")) return;
     try{ const r=await sb.storage.from("note").remove([path]); if(r.error) throw r.error;
@@ -11863,7 +11750,7 @@ window.nmGoalChkDone=async function(uid){ if(!uid) return; const si=nmGoalStage(
   window.ccAdmHide=async function(k,id){ id=String(id); CC_AH[k]=CC_AH[k]||{}; if(CC_AH[k][id]) delete CC_AH[k][id]; else CC_AH[k][id]=new Date().toISOString().slice(0,10); redraw();
     try{ const r=await sb.from("cc_settings").upsert([{key:"adm_hide",value:JSON.stringify(CC_AH),updated_at:new Date().toISOString()}]); if(r.error) throw r.error; }
     catch(e){ try{ toast("숨긴 목록을 서버에 저장하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); }catch(x){} } };
-  try{ const o=window.ccOpenAdmin; if(o) window.ccOpenAdmin=ccOpenAdmin=async function(){ const r=await o.apply(this,arguments); try{ load(); }catch(e){} return r; }; }catch(e){}
+  window.ccAdmHidLoad=load;   /* 관리자 화면을 열 때 ccOpenAdmin에서 부름 (2026-12-17 겹 정리) */
   /* 수강생: 노트 완전 삭제 */
   window.ccRecDel=async function(k){ let A={}; try{ A=JSON.parse(localStorage.getItem("cc_note_v1")||"{}")||{}; }catch(e){} const n=A[k]; if(!n) return;
     const f=(n.f||[]).filter(function(z){ return z&&z.path; });
@@ -12278,22 +12165,15 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var f=doc
 })();
 </script>
 <script>
-/* 📂 내 공부기록 아래 「닫기」 → 「내 공부기록 닫기」 (2026-12-10) — 탭 하나만 닫는 것처럼 보여 헷갈림 */
-(function(){ const fix=function(){ const b=document.getElementById("nmRvBody"); if(!b||!b.querySelector(".ccrectabs")) return;
-    b.querySelectorAll(".nmrvnav .nmrvnext").forEach(function(x){ if(x.textContent.trim()==="닫기"){ const nv=x.parentNode; x.remove(); if(nv&&!nv.children.length) nv.remove(); } });
-    };   /* (2026-12-10) 오른쪽 위 ✕가 있으므로 「닫기」 단추는 두지 않음 */
-  const hook=function(){ const d=window.ccRecDraw; if(!d||d.__rn) return; const w=function(){ const r=d.apply(this,arguments); try{ fix(); }catch(e){} return r; }; w.__rn=true; w.__mn=d.__mn; window.ccRecDraw=w; try{ ccRecDraw=w; }catch(e){} };
-  let n=0; const t=setInterval(function(){ hook(); if(++n>20) clearInterval(t); },500); })();
 </script><script>
 /* 1차 문제풀이 학습엔진(과목별실전문제풀이 · 진도별 검색)을 열 때 문제 은행을 받는 동안 「불러오고 있습니다」 창 (2026-12-10)
    · 이미 받아 둔 차수면 바로 열리므로 창을 띄우지 않음 */
 (function(){
   const KEYS={combo:1,qbank:1,case2:1};
-  const oe=window.openEngine; if(typeof oe!=="function") return;
   let job=0;
   const done=function(id){ if(id!==job) return; try{ ccLoading(false); }catch(e){} };
-  window.openEngine=function(k){
-    const r=oe.apply(this,arguments);
+  /* 문제 은행을 받는 동안 「불러오고 있습니다」 — openEngine에서 부름 (2026-12-17 겹 정리) */
+  window.ccQBWaitOnOpen=function(k){
     try{ const TT=(k==="case2")?"2차":TRACK; if(KEYS[k]&&typeof CC_QB!=="undefined"&&!(CC_QB[TT]&&CC_QB[TT].length)){
       const id=++job; ccLoading(true,"qb"); let n=0;
       const until=Date.now()+180000;
@@ -12305,8 +12185,7 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var f=doc
         if(n>30||Date.now()>until) return done(id);
         setTimeout(tick,200); };
       setTimeout(tick,200); } }catch(e){}
-    return r; };
-  try{ openEngine=window.openEngine; }catch(e){}
+  };
   const ce=window.closeEngine; if(typeof ce==="function"){ window.closeEngine=function(){ job++; try{ ccLoading(false); }catch(e){} return ce.apply(this,arguments); }; try{ closeEngine=window.closeEngine; }catch(e){} }
 })();
 </script><script>
@@ -12329,12 +12208,6 @@ window.ccBackup=async function(){
   }finally{ if(btn) btn.textContent=old; }
 };
 </script><script>
-/* (2026-12-10) 관리자 로그인 때 무료 서버 안내 (창 하나에 한 번) */
-(function(){ const o=window.ccOpenAdmin; if(typeof o!=="function") return;
-  window.ccOpenAdmin=ccOpenAdmin=async function(){ const r=await o.apply(this,arguments);
-    try{ if(!sessionStorage.getItem("cc_free_warn")){ sessionStorage.setItem("cc_free_warn","1");
-      setTimeout(function(){ alert("⚠️ 무료 서버 안내\n\n1. 1주일 동안 아무도 접속하지 않으면 서버가 일시정지되어 사이트가 멈춥니다.\n   시험 직후 · 방학처럼 수강생 접속이 뜸한 기간에는 며칠에 한 번 관리자로 접속해 주세요.\n   멈췄을 때는 Supabase 대시보드에서 다시 켜면 기록은 그대로입니다.\n\n2. 서버 자동 백업이 없습니다. 일주일에 한 번 위쪽 「📦 백업 내려받기」를 눌러 주세요."); },600); } }catch(e){}
-    return r; }; })();
 </script><script>
 /* (2026-12-10) 학습설계에서 단추를 누를 때 화면이 잠깐이라도 멈추면 「학습 화면을 불러오는 중입니다…」 안내 — 0.25초 안에 끝나면 보이지 않음 */
 (function(){ const L=["nxWizGo","nxWizRM","nxWizRS","nxWizRV","nxWizX","nxWizPick","nxCfRM","nxCfRS"]; let n=0;
@@ -12582,12 +12455,6 @@ window.nd2Tab=function(k){ try{ document.querySelectorAll('#nmdModal .nd2tab').f
       if(h&&h.length===5&&/^합격기준/.test(h[1].textContent.trim())&&!h[1].style.width&&window.innerWidth<=520){ ["19%","21%","21%","12%","27%"].forEach(function(w,i){ h[i].style.width=w; }); } }); };
   new MutationObserver(function(){ clearTimeout(go.t); go.t=setTimeout(go,30); }).observe(document.body,{childList:true,subtree:true});
 })();
-/* (2026-12-15) 화면 점검 — 1차만 듣는 수강생의 내 공부기록에서는 2차 답안 버튼(2차 정밀 실력진단 답안 · 2차 간편 실력점검 답안)을 빼기 */
-(function(){ const d=window.ccRecDraw; if(typeof d!=="function") return;
-  window.ccRecDraw=function(){ const r=d.apply(this,arguments);
-    try{ const T=typeof ccTracks==="function"?ccTracks():[]; if(T.length&&T.indexOf("2차")<0){ const tabs=document.querySelector("#nmRvBody .nmrvtabs");
-        if(tabs) tabs.querySelectorAll("button").forEach(function(b){ if(/CC_REC\.tab='(fb|case)'/.test(b.getAttribute("onclick")||"")) b.remove(); }); } }catch(e){}
-    return r; }; })();
 </script>
 <script>
 /* (2026-12-15) 끝 화면 버튼 통일 — OX: [✅ OX풀이 완료] [🧩 필수암기문장 암기시작] · 필수암기문장: [🧩 필수암기문장 암기 완료] [📚 주관식 사례형풀이 시작 (= 다음 단계 이름)] */
@@ -12619,7 +12486,7 @@ window.nmMemoEndUI=function(nxb,close,finish){
   const tkPlace=function(){ const m=tkM(); if(!m||!m.classList.contains("tkonly")) return; let t=0; try{ const em=document.getElementById("engmenu"), tp=em&&(em.closest(".top")||em.parentElement); const r=(tp||em).getBoundingClientRect(); t=Math.max(0,Math.floor(r.bottom/(window.ccZ?ccZ():1))); }catch(e){} m.style.setProperty("top",t+"px","important"); };
   const tkOff=function(){ const m=tkM(); if(m&&m.classList.contains("tkonly")){ m.classList.remove("tkonly"); m.style.removeProperty("top"); tkNav(false); } };
   window.ccOpenTicket=function(){ try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){} CC_REC.only=1; const r=ccOpenRecords("ticket"); const m=tkM(); if(m){ m.classList.add("tkonly"); tkPlace(); setTimeout(tkPlace,60); setTimeout(tkPlace,400); } tkNav(true); return r; };
-  const od=window.ccOpenRecords; if(od) window.ccOpenRecords=function(tab){ if(tab!=="ticket"){ CC_REC.only=0; tkOff(); } return od.apply(this,arguments); };
+  window.ccTkOff=tkOff;   /* ccOpenRecords에서 부름 (2026-12-17 겹 정리) */
   try{ const oc=window.nmRvClose; if(oc) window.nmRvClose=function(){ tkOff(); return oc.apply(this,arguments); }; }catch(e){}
   try{ document.addEventListener("click",function(e){ const x=e.target&&e.target.closest&&e.target.closest("#engmenu button"); const m=tkM(); if(x&&x.getAttribute("data-nx")!=="tk"&&m&&m.classList.contains("tkonly")&&m.classList.contains("on")){ try{ window.nmRvClose(); }catch(_){} } },true); }catch(e){}
   window.addEventListener("resize",tkPlace);
@@ -12628,8 +12495,6 @@ window.nmMemoEndUI=function(nxb,close,finish){
   const fix=function(){ const b=document.getElementById("nmRvBody"); if(!b) return; const tb=b.querySelector(".nmrvtabs"), h=b.querySelector("h3");
     if(CC_REC.only&&CC_REC.tab==="ticket"){ b.querySelectorAll(".nmrvtabs").forEach(function(x){ x.style.setProperty("display","none","important"); }); if(h&&!h.dataset.tk){ h.dataset.tk=1; h.textContent="🎫 이용권"; } }
     else { b.querySelectorAll(".nmrvtabs").forEach(function(x){ x.style.removeProperty("display"); }); } };
-  const hook=function(){ const d=window.ccRecDraw; if(!d||d.__tk) return; const w=function(){ const r=d.apply(this,arguments); try{ fix(); }catch(e){} return r; }; w.__tk=true; w.__rn=d.__rn; w.__mn=d.__mn; window.ccRecDraw=w; try{ ccRecDraw=w; }catch(e){} };
-  let n=0; const t=setInterval(function(){ hook(); if(++n>30) clearInterval(t); },500);
   try{ new MutationObserver(function(){ if(CC_REC&&CC_REC.only) fix(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 })();
 </script>
@@ -13071,7 +12936,6 @@ window.nm2Go=function(subj,ch,kind){ kind=kind===2?2:3; try{ document.getElement
     try{ await sb.rpc("cc_hof_award_auto"); }catch(e){}   /* 예약 작업이 늦어도 대시보드를 열면 명예의 전당도 확인 */
     if(n) try{ toast("진도 밀림 없이 2주 — "+n+"명에게 이용권 1장씩 지급했습니다"); }catch(e){}
   };
-  try{ const o=ccLoadAdmin; ccLoadAdmin=async function(){ const r=await o.apply(this,arguments); setTimeout(function(){ nmProgAdmin().catch(function(e){ console.warn("[진도 시상]",e); }); },1500); return r; }; }catch(e){}
 })();
 </script>
 </body>
